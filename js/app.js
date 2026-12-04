@@ -121,9 +121,9 @@ const lotus = (cx, cy, h, w, cols) => [[62, cols[0]], [-62, cols[0]], [33, cols[
 const rays = (cx, cy, r1, r2, n, col, sw = 3) => `<g stroke="${col}" stroke-width="${sw}" stroke-linecap="round">${Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return `<path d="M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}"/>`; }).join("")}</g>`;
 const SV = s => `<svg viewBox="0 0 120 120" aria-hidden="true">${s}</svg>`;
 
-// Illustrations: one sprite (icons/art.webp, 6 × 3 grid of 256 px pictures) in this order.
-const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam harati om surya brahma vishnu shiva ayyappa varahi ganapati hanuman".split(" ");
-const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%`; };
+// Ritual-object illustrations: one sprite (icons/art.webp, 6 × 2 grid of 256 px pictures) in this order. Deities come from images/.
+const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam harati om".split(" ");
+const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 100}%`; };
 const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
   [/^dhanur-krishna/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
@@ -1192,7 +1192,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.31", note: "గర్భగుడిలో గంటలు" };
+const RELEASE = { v: "2026.12.04.32", note: "గర్భగుడిలో గంటలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };

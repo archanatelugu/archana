@@ -266,12 +266,10 @@ button:disabled{opacity:.35;cursor:default}
 
 .spetal{position:absolute;top:10%;width:9px;height:12px;border-radius:60% 10% 60% 10%;pointer-events:none;opacity:0;animation:pfall 2.6s ease-in forwards}
 @keyframes pfall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),300px) rotate(var(--r))}}
-.moon,.waves{display:none;position:absolute;pointer-events:none}
+.moon{display:none;position:absolute;pointer-events:none}
 [data-theme=shiva] .moon{display:block;top:6px;right:-6px;width:44px;height:44px;border-radius:50%;box-shadow:-10px 7px 0 0 #E8EEF2;transform:rotate(-18deg);filter:drop-shadow(0 0 10px rgba(220,235,245,.6))}
-[data-theme=vishnu] .waves{display:block;left:-30px;right:-30px;bottom:12px;height:40px;color:var(--gold);opacity:.55}
 .mandala{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--gold);stroke-width:.6;opacity:.4;animation:spin 200s linear infinite}
 .halo{position:absolute;left:50%;bottom:44px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:radial-gradient(circle,var(--halo) 0,transparent 62%);animation:breathe 4.5s ease-in-out infinite}
-.lamp{position:absolute}
 .flame{--fw:30px;position:absolute;left:50%;bottom:80px;width:var(--fw);height:calc(var(--fw)*1.25);margin-left:calc(var(--fw)/-2);transform-origin:50% 100%;animation:flick 2.8s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,170,60,.85)) drop-shadow(0 0 28px rgba(255,130,40,.45))}
 .flame .f{position:absolute;left:0;bottom:0;width:var(--fw);height:var(--fw);border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:radial-gradient(circle at 62% 38%,#FFFBEA 0 16%,#FFD95E 36%,#FF9C2B 66%,#EE5A16 100%)}
 .flame .c{position:absolute;left:32%;right:32%;bottom:4%;height:46%;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,#fff 0 35%,rgba(255,255,230,.6) 60%,transparent 76%)}
@@ -281,8 +279,6 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes spin{to{transform:rotate(360deg)}}
 .anim-flame{transform-origin:60px 52px;animation:flick2 2.6s ease-in-out infinite}
 @keyframes flick2{50%{transform:scale(.94,1.06)}}
-.anim-smoke{animation:smoke 4s ease-in-out infinite}
-@keyframes smoke{50%{opacity:.4;transform:translateY(-3px)}}
 
 /* ---------- Overview ---------- */
 .cta{display:flex;gap:10px;margin:16px 0 4px}
@@ -375,10 +371,6 @@ button:disabled{opacity:.35;cursor:default}
 .bead.cur{background:var(--gold);border-color:transparent;transform:scale(1.7);box-shadow:0 0 0 3px var(--gold-s),0 0 12px var(--halo)}
 .meru{position:relative;z-index:1;width:13px;height:13px;flex:none;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2.5px var(--gold-s),0 0 10px var(--halo)}
 .rit-body{max-width:760px;margin:0 auto;padding:14px 18px calc(130px + env(safe-area-inset-bottom))}
-.in-f{animation:inF .45s cubic-bezier(.2,.8,.2,1)}
-.in-b{animation:inB .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes inF{from{opacity:0;transform:translateX(26px) scale(.985);filter:blur(8px)}}
-@keyframes inB{from{opacity:0;transform:translateX(-26px) scale(.985);filter:blur(8px)}}
 /* ---------- Motion system: scroll-told reveals ---------- */
 .rv{opacity:0;transform:translateY(28px);filter:blur(8px);transition:opacity .95s cubic-bezier(.2,.8,.2,1),transform .95s cubic-bezier(.2,.8,.2,1),filter .95s ease;transition-delay:calc(var(--i,0) * 75ms)}
 .rv.in{opacity:1;transform:none;filter:none}
@@ -476,9 +468,6 @@ dialog.tall .sin{height:88dvh}
 .thimg .spr{display:block;width:84%;aspect-ratio:1}
 .thimg i{position:absolute;left:0;right:0;bottom:0;height:16px;display:flex}
 .thimg i span{flex:1}
-.cred{font-size:12.5px;color:var(--ink3);line-height:1.6;padding:4px 0}
-.cred a{color:var(--gold)}
-.cred summary{cursor:pointer;font-size:13px;color:var(--ink2);padding:10px 0}
 .preview{font-family:var(--f-read);font-size:var(--fs);line-height:1.9;text-align:center;padding:12px;border-radius:14px;background:var(--panel);margin-top:8px}
 .q{position:sticky;top:0;z-index:1;margin-bottom:8px;box-shadow:0 8px 16px -8px var(--bg)}
 .res{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:14px}
@@ -549,9 +538,9 @@ body:has(#asc:not([hidden])) .mp{bottom:calc(78px + env(safe-area-inset-bottom))
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* illustration sprite */
-.spr{background:url(../icons/art.webp) var(--bp)/600% 300% no-repeat}
-.sart.spr{background:url(../icons/art.webp) var(--bp)/600% 300% no-repeat,radial-gradient(circle at 50% 40%,var(--card),var(--panel))}
-.fx-ic.spr{background:url(../icons/art.webp) var(--bp)/600% 300% no-repeat,var(--card)}
+.spr{background:url(../icons/art.webp) var(--bp)/600% 200% no-repeat}
+.sart.spr{background:url(../icons/art.webp) var(--bp)/600% 200% no-repeat,radial-gradient(circle at 50% 40%,var(--card),var(--panel))}
+.fx-ic.spr{background:url(../icons/art.webp) var(--bp)/600% 200% no-repeat,var(--card)}
 .spr.gimg{background:var(--gi) 50% 0/cover no-repeat,radial-gradient(circle at 50% 38%,#FFFDF6,#F3DFB8)}
 .spr.gimg.own{background-position:50% 50%}
 .thimg .spr.gimg{background:var(--gi) 50% 100%/contain no-repeat}
