@@ -395,7 +395,8 @@ AU.addEventListener("timeupdate", () => {
   sing();
 });
 ["touchstart", "wheel"].forEach(ev => addEventListener(ev, () => { singHold = Date.now() + 3000; }, { passive: true }));
-["play", "pause", "ended"].forEach(ev => AU.addEventListener(ev, mpRender));
+["play", "pause"].forEach(ev => AU.addEventListener(ev, mpRender));
+AU.addEventListener("ended", () => { if (!AU.loop) stopSong(); });   // song finished (repeat off): close the player
 
 /* ================= Views ================= */
 const bar = (t, right = "", extra = "", sub = "") => `<header class="bar" id="page-header"><button class="icbtn" data-a="back" aria-label="${L("వెనుకకు", "Back")}">${I.back}</button><div class="ttl">${esc(t)}${sub}</div>${right}${extra}</header>`;
