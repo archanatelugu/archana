@@ -33,7 +33,7 @@ const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32
 // Home sanctum (గర్భగుడి): temple doorway with kalasham, mango-leaf torana, pillars, prabhavali around the theme's deity and twin lamps. Tap to ring the bell.
 const SHRINE = () => `<button class="shrine" id="shrine" data-a="shrine" aria-label="ఘంటానాదం చేయండి"><span class="rays"></span><span class="halo"></span>
   <img class="frame" src="icons/shrine.webp" alt="" width="600" height="800" decoding="async">
-  ${["brahma", "vishnu", "shiva"].map(k => `<span class="spr deity" data-t="${k}" style="--bp:${sprPos(k)}"></span>`).join("")}
+  <img class="deity${S.deity === "own" ? " own" : ""}" src="${esc(deitySrc())}" alt="${esc(GODS[S.deity] || "మీ ఇష్టదైవం")}">
   <span class="glow gl-l"></span><span class="glow gl-r"></span>
   <small class="shrine-hint">🔔 తాకితే ఘంటానాదం</small></button>`;
 const LOTUS = `<svg class="lotus" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="lpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD3DB"/><stop offset="1" stop-color="#D2557A"/></linearGradient><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F2"/><stop offset="1" stop-color="#E88AA3"/></linearGradient><linearGradient id="llf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DBB5A"/><stop offset="1" stop-color="#2F6B34"/></linearGradient></defs><circle cx="110" cy="92" r="70" fill="var(--halo)" opacity=".5"/><g class="lf"><path d="M110 144C92 126 46 124 4 150C42 172 94 170 110 144Z"/><path d="M110 144C128 126 174 124 216 150C178 172 126 170 110 144Z"/><path class="rib" d="M106 146Q60 146 12 150M114 146Q160 146 208 150M62 147l-16-10M62 148l-14 11M158 147l16-10M158 148l14 11"/></g>${[[-66, 0], [66, 0], [-44, 1], [44, 1], [-22, 2], [22, 2], [0, 3]].map(([r, k]) => `<path class="p" style="--r:${r}deg;--d:${k * 160}ms" d="M110 140C88 112 90 70 110 30C130 70 132 112 110 140Z" fill="url(#${Math.abs(r) > 40 ? "lpa" : "lpb"})" stroke="#B23A5C" stroke-opacity=".35"/>`).join("")}</svg>`;
@@ -49,7 +49,10 @@ const FONTS = {
   krishna: ["శ్రీ కృష్ణదేవరాయ", "'Sree Krushnadevaraya','Mandali',serif"]
 };
 const THEMES = { brahma: "బ్రహ్మ", vishnu: "విష్ణు", shiva: "శివ" };
-const DEF = { v: 10, theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0 };
+// గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
+const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
+const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
+const DEF = { v: 10, theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0 };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -62,6 +65,8 @@ function sanitize(x) {
   if (!Array.isArray(s.done)) s.done = [];
   if (!Array.isArray(s.recent)) s.recent = [];
   if (!Array.isArray(s.pinned)) s.pinned = [];
+  if (!(GODS[s.deity] || (s.deity === "own" && /^data:image\//.test(s.deityImg)))) s.deity = "venkateswara";
+  if (s.deity !== "own") s.deityImg = "";
   if (!(s.loc && isFinite(s.loc.lat) && isFinite(s.loc.lon))) s.loc = null;
   for (const k in s.prof) if (!Array.isArray(s.prof[k]?.steps)) delete s.prof[k];
   for (const k in s.sec) if (!Array.isArray(s.sec[k]?.b)) delete s.sec[k];
@@ -698,8 +703,20 @@ function ask({ t, m = "", input = null, ok = "సరే", danger = false }) {
 }
 function toast(m, ms = 2300) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), ms); }
 
+function deityBody() {
+  return `<p class="hint">మీ గర్భగుడిలో కొలువుదీరే దైవాన్ని ఎంచుకోండి — లేదా మీ ఇంటి దేవుని చిత్రాన్ని చేర్చండి. ఎప్పుడైనా అమరికల్లో మార్చుకోవచ్చు.</p>
+  <div class="gods">${Object.entries(GODS).map(([k, n]) => `<button class="god${S.deity === k ? " on" : ""}" data-a="deity" data-v="${k}" aria-pressed="${S.deity === k}"><img src="images/${k}.webp" alt="" loading="lazy"><b>${n}</b></button>`).join("")}
+  <button class="god up${S.deity === "own" ? " on" : ""}" data-a="deityup" aria-pressed="${S.deity === "own"}">${S.deity === "own" ? `<img src="${esc(S.deityImg)}" alt="">` : `<span>📷</span>`}<b>${S.deity === "own" ? "మీ చిత్రం · మార్చు" : "మీ చిత్రం చేర్చండి"}</b></button></div>`;
+}
+function deityPick() { S.deityAsked = 1; save(); sheet("గర్భగుడిలో మీ ఇష్టదైవం", deityBody(), "gsheet"); }
+function setDeity(k, img = "") {
+  S.deity = k; S.deityImg = img; save();
+  if (R.v === "home") render({ keep: 1 });
+  $("#sheet").close(); toast(`🙏 ${k === "own" ? "మీ ఇష్టదైవం" : GODS[k]} గర్భగుడిలో కొలువుదీరారు`);
+}
 function settingsBody() {
   return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}"><span class="spr" style="--bp:${sprPos(k)}"></span></span><b>${n}</b></button>`).join("")}</div>
+  <button class="btn block" data-a="deitypick" style="margin-top:12px">🛕 గర్భగుడి దైవం: ${S.deity === "own" ? "మీ చిత్రం" : GODS[S.deity]}</button>
   <p class="lab">పఠన లిపి</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${n}</small></button>`).join("")}</div>
   <p class="lab">అక్షర పరిమాణం <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="అక్షర పరిమాణం">
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
@@ -974,6 +991,9 @@ const A = {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast("బ్యాకప్ డౌన్‌లోడ్ అయింది");
   },
   import: () => $("#imp").click(),
+  deitypick: () => nav(deityPick),
+  deity: el => setDeity(el.dataset.v),
+  deityup: () => $("#dimg").click(),
   async wipe() {
     if (!(await ask2("అన్ని మార్పులు తుడిచివేయాలా?", "తుడిచివేయి", "మీ సొంత పూజలు, సవరణలు, అమరికలు అన్నీ పోతాయి. ముందుగా బ్యాకప్ తీసుకోవడం మంచిది."))) return;
     stopSong();
@@ -1000,6 +1020,16 @@ document.addEventListener("input", e => {
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s === "size") { S.size = +el.value; applyPrefs(); $("#fsv").textContent = S.size + "px"; save(); }
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
+});
+// Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
+$("#dimg").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const b = await createImageBitmap(f), z = Math.min(b.width, b.height), c = document.createElement("canvas");
+    c.width = c.height = 320;
+    c.getContext("2d").drawImage(b, (b.width - z) / 2, (b.height - z) / 2, z, z, 0, 0, 320, 320);
+    setDeity("own", c.toDataURL("image/jpeg", .85));
+  } catch (err) { toast("ఈ చిత్రాన్ని తెరవలేకపోయాం — వేరే చిత్రం ప్రయత్నించండి"); }
 });
 $("#imp").addEventListener("change", e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -1073,6 +1103,7 @@ function tourDone() {
   S.toured = 1; save(); o.classList.remove("on"); document.body.classList.remove("nvf-on");
   setTimeout(() => { o.hidden = true; }, 350);
   splash();
+  setTimeout(deityPick, 1700);                                  // then: choose the sanctum's deity
   if (!S.locAsked) setTimeout(() => askLoc(true), 2100);       // ask for location only after the guide, never on top of it
 }
 
@@ -1144,7 +1175,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.15", note: "కొత్త స్వర్ణ గర్భగుడి" };
+const RELEASE = { v: "2026.12.04.16", note: "గర్భగుడిలో మీ ఇష్టదైవాన్ని ఎంచుకోండి" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
@@ -1203,6 +1234,7 @@ showWhatsNew();
 if (!S.toured && !HAD_DATA) setTimeout(tourOpen, 300);
 else {
   splash(1200);
+  if (!S.deityAsked) setTimeout(deityPick, 1500);
   if (!S.locAsked) setTimeout(() => askLoc(true), 1900);
   else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});
 }

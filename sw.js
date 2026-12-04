@@ -1,11 +1,12 @@
 // Archana offline cache.
 // To publish an update: change files → bump VERSION here (and RELEASE in js/app.js) → push.
 // Installed apps download the new version in the background, then ask the user before switching (their own data is never touched).
-const VERSION = "archana-v45";
+const VERSION = "archana-v46";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
-  "./icons/logo.png", "./icons/favicon.png", "./icons/favicon.svg", "./icons/art.webp", "./icons/shrine.webp", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./icons/logo.png", "./icons/favicon.png", "./icons/favicon.svg", "./icons/art.webp", "./icons/shrine.webp",
+  "./images/ayyappa.webp", "./images/brahma.webp", "./images/chaitanya.webp", "./images/dattatreya.webp", "./images/durga.webp", "./images/ganesha.webp", "./images/gayatri.webp", "./images/goda.webp", "./images/hanuman.webp", "./images/krishna.webp", "./images/lakshmi.webp", "./images/madhva.webp", "./images/rama.webp", "./images/ramakrishna.webp", "./images/ramanuja.webp", "./images/saibaba.webp", "./images/saraswati.webp", "./images/shankara.webp", "./images/shiva.webp", "./images/subrahmanya.webp", "./images/surya.webp", "./images/valmiki.webp", "./images/venkateswara.webp", "./images/vinayaka.webp", "./images/vishnu.webp", "./images/vyasa.webp", "./icons/icon-192.png", "./icons/icon-512.png",
   "./fonts/PottiSreeramulu.otf", "./fonts/CormorantGaramond-latin-500.woff2",
   "./fonts/Mandali-latin.woff2", "./fonts/Mandali-telugu.woff2",
   "./fonts/Ramabhadra-latin.woff2", "./fonts/Ramabhadra-telugu.woff2",
