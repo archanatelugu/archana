@@ -1194,7 +1194,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.35", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
+const RELEASE = { v: "2026.12.04.36", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
