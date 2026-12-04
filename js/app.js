@@ -381,7 +381,7 @@ function week() {
     out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${w === t.getDay() ? " now" : ""}${w > t.getDay() ? " fut" : ""}">${DIYA}<span>${WD[w]}</span></div>`);
   }
   const n = streak();
-  return `<div class="wk"><div class="week" aria-label="ఈ వారం పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p></div>`;
+  return `<div class="wk"><div class="week" aria-label="ఈ వారం పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> ${n === 1 ? "రోజు" : "రోజులు"} మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p></div>`;
 }
 function timeline(p, cur = -1, act = "start") {
   let last = "";
@@ -1188,7 +1188,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.29", note: "గర్భగుడిలో గంటలు" };
+const RELEASE = { v: "2026.12.04.30", note: "గర్భగుడిలో గంటలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
