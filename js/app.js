@@ -723,6 +723,7 @@ function settingsBody() {
   <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>
   ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:12px">📲 అర్చనను యాప్‌గా జోడించండి</button>` : ""}
   <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ సూచనలు / కొత్త ఫీచర్ కోరండి</a>
+  <button class="btn block" data-a="tour" style="margin-top:12px">📖 యాప్ పరిచయం చూడండి</button>
   <p class="appver">అర్చన · వెర్షన్ ${RELEASE.v}</p>`;
 }
 function results(q) {
@@ -869,6 +870,10 @@ function petals(el) {
 const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 
 const A = {
+  tournext: () => { const tr = $("#tour-track"); tr.scrollTo({ left: (tourIdx() + 1) * tr.clientWidth, behavior: RM ? "auto" : "smooth" }); },
+  tourdone: () => tourDone(),
+  tourtheme: el => { S.theme = el.dataset.v; save(); applyPrefs(); document.querySelectorAll(".tour-th").forEach(b => { const on = b.dataset.v === S.theme; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); },
+  tour: () => { $("#sheet").close(); tourOpen(); },
   nvstart: el => nvOpen(el.dataset.k),
   nvtap: () => NVF.auto ? nvAuto(false) : nvStep(1),
   nvundo: () => nvStep(-1),
@@ -1044,6 +1049,38 @@ addEventListener("keydown", e => {
   else if (R.v === "rit" && (e.key === "b" || e.key === "B")) ring();
 });
 
+/* ================= First-run guide (పరిచయం): swipeable cards, reopen from settings ================= */
+const TOUR = [
+  { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు — ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది." },
+  { art: "deepam", t: "అడుగు అడుగుగా పూజ", d: "నిత్య, సంధ్యా, అయ్యప్ప, వారాహీ, ధనుర్మాస పూజలు. ప్రతి అడుగులో విధానం, మంత్రం, ఘంటానాదం — పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
+  { art: "pushpam", t: "నామార్చన సహాయకం", d: "అష్టోత్తర నామాలు చదవడానికి సులభంగా. ప్రతి నామానికి పుష్పం సమర్పిస్తూ స్క్రీన్‌పై ఎక్కడైనా తాకండి — లేదా స్వయంచాలకంగా సాగనివ్వండి." },
+  { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయం — మీ ప్రాంతం ప్రకారం. సంకల్పంలో నేటి పంచాంగం స్వయంగా చేరుతుంది." },
+  { art: "theme", t: "మీ పూజ, మీ విధంగా", d: "మీకు నచ్చిన రూపం ఎంచుకోండి. పూజా క్రమం మార్చుకోవచ్చు, కొత్త పూజ రూపొందించవచ్చు, ఇష్టమైన పూజను పైన ఉంచవచ్చు. అమరికల్లో గోత్రం, పేరు చేర్చితే సంకల్పంలో వస్తాయి." }
+];
+function tourOpen() {
+  let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "అర్చన పరిచయం"); document.body.appendChild(o); }
+  o.innerHTML = `<button class="tour-skip" data-a="tourdone">దాటవేయి</button>
+    <div class="tour-track" id="tour-track">${TOUR.map((c, i) => `<section class="tour-card" aria-label="${i + 1} / ${TOUR.length}">
+      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "theme" ? `<div class="tour-themes">${Object.entries(THEMES).map(([k, n]) => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="spr" style="--bp:${sprPos(k)}"></span><b>${n}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
+      <h2>${c.t}</h2><p>${c.d}</p></section>`).join("")}</div>
+    <div class="tour-foot"><div class="tour-dots">${TOUR.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="btn pri" id="tour-next" data-a="tournext">తదుపరి</button></div>`;
+  o.hidden = false; document.body.classList.add("nvf-on");
+  const tr = $("#tour-track"); tr.addEventListener("scroll", tourSync, { passive: true });
+  requestAnimationFrame(() => o.classList.add("on"));
+}
+const tourIdx = () => { const tr = $("#tour-track"); return tr ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; };
+function tourSync() {
+  const i = tourIdx(), last = i >= TOUR.length - 1;
+  document.querySelectorAll(".tour-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+  const b = $("#tour-next"); if (b) { b.textContent = last ? "ప్రారంభిద్దాం 🙏" : "తదుపరి"; b.dataset.a = last ? "tourdone" : "tournext"; }
+}
+function tourDone() {
+  const o = $("#tour"); if (!o) return;
+  S.toured = 1; save(); o.classList.remove("on"); document.body.classList.remove("nvf-on");
+  setTimeout(() => { o.hidden = true; }, 350);
+  if (!S.locAsked) setTimeout(() => askLoc(true), 600);       // ask for location only after the guide, never on top of it
+}
+
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
 const NVF = { key: null, list: [], title: "", auto: false, timer: null };
 function nvOpen(key) {
@@ -1112,7 +1149,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.7", note: "నామావళి చదవడం సులభం · నామార్చన సహాయకం" };
+const RELEASE = { v: "2026.12.04.8", note: "యాప్ పరిచయం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
@@ -1168,5 +1205,6 @@ addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scro
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", registerSW);
 showWhatsNew();
 // First visit: ask once for location. Later visits: refresh quietly only if permission is already granted (e.g. travelling).
-if (!S.locAsked) setTimeout(() => askLoc(true), 1500);
+if (!S.toured && !HAD_DATA) setTimeout(tourOpen, 500);
+else if (!S.locAsked) setTimeout(() => askLoc(true), 1500);
 else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});
