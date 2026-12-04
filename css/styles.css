@@ -251,7 +251,7 @@ button:disabled{opacity:.35;cursor:default}
 .shrine{position:relative;display:block;width:330px;height:440px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .shrine .rays{position:absolute;left:50%;top:49%;width:170%;height:auto;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gold) 22%,transparent) 0 3deg,transparent 3deg 12deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:spin 160s linear infinite;pointer-events:none}
 .shrine .halo{left:50%;top:49%;bottom:auto;width:110%;height:auto;aspect-ratio:1;translate:-50% -50%;margin:0}
-.shrine .deity{position:absolute;left:24.5%;top:25.25%;width:51%;height:55.25%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1.5px rgba(255,226,160,.7)) drop-shadow(0 10px 14px rgba(20,0,0,.5));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shrine .deity{position:absolute;left:24.5%;top:24.5%;width:51%;height:54%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 1.5px rgba(255,226,160,.7)) drop-shadow(0 10px 14px rgba(20,0,0,.5));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .shrine:active .deity{transform:scale(1.015)}
 .shrine .aura{position:absolute;left:19%;top:22%;width:62%;height:58%;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse 60% 55% at 50% 42%,rgba(255,214,140,.55),rgba(255,150,60,.2) 55%,transparent 75%);mix-blend-mode:screen;pointer-events:none;animation:auraf 5s ease-in-out infinite}
 @keyframes auraf{50%{opacity:.78}}
