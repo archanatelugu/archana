@@ -677,5 +677,5 @@ body.nvf-on{overflow:hidden}
 .god span{position:relative;display:grid;place-items:center;height:118px;width:100%;font-size:30px;color:#F7D08A}
 .god.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--gold),0 14px 28px -10px rgba(120,40,0,.6)}
 .god.on b{background:linear-gradient(180deg,#FFE7A8,#F5C95E);color:#4A1A0A}
-.god.on::after{content:"✓";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#F5C95E;color:#4A1A0A;font:700 13px/22px var(--f-lat);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.god.on::after{content:"✓";position:absolute;top:104px;right:9px;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#2F8F4E,#1E6B37);color:#fff;font:700 15px/22px var(--f-lat);text-align:center;border:2px solid #FFF7E8;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:1}
 @media(hover:hover){.god:hover{transform:translateY(-3px)}}
