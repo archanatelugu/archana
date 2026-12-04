@@ -1099,14 +1099,17 @@ const TOUR = [
   { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
   { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి — లేదా దానంతట అదే సాగనివ్వండి." },
   { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు — సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
-  { art: "theme", t: "మీ పూజ — మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజా క్రమాన్ని మార్చుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి. గోత్ర నామాలు చేర్చితే సంకల్పంలో వాటంతట అవే వస్తాయి." }
+  { art: "theme", t: "మీ పూజ — మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజా క్రమాన్ని మార్చుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి." },
+  { art: "sankalpa", t: "మీ సంకల్పం", d: "మీ గోత్రం, పేరు ఇస్తే ప్రతి పూజ సంకల్పంలో అవి దానంతట అవే చేరుతాయి. ఇవి మీ పరికరంలో మాత్రమే ఉంటాయి — అవసరం లేకపోతే దాటవేయండి, తర్వాత అమరికల్లో చేర్చవచ్చు." }
 ];
 function tourOpen() {
   let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "అర్చన పరిచయం"); document.body.appendChild(o); }
   o.innerHTML = `<button class="tour-skip" data-a="tourdone">దాటవేయి</button>
     <div class="tour-track" id="tour-track">${TOUR.map((c, i) => `<section class="tour-card" aria-label="${i + 1} / ${TOUR.length}">
-      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "theme" ? `<div class="tour-themes">${Object.entries(THEMES).map(([k, n]) => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}">${pic(k, "")}<b>${n}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
-      <h2>${c.t}</h2><p>${c.d}</p></section>`).join("")}</div>
+      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "sankalpa" ? `${pic("ishta", "sart tour-pic")}` : c.art === "theme" ? `<div class="tour-themes">${Object.entries(THEMES).map(([k, n]) => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}">${pic(k, "")}<b>${n}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
+      <h2>${c.t}</h2><p>${c.d}</p>${c.art === "sankalpa" ? `<div class="tour-form">
+        <label class="fld"><span>గోత్రం</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="ఉదా: భారద్వాజ" maxlength="40" enterkeyhint="next"></label>
+        <label class="fld"><span>పేరు</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="ఉదా: రామకృష్ణ" maxlength="60" enterkeyhint="done"></label></div>` : ""}</section>`).join("")}</div>
     <div class="tour-foot"><div class="tour-dots">${TOUR.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="btn pri" id="tour-next" data-a="tournext">తదుపరి</button></div>`;
   o.hidden = false; document.body.classList.add("nvf-on");
   const tr = $("#tour-track"); tr.addEventListener("scroll", tourSync, { passive: true });
@@ -1210,7 +1213,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.40", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
+const RELEASE = { v: "2026.12.04.41", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };

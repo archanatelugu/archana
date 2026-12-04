@@ -647,6 +647,7 @@ body.nvf-on{overflow:hidden}
 .tour-card h2{font-family:var(--f-disp);font-weight:400;font-size:clamp(26px,7vw,34px);line-height:1.3;color:var(--brand,var(--acc));margin:0}
 .tour-card p{max-width:30em;margin:0;font-size:16.5px;line-height:1.75;color:var(--ink2)}
 .tour-themes{display:flex;gap:12px}
+.tour-form{display:grid;justify-items:center;gap:4px;width:min(320px,80vw);text-align:left}.tour-form .fld{width:100%;margin:6px 0}.tour-form .fld input{width:100%}.tour-form .tour-pic{width:96px;height:96px;margin-bottom:6px}
 .tour-th{display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;padding:10px 6px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card)}
 .tour-th .spr{width:66px;height:66px;border-radius:50%}
 .tour-th b{font-family:var(--f-disp);font-weight:400;font-size:16px;color:var(--ink)}
