@@ -489,12 +489,30 @@ const FEST_NOTE = { "ఏకాదశి": "ఉపవాసం · శ్రీ �
   "కార్తీక సోమవారం": "శివ అభిషేకం · ఉపవాసం", "నాగుల చవితి": "పుట్టలో పాలు పోయడం · నాగదేవత పూజ", "క్షీరాబ్ది ద్వాదశి": "తులసి కల్యాణం · దీపారాధన",
   "సుబ్రహ్మణ్య షష్ఠి": "సుబ్రహ్మణ్య స్వామి ఆరాధన", "గీతా జయంతి": "భగవద్గీతా పారాయణం", "దత్త జయంతి": "శ్రీ దత్తాత్రేయ ఆరాధన",
   "ఆషాఢ బోనాలు": "మహంకాళి అమ్మవారికి బోనం", "ధనుస్సు సంక్రమణం · ధనుర్మాసం ప్రారంభం": "తిరుప్పావై · ధనుర్మాస పూజ" };
-const festNote = f => FEST_NOTE[f] || (/సంక్రమణం$/.test(f) ? `సూర్యుడు ${f.replace(" సంక్రమణం", "")} రాశిలోకి · పుణ్యకాలం` : "");
+const FEST_NOTE_EN = { "ఏకాదశి": "Fasting · worship of Sri Maha Vishnu", "వైకుంఠ ఏకాదశి": "Uttara dwara darshanam · fasting", "తొలి ఏకాదశి": "Shayana Ekadashi · Chaturmasya begins",
+  "పౌర్ణమి": "Satyanarayana Vratam · moon darshan", "అమావాస్య": "Pitru tarpanam · lamp lighting", "సంకష్టహర చతుర్థి": "Ganapati worship · moonrise darshan",
+  "ప్రదోషం": "Evening Shiva worship", "మాస శివరాత్రి": "Shiva abhishekam · night vigil", "మహా శివరాత్రి": "Fasting · night vigil · Rudrabhishekam",
+  "ఉగాది": "Ugadi pachadi · panchanga shravanam", "శ్రీరామ నవమి": "Sita Rama Kalyanam", "అక్షయ తృతీయ": "Charity · auspicious beginnings", "హనుమాన్ జయంతి": "Hanuman Chalisa parayanam",
+  "గురు పౌర్ణమి": "Guru pooja · Vyasa Purnima", "నాగ పంచమి": "Worship of the Naga devatas", "శ్రావణ పౌర్ణమి · రాఖీ": "Rakshabandhan · sacred thread ceremony",
+  "వరలక్ష్మీ వ్రతం": "Sri Varalakshmi Ammavari Vratam", "శ్రీ కృష్ణాష్టమి": "Fasting · Krishna's midnight birth", "వినాయక చవితి": "Clay Ganapati pooja · patri pooja",
+  "దేవీ నవరాత్రులు ప్రారంభం": "Kalasha sthapana · Devi worship", "విజయదశమి": "Shami pooja · Vijaya yatra", "నరక చతుర్దశి": "Abhyanga snanam", "దీపావళి": "Lakshmi pooja · lamps everywhere",
+  "కార్తీక పౌర్ణమి": "Jwala toranam · deepa danam", "రథ సప్తమి": "Surya worship · jilledu snanam", "హోళీ పౌర్ణమి": "Kama dahanam", "వారాహీ నవరాత్రులు": "Worship of Sri Varahi Ammavaru",
+  "మకర సంక్రాంతి · మకరజ్యోతి": "Makarajyothi darshan · pongali", "వృశ్చిక సంక్రమణం · మండల కాలం ప్రారంభం": "Ayyappa mala dharana begins",
+  "భోగి": "Bhogi bonfire · bhogi pallu", "కనుమ": "Cattle pooja · Kanuma festival", "ముక్కనుమ": "Mukkanuma · end of Sankranti", "శ్రీ పంచమి": "Saraswati pooja · Aksharabhyasam",
+  "భీష్మ ఏకాదశి": "Vishnu Sahasranama parayanam", "నృసింహ జయంతి": "Sri Lakshmi Narasimha worship", "ఋషి పంచమి": "Worship of the Sapta Rishis", "అనంత చతుర్దశి": "Ananta Vratam · Ganesha nimajjanam",
+  "ఉండ్రాళ్ల తద్దె": "Undralla Tadde nomu", "మహాలయ అమావాస్య": "Pitru tarpanam · Engili Pula Bathukamma", "దుర్గాష్టమి · సద్దుల బతుకమ్మ": "Durga pooja · Saddula Bathukamma",
+  "మహర్నవమి": "Ayudha pooja · Saraswati pooja", "అట్ల తద్దె": "Atla Tadde nomu · moon darshan", "కార్తీక మాసం ప్రారంభం": "Kartika snanam · lamp lighting",
+  "కార్తీక సోమవారం": "Shiva abhishekam · fasting", "నాగుల చవితి": "Milk offered at the anthill · Naga pooja", "క్షీరాబ్ది ద్వాదశి": "Tulasi Kalyanam · lamp lighting",
+  "సుబ్రహ్మణ్య షష్ఠి": "Worship of Subrahmanya Swamy", "గీతా జయంతి": "Bhagavad Gita parayanam", "దత్త జయంతి": "Worship of Sri Dattatreya",
+  "ఆషాఢ బోనాలు": "Bonam offered to Mahankali Ammavaru", "ధనుస్సు సంక్రమణం · ధనుర్మాసం ప్రారంభం": "Tiruppavai · Dhanurmasa pooja" };
+const festNote = f => S.lang === "en" ? FEST_NOTE_EN[f] || (/సంక్రమణం$/.test(f) ? `Sun enters ${PN.en(f.replace(" సంక్రమణం", ""))} · punyakalam` : "")
+  : FEST_NOTE[f] || (/సంక్రమణం$/.test(f) ? `సూర్యుడు ${f.replace(" సంక్రమణం", "")} రాశిలోకి · పుణ్యకాలం` : "");
+const pv = s => S.lang === "en" ? PN.en(s) : s;            // panchangam value / festival name for display
 function festBanner(list, when) {
   const [, art, g] = FEST_LOOK.find(([re]) => re.test(list[0])) || [0, "deepam", "#7A2A0C,#C8551B 58%,#F2B544"];
   return `<span class="fx${when ? " soon" : ""}" style="--fx:linear-gradient(120deg,${g})">${pic(art, "fx-ic")}
-    <span class="fx-t"><small>${when || L("ఈరోజు విశేషం", "Today's occasion")}</small><b>${list[0]}</b>${festNote(list[0]) ? `<i>${festNote(list[0])}</i>` : ""}
-    ${list.length > 1 ? `<span class="fx-more">${list.slice(1).map(f => `<em>${f}</em>`).join("")}</span>` : ""}</span></span>`;
+    <span class="fx-t"><small>${when || L("ఈరోజు విశేషం", "Today's occasion")}</small><b>${pv(list[0])}</b>${festNote(list[0]) ? `<i>${festNote(list[0])}</i>` : ""}
+    ${list.length > 1 ? `<span class="fx-more">${list.slice(1).map(f => `<em>${pv(f)}</em>`).join("")}</span>` : ""}</span></span>`;
 }
 // Day of Dhanurmasam (1–30, counted from Dhanu sankranti) — tells which Tiruppavai pasuram is sung today; 0 outside the month.
 function dhanurDay() {
@@ -505,25 +523,25 @@ function dhanurDay() {
 function panchCard() {
   const p = panchDay(PANCH_DAY); if (!p) return "";
   const tm = d => pTime(d, p.date), isToday = PANCH_DAY === 0;
-  const limb = (k, v, end, nx) => `<li><small>${k}</small><b>${v}</b>${end ? `<span><em>${L(`${tm(end)} వరకు`, `until ${tm(end)}`)}</em>${L("తర్వాత", "then")} ${nx}</span>` : "<span></span>"}</li>`;
+  const limb = (k, v, end, nx) => `<li><small>${k}</small><b>${pv(v)}</b>${end ? `<span><em>${L(`${tm(end)} వరకు`, `until ${tm(end)}`)}</em>${L("తర్వాత", "then")} ${pv(nx)}</span>` : "<span></span>"}</li>`;
   const where = S.loc ? `${L("మీ ప్రాంతం", "Your location")} (${Math.abs(S.loc.lat).toFixed(2)}°${S.loc.lat < 0 ? L("ద", "S") : L("ఉ", "N")}, ${Math.abs(S.loc.lon).toFixed(2)}°${S.loc.lon < 0 ? L("ప", "W") : L("తూ", "E")})` : L("హైదరాబాద్", "Hyderabad");
   const tmr = isToday && panchDay(1);
   const days = [];
   for (let o = PANCH_DAY - 7; o <= PANCH_DAY + 7; o++) {          // a week either side of the selected day
     const q = panchDay(o); if (!q) continue;
-    days.push(`<button class="pday${o === PANCH_DAY ? " on" : ""}${o === 0 ? " now" : ""}${q.fest.length ? " fest" : ""}" data-a="pday" data-d="${o}" aria-label="${teDate(q.date)}"><small>${o === 0 ? L("నేడు", "Today") : wdShort(q.date.getDay())}</small><b>${q.date.getDate()}</b><span>${q.tithi}</span></button>`);
+    days.push(`<button class="pday${o === PANCH_DAY ? " on" : ""}${o === 0 ? " now" : ""}${q.fest.length ? " fest" : ""}" data-a="pday" data-d="${o}" aria-label="${teDate(q.date)}"><small>${o === 0 ? L("నేడు", "Today") : wdShort(q.date.getDay())}</small><b>${q.date.getDate()}</b><span>${pv(q.tithi)}</span></button>`);
   }
   return `<details class="panch" id="panchangam-card"${PANCH_OPEN ? " open" : ""} ontoggle="PANCH_OPEN=this.open;if(this.open)centerDay()"><summary>${moonSvg(p.elong)}
-      <span class="panch-sum"><small>${L(p.vara[0], WD_LONG_EN[p.date.getDay()])} · ${esc(teDate(p.date))}${isToday ? "" : L(" · ఎంచుకున్న రోజు", " · selected day")}</small><b>${p.masa} ${p.paksha === "శుక్ల" ? "శుద్ధ" : "బహుళ"} ${p.tithi}</b><i>${L(`${p.nak} నక్షత్రం · ${p.samvatsara} నామ సంవత్సరం`, `Nakshatra ${p.nak} · ${p.samvatsara} Samvatsaram`)}</i>
+      <span class="panch-sum"><small>${L(p.vara[0], WD_LONG_EN[p.date.getDay()])} · ${esc(teDate(p.date))}${isToday ? "" : L(" · ఎంచుకున్న రోజు", " · selected day")}</small><b>${pv(p.masa)} ${p.paksha === "శుక్ల" ? L("శుద్ధ", "Shuddha") : L("బహుళ", "Bahula")} ${pv(p.tithi)}</b><i>${L(`${p.nak} నక్షత్రం · ${p.samvatsara} నామ సంవత్సరం`, `Nakshatra ${pv(p.nak)} · ${pv(p.samvatsara)} Samvatsaram`)}</i>
       </span><span class="panch-chev">${I.down}</span>
       ${p.fest.length ? festBanner(p.fest, isToday ? "" : L("ఆ రోజు విశేషం", "Occasion that day")) : tmr && tmr.fest.length ? festBanner(tmr.fest, L("రేపు", "Tomorrow")) : ""}
-      <span class="pmini"><span><small>${L("సూర్యోదయం", "Sunrise")}</small>${pTime(p.sunrise, p.date)}</span><span><small>${p.tithi}</small>${L(`${pTime(p.tithiEnd, p.date)} వరకు`, `until ${pTime(p.tithiEnd, p.date)}`)}</span><span><small>${L("సూర్యాస్తమయం", "Sunset")}</small>${pTime(p.sunset, p.date)}</span></span>
-      ${p.fest.length && tmr && tmr.fest.length ? `<span class="fx-next">${L("రేపు", "Tomorrow")} · <b>${tmr.fest[0]}</b></span>` : ""}</summary>
+      <span class="pmini"><span><small>${L("సూర్యోదయం", "Sunrise")}</small>${pTime(p.sunrise, p.date)}</span><span><small>${pv(p.tithi)}</small>${L(`${pTime(p.tithiEnd, p.date)} వరకు`, `until ${pTime(p.tithiEnd, p.date)}`)}</span><span><small>${L("సూర్యాస్తమయం", "Sunset")}</small>${pTime(p.sunset, p.date)}</span></span>
+      ${p.fest.length && tmr && tmr.fest.length ? `<span class="fx-next">${L("రేపు", "Tomorrow")} · <b>${pv(tmr.fest[0])}</b></span>` : ""}</summary>
     <div class="panch-b">
       <div class="pdate" id="panchangam-date"><label>📅 ${L("తేదీ ఎంచుకోండి", "Pick a date")}<input type="date" value="${dkey(p.date)}" min="${dkey(new Date(Date.now() - 365 * 864e5))}" max="${dkey(new Date(Date.now() + 365 * 864e5))}" onchange="pickDate(this.value)"></label>
         ${isToday ? "" : `<button class="pill ptoday" data-a="pday" data-d="0">← ${L("నేడు", "Today")}</button>`}</div>
       <div class="pdays" id="panchangam-days" role="tablist" aria-label="${L("ఎంచుకున్న రోజుకు ముందు, తర్వాత వారం", "A week before and after the selected day")}">${days.join("")}</div>
-      <div class="panch-c"><div><small>${L("ఆయనం", "Ayanam")}</small><b>${p.ayana}</b></div><div><small>${L("ఋతువు", "Ritu")}</small><b>${p.ritu}</b></div><div><small>${L("మాసం", "Masam")}</small><b>${p.masa}</b></div><div><small>${L("పక్షం", "Paksham")}</small><b>${p.paksha}</b></div></div>
+      <div class="panch-c"><div><small>${L("ఆయనం", "Ayanam")}</small><b>${pv(p.ayana)}</b></div><div><small>${L("ఋతువు", "Ritu")}</small><b>${pv(p.ritu)}</b></div><div><small>${L("మాసం", "Masam")}</small><b>${pv(p.masa)}</b></div><div><small>${L("పక్షం", "Paksham")}</small><b>${pv(p.paksha)}</b></div></div>
       <ul class="panch-l" id="pancha-angalu" aria-label="${L("పంచ అంగాలు", "Five limbs")}">${limb(L("తిథి", "Tithi"), p.tithi, p.tithiEnd, p.tithiN)}${limb(L("వారం", "Varam"), p.vara[0])}${limb(L("నక్షత్రం", "Nakshatram"), p.nak, p.nakEnd, p.nakN)}${limb(L("యోగం", "Yogam"), p.yoga, p.yogaEnd, p.yogaN)}${limb(L("కరణం", "Karanam"), p.karana, p.karEnd, p.karN)}</ul>
       <div class="psun"><div><small>${L("సూర్యోదయం", "Sunrise")}</small><b>${tm(p.sunrise)}</b></div><div><small>${L("సూర్యాస్తమయం", "Sunset")}</small><b>${tm(p.sunset)}</b></div></div>
       <p class="panch-s" id="panchangam-sankalpam"><small>${L("సంకల్పంలో చెప్పుకోవలసినది", "To recite in the sankalpam")}</small>${sankalpaLine(p).slice(0, -1)}</p>
@@ -545,9 +563,9 @@ function pickDate(v) {
 async function sharePanch() {
   const p = panchDay(PANCH_DAY); if (!p) return;
   const tm = d => pTime(d, p.date);
-  const text = (S.lang === "en" ? [`🪔 ${WD_LONG_EN[p.date.getDay()]}, ${teDate(p.date)} - Panchangam`, `Sri ${p.samvatsara} Samvatsaram · ${p.ayana} · ${p.ritu} · ${p.masa} · ${p.paksha}`,
-    `Tithi: ${p.tithi} (until ${tm(p.tithiEnd)})`, `Nakshatram: ${p.nak} (until ${tm(p.nakEnd)})`, `Yogam: ${p.yoga} · Karanam: ${p.karana}`,
-    `Sunrise ${tm(p.sunrise)} · Sunset ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "- Archana"] : [`🪔 ${p.vara[0]}, ${teDate(p.date)} - పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
+  const text = (S.lang === "en" ? [`🪔 ${WD_LONG_EN[p.date.getDay()]}, ${teDate(p.date)} - Panchangam`, `Sri ${pv(p.samvatsara)} Samvatsaram · ${pv(p.ayana)} · ${pv(p.ritu)} Ritu · ${pv(p.masa)} Masam · ${pv(p.paksha)} Paksham`,
+    `Tithi: ${pv(p.tithi)} (until ${tm(p.tithiEnd)})`, `Nakshatram: ${pv(p.nak)} (until ${tm(p.nakEnd)})`, `Yogam: ${pv(p.yoga)} · Karanam: ${pv(p.karana)}`,
+    `Sunrise ${tm(p.sunrise)} · Sunset ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.map(pv).join(", ")}`] : []), "- Archana"] : [`🪔 ${p.vara[0]}, ${teDate(p.date)} - పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
     `తిథి: ${p.tithi} (${tm(p.tithiEnd)} వరకు)`, `నక్షత్రం: ${p.nak} (${tm(p.nakEnd)} వరకు)`, `యోగం: ${p.yoga} · కరణం: ${p.karana}`,
     `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "- అర్చన"]).join("\n");
   try { if (navigator.share) { await navigator.share({ title: L("నేటి పంచాంగం", "Today's Panchangam"), text }); return; } } catch (e) { if (e.name === "AbortError") return; }
@@ -614,7 +632,7 @@ V.home = () => {
     <button class="btn block" id="all-sections" data-a="search" style="margin-top:6px">${I.book} ${L(`అన్ని ${allSecs().length} విభాగాలు చూడండి`, `View all ${allSecs().length} sections`)}</button>
     </section>
     ${LSEP}
-    <footer class="foot" id="shanti" aria-label="${L("శాంతి మంత్రం", "Shanti mantram")}"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><div class="contact" id="contact"><b>${L("మీ సూచనలు మాకు విలువైనవి", "Your suggestions matter to us")}</b><small>${L("కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి", "A new pooja, stotram, correction or any problem - let us know")}</small>
+    <footer class="foot" id="shanti" aria-label="${L("శాంతి మంత్రం", "Shanti mantram")}"><p class="foot-v">${L("సర్వే జనాః సుఖినో భవంతు", "Sarve Janah Sukhino Bhavantu")}</p><p>${L("లోకాః సమస్తాః సుఖినో భవంతు", "Lokah Samastah Sukhino Bhavantu")}</p><div class="contact" id="contact"><b>${L("మీ సూచనలు మాకు విలువైనవి", "Your suggestions matter to us")}</b><small>${L("కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి", "A new pooja, stotram, correction or any problem - let us know")}</small>
       <a class="btn" href="${contactMail()}">✉️ ${L("రాయండి", "Write to us")}</a></div>
     <span class="foot-brand">${L("అర్చన · వైదిక పూజా మార్గదర్శి", "Archana · Vedic Pooja Guide")}</span><span class="foot-ver">${L("వెర్షన్", "Version")} ${RELEASE.v}</span></footer>
   </main></div>`;
@@ -659,7 +677,7 @@ V.read = () => {
   return `${bar(pName(p), `${fsBtns()}<button class="icbtn" data-a="as" aria-label="${L("స్వయంగా స్క్రోల్ చేయి", "Auto-scroll")}">${I.play}</button><button class="icbtn" data-a="toc" aria-label="${L("విషయ సూచిక", "Contents")}">${I.list}</button>`, '<i class="prog" id="prog"></i>', '<small><span id="grpLbl"></span></small>')}
   <main class="read" id="pooja-reading" aria-label="${esc(pName(p))}"><div class="read-hero" id="reading-title"><p class="inv">${esc(p.inv)}</p><h1>${esc(pName(p))}</h1><p>${esc(pSub(p) || "")}</p>${ORN}</div>
     ${p.steps.map((id, i) => { const s = sec(id), gh = s.g !== last ? (last = s.g, `<div class="grp">${ORN}<b>${esc(grpT(s.g))}</b></div>`) : ""; return gh + article(s, i); }).join("")}
-    <div class="closing">${ORN}<p>సర్వం శ్రీ పరమేశ్వరార్పణమస్తు</p><button class="btn pri" data-a="finish" data-id="${esc(p.id)}">${I.check} ${L("పూజ సంపూర్ణం", "Pooja complete")}</button></div></main>
+    <div class="closing">${ORN}<p>${L("సర్వం శ్రీ పరమేశ్వరార్పణమస్తు", "Sarvam Sri Parameshvararpanamastu")}</p><button class="btn pri" data-a="finish" data-id="${esc(p.id)}">${I.check} ${L("పూజ సంపూర్ణం", "Pooja complete")}</button></div></main>
   <div class="asc" id="asc" hidden><button class="icbtn" data-a="asd" data-d="-1" aria-label="${L("నెమ్మది", "Slower")}">−</button><span id="asv"></span><button class="icbtn" data-a="asd" data-d="1" aria-label="${L("వేగం", "Faster")}">+</button><button class="icbtn" data-a="as" aria-label="${L("ఆపు", "Stop")}">${I.pause}</button></div>`;
 };
 
@@ -670,7 +688,7 @@ V.sec = () => {
 
 V.done = () => {
   const p = prof(R.p);
-  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div>${LOTUS}<p class="eyebrow">ఓం శాంతిః శాంతిః శాంతిః</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
+  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div>${LOTUS}<p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} minutes of devotion`)}` : ""}</p>
     ${week()}
     <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button></div></div></main>`;
@@ -931,19 +949,27 @@ function finish(pid) {
   S.session = null; save(); ring();
   go({ v: "done", p: pid, m }, true);
 }
+// Namarchana offering: a handful of flowers (marigold, jasmine, hibiscus, lotus) and akshatas drift down onto the name.
+const FLW = ["m", "j", "h", "p"];
 function petals(el) {
   if (RM) return;
   const r = el.getBoundingClientRect();
-  for (let j = 0; j < 3; j++) {
-    const p = document.createElement("i");
-    p.className = "petal";
-    p.style.left = r.left + 10 + Math.random() * 30 + "px";
-    p.style.top = r.top + r.height / 2 - 7 + "px";
-    p.style.setProperty("--x", Math.random() * 60 - 30 + "px");
-    p.style.animationDelay = j * 70 + "ms";
+  for (let j = 0; j < 9; j++) {
+    const p = document.createElement("i"), ak = j > 5;
+    p.className = "petal " + (ak ? "ak" : "fl-" + FLW[(Math.random() * 4) | 0]);
+    p.style.cssText = `left:${r.left + r.width * (.18 + Math.random() * .64)}px;top:${r.top + 8}px;--s:${18 + Math.random() * 12 | 0}px;--x:${(Math.random() - .5) * 90 | 0}px;--y:${r.height * (.38 + Math.random() * .22) | 0}px;--r:${(Math.random() - .5) * 540 | 0}deg;--t:${1.2 + Math.random() * .6}s;--dl:${j * 45}ms`;
     document.body.appendChild(p);
     p.addEventListener("animationend", () => p.remove());
   }
+}
+// Flowers already offered, heaped at the foot of the screen: one per name (up to 80), placed by a fixed pattern so the heap never jumps.
+function heap(n) {
+  let out = "";
+  for (let k = 0; k < Math.min(n, 80); k++) {
+    const a = Math.sin(k * 12.9898) * 43758.5453, rnd = a - Math.floor(a), row = Math.floor(k / 14), spread = 92 - row * 14;
+    out += `<i class="fl-${FLW[k % 4]}${k === n - 1 ? " new" : ""}" style="left:${(50 + (rnd - .5) * spread).toFixed(1)}%;bottom:${row * 9 + (rnd * 6 | 0)}px;--s:${20 + (rnd * 9 | 0)}px;--r:${(rnd * 360) | 0}deg"></i>`;
+  }
+  return out;
 }
 const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 
@@ -1225,7 +1251,7 @@ function nvDraw() {
     <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${fin
       ? `<div class="nvf-fin">${LOTUS}<b>${L("నామార్చన సంపూర్ణం", "Namarchana complete")}</b><small>${L(`${n} నామాలు సమర్పించారు`, `${n} names offered`)}</small><button class="btn pri" data-a="nvclose">${L("సరే", "OK")}</button><button class="pill" data-a="nvagain">${L("మళ్ళీ మొదటి నుండి", "Start again")}</button></div>`
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : L("చివరి నామం", "Last name")}</p>
-         <p class="nvf-hint">${NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
+         <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
       <span class="nvf-pace" role="group" aria-label="${L("వేగం", "Speed")}">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}${L("సె", "s")}</button>`).join("")}</span></div>`;

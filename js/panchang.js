@@ -93,6 +93,33 @@ const PN = (() => {
   const tithiS = t => t === 14 ? "పూర్ణిమాయాం" : t === 29 ? "అమావాస్యాయాం" : TITHI_S[t % 15];
   const karName = k => k === 0 ? "కింస్తుఘ్న" : k === 57 ? "శకుని" : k === 58 ? "చతుష్పాద" : k === 59 ? "నాగవ" : KAR[(k - 1) % 7];
 
+  // English display names, zipped with the Telugu lists above. The app keeps Telugu values (festival logic matches on them)
+  // and translates only what it shows when its language is English: PN.en("కార్తీక") → "Kartika".
+  const EN = {}, zip = (te, en) => te.forEach((w, i) => { EN[w] = en[i]; });
+  zip(SAM, "Prabhava Vibhava Shukla Pramoduta Prajotpatti Angirasa Shrimukha Bhava Yuva Dhatu Ishvara Bahudhanya Pramadi Vikrama Vrisha Chitrabhanu Svabhanu Tarana Parthiva Vyaya Sarvajit Sarvadhari Virodhi Vikriti Khara Nandana Vijaya Jaya Manmatha Durmukhi Hevilambi Vilambi Vikari Sharvari Plava Shubhakrit Shobhakrit Krodhi Vishvavasu Parabhava Plavanga Kilaka Saumya Sadharana Virodhikrit Paridhavi Pramadicha Ananda Rakshasa Nala Pingala Kalayukti Siddharthi Raudri Durmati Dundubhi Rudhirodgari Raktakshi Krodhana Akshaya".split(" "));
+  zip(MASA, "Chaitra Vaishakha Jyeshtha Ashadha Shravana Bhadrapada Ashvayuja Kartika Margashira Pushya Magha Phalguna".split(" "));
+  zip(RITU, "Vasanta Grishma Varsha Sharad Hemanta Shishira".split(" "));
+  zip(TITHI, "Padyami Vidiya Tadiya Chavithi Panchami Shashthi Saptami Ashtami Navami Dashami Ekadashi Dwadashi Trayodashi Chaturdashi".split(" "));
+  zip(NAK, "Ashwini Bharani Krittika Rohini Mrigashira Ardra Punarvasu Pushyami Ashlesha Magha Pubba Uttara Hasta Chitta Swati Vishakha Anuradha Jyeshtha Moola Purvashadha Uttarashadha Shravanam Dhanishtha Shatabhisham Purvabhadra Uttarabhadra Revati".split(" "));
+  zip(YOGA, "Vishkambha Priti Ayushman Saubhagya Shobhana Atiganda Sukarma Dhriti Shula Ganda Vriddhi Dhruva Vyaghata Harshana Vajra Siddhi Vyatipata Variyan Parigha Shiva Siddha Sadhya Shubha Shukla Brahma Aindra Vaidhriti".split(" "));
+  zip(KAR, "Bava Balava Kaulava Taitila Garaja Vanija Vishti".split(" "));
+  zip(RASI, "Mesha Vrishabha Mithuna Karkataka Simha Kanya Tula Vrishchika Dhanus Makara Kumbha Meena".split(" "));
+  zip(VARA.map(v => v[0]), "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "));
+  Object.assign(EN, { "కింస్తుఘ్న": "Kimstughna", "శకుని": "Shakuni", "చతుష్పాద": "Chatushpada", "నాగవ": "Nagava", "పౌర్ణమి": "Pournami", "అమావాస్య": "Amavasya",
+    "ఉత్తరాయణం": "Uttarayanam", "దక్షిణాయనం": "Dakshinayanam", "కృష్ణ": "Krishna", "ఉగాది": "Ugadi", "శ్రీరామ నవమి": "Sri Rama Navami", "అక్షయ తృతీయ": "Akshaya Tritiya",
+    "హనుమాన్ జయంతి": "Hanuman Jayanti", "తొలి ఏకాదశి": "Toli Ekadashi", "గురు పౌర్ణమి": "Guru Pournami", "నాగ పంచమి": "Naga Panchami", "శ్రావణ పౌర్ణమి": "Shravana Pournami", "రాఖీ": "Rakhi",
+    "శ్రీ కృష్ణాష్టమి": "Sri Krishnashtami", "వినాయక చవితి": "Vinayaka Chavithi", "దేవీ నవరాత్రులు ప్రారంభం": "Devi Navaratri begins", "విజయదశమి": "Vijayadashami",
+    "నరక చతుర్దశి": "Naraka Chaturdashi", "దీపావళి": "Deepavali", "కార్తీక పౌర్ణమి": "Kartika Pournami", "రథ సప్తమి": "Ratha Saptami", "మహా శివరాత్రి": "Maha Shivaratri",
+    "హోళీ పౌర్ణమి": "Holi Pournami", "శ్రీ పంచమి": "Sri Panchami", "భీష్మ ఏకాదశి": "Bhishma Ekadashi", "నృసింహ జయంతి": "Narasimha Jayanti", "ఋషి పంచమి": "Rishi Panchami",
+    "అనంత చతుర్దశి": "Ananta Chaturdashi", "ఉండ్రాళ్ల తద్దె": "Undralla Tadde", "మహాలయ అమావాస్య": "Mahalaya Amavasya", "దుర్గాష్టమి": "Durgashtami", "సద్దుల బతుకమ్మ": "Saddula Bathukamma",
+    "మహర్నవమి": "Maharnavami", "అట్ల తద్దె": "Atla Tadde", "కార్తీక మాసం ప్రారంభం": "Kartika Masam begins", "నాగుల చవితి": "Nagula Chavithi", "క్షీరాబ్ది ద్వాదశి": "Ksheerabdi Dwadashi",
+    "సుబ్రహ్మణ్య షష్ఠి": "Subrahmanya Shashthi", "గీతా జయంతి": "Gita Jayanti", "దత్త జయంతి": "Datta Jayanti", "వారాహీ నవరాత్రులు": "Varahi Navaratri", "వరలక్ష్మీ వ్రతం": "Varalakshmi Vratam",
+    "కార్తీక సోమవారం": "Kartika Somavaram", "ఆషాఢ బోనాలు": "Ashadha Bonalu", "సంకష్టహర చతుర్థి": "Sankashtahara Chaturthi", "ప్రదోషం": "Pradosham", "మాస శివరాత్రి": "Masa Shivaratri",
+    "వైకుంఠ ఏకాదశి": "Vaikuntha Ekadashi", "మకర సంక్రాంతి": "Makara Sankranti", "మకరజ్యోతి": "Makarajyothi", "మండల కాలం ప్రారంభం": "Mandala Kalam begins",
+    "ధనుర్మాసం ప్రారంభం": "Dhanurmasam begins", "భోగి": "Bhogi", "కనుమ": "Kanuma", "ముక్కనుమ": "Mukkanuma" });
+  const en1 = w => EN[w] || (/^అధిక /.test(w) ? "Adhika " + (EN[w.replace(/^అధిక /, "")] || w) : / సంక్రమణం$/.test(w) ? (EN[w.replace(/ సంక్రమణం$/, "")] || w) + " Sankramanam" : w);
+  const en = s => s == null ? s : String(s).split(" · ").map(en1).join(" · ");
+
   function today(now = new Date(), loc = HYD) {
     const sr = sunrise(now, loc), j = jd(sr), e = elong(j), t = Math.floor(e / 12), k = Math.floor(e / 6);
     const mS = sid(moon, j), sS = sid(sun, j), nk = Math.floor(mS / (360 / 27)), yg = Math.floor(n360(mS + sS) / (360 / 27));
@@ -117,5 +144,5 @@ const PN = (() => {
       karana: karName(k), karN: karName((k + 1) % 60), karEnd: upto(elong, 6)
     };
   }
-  return { today };
+  return { today, en };
 })();
