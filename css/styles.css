@@ -107,7 +107,8 @@ button:disabled{opacity:.35;cursor:default}
 .today .sart{width:48px;height:48px;flex:none;margin-left:4px}
 .today small{display:block;font-size:12.5px;color:var(--gold)}
 .today b{display:block;font-family:var(--f-disp);font-weight:400;font-size:17px;line-height:1.35}
-.week{display:flex;justify-content:center;gap:6px;margin-top:22px}
+.wk{display:inline-block;max-width:100%}
+.week{display:flex;gap:6px;margin-top:22px}
 .day.fut{opacity:.45}
 .day{display:grid;justify-items:center;gap:4px;font-size:12.5px;color:var(--ink3);width:38px}
 .diya{width:32px;height:32px;overflow:visible}
