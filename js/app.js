@@ -232,7 +232,7 @@ function namavali(text, key) {
   const btn = done >= total ? "🌸 మళ్ళీ నామార్చన" : done ? `🌸 నామార్చన కొనసాగించు · ${done}/${total}` : "🌸 నామార్చన ప్రారంభించు";
   return `<div class="nv" data-k="${esc(key)}"><div class="nv-head"><span class="nv-c"><b>${total}</b> నామాలు</span>
     <button class="btn pri nv-go" data-a="nvstart" data-k="${esc(key)}">${btn}</button></div>
-    <p class="nv-tip">చదవడానికి క్రింది జాబితా · ప్రతి నామానికి పుష్పం సమర్పిస్తూ లెక్కించడానికి పై బటన్ — స్క్రీన్‌పై ఎక్కడైనా తాకితే తదుపరి నామం</p>
+    <p class="nv-tip">చదవడానికి క్రింది జాబితా · ప్రతి నామానికి పుష్పం సమర్పిస్తూ లెక్కించడానికి పై బటన్ - స్క్రీన్‌పై ఎక్కడైనా తాకితే తదుపరి నామం</p>
     <ol class="nv-list">${items.map(x => {
       if (x.h) return `<li class="nv-h">${esc(x.h)}</li>`;
       const i = k++; return `<li class="${i < done ? "on" : ""}${(i + 1) % 10 ? "" : " ten"}" data-i="${i}"><span class="nv-n">${i + 1}</span><span class="nv-t">${esc(x.n)}</span></li>`;
@@ -240,13 +240,13 @@ function namavali(text, key) {
 }
 function blocks(s) {
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
-  return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ నేడు ${dd}వ పాశురం — చూడండి</button>` : "") + s.b.map(([type, text], bi) => {
+  return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ నేడు ${dd}వ పాశురం - చూడండి</button>` : "") + s.b.map(([type, text], bi) => {
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
       const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
       if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
       const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
-      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}">${art(id)}<span class="readx-t">${today ? `<small>✦ నేటి దైవం · ${WD_LONG[new Date().getDay()]}</small>` : ""}<b>${esc(dispTitle(r.t).title)}</b><i>${done && done < total ? `నామార్చన కొనసాగించు · ${done}/${total}` : done >= total && total ? "✓ నామార్చన పూర్తయింది — మళ్ళీ చేయవచ్చు" : `${total} నామాలు · తాకి నామార్చన చేయండి`}</i></span><span class="readx-go">🌸</span></button>`;
+      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}">${art(id)}<span class="readx-t">${today ? `<small>✦ నేటి దైవం · ${WD_LONG[new Date().getDay()]}</small>` : ""}<b>${esc(dispTitle(r.t).title)}</b><i>${done && done < total ? `నామార్చన కొనసాగించు · ${done}/${total}` : done >= total && total ? "✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు" : `${total} నామాలు · తాకి నామార్చన చేయండి`}</i></span><span class="readx-go">🌸</span></button>`;
     }
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} విధానం</span>${esc(text)}</div>`;
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} సూచన</span>${esc(text)}</div>`;
@@ -293,7 +293,7 @@ function stopSong() {
   AU.pause(); SONG = null; AU.removeAttribute("src"); AU.load();
   mpRender();
 }
-AU.addEventListener("error", () => { if (!SONG) return; stopSong(); toast("పాట ఫైల్ దొరకలేదు — యాప్ ఫోల్డర్‌లోని ఫైళ్లు అన్నీ కలిపే ఉంచండి"); });
+AU.addEventListener("error", () => { if (!SONG) return; stopSong(); toast("పాట ఫైల్ దొరకలేదు - యాప్ ఫోల్డర్‌లోని ఫైళ్లు అన్నీ కలిపే ఉంచండి"); });
 
 function songCard(id) {
   const playing = SONG && SONG.id === id && !AU.paused;
@@ -379,7 +379,7 @@ function tile(p, sug, big) {
   return `<${tag} class="tile${big ? " big" : ""}${pinned ? " pinned" : ""}" style="--g:${grad}" ${big ? "" : `data-a="prof" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`}>
     <span><span class="inv">${esc(p.inv)}</span><span class="nm">${esc(p.name || "నా పూజ")}</span><span class="sub">${esc(p.sub || "")}</span></span>
     <span class="meta"><span>${I.clock} ${mins(p)} నిమిషాలు</span>${why ? `<span class="why">✦ ${esc(why)}</span>` : ""}</span>
-    ${GODS[icon] || !icon ? `<img class="art gart" src="${esc(icon ? `images/${icon}.webp` : deitySrc())}" alt="" loading="lazy">` : pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
+    ${GODS[icon] || !icon ? `<img class="art gart" src="${esc(icon ? `images/${icon}.webp` : deitySrc())}" alt="" loading="lazy">` : pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} - ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
 }
 const DIYA = `<svg class="diya" viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M16 3C19.5 8.5 21 11.5 21 14A5 5 0 0 1 11 14C11 11.5 12.5 8.5 16 3Z"/><path class="fc" d="M16 9.5C17.4 12 18 13.2 18 14.4A2 2 0 0 1 14 14.4C14 13.2 14.6 12 16 9.5Z"/><path class="wk" d="M16 18.5V16"/><path class="bw" d="M3 18.5H29C27.8 25 22.6 28.5 16 28.5S4.2 25 3 18.5Z"/><path class="rm" d="M3.5 18.5H28.5"/></svg>`;
 function week() {
@@ -507,11 +507,11 @@ function pickDate(v) {
 async function sharePanch() {
   const p = panchDay(PANCH_DAY); if (!p) return;
   const tm = d => pTime(d, p.date);
-  const text = [`🪔 ${p.vara[0]}, ${teDate(p.date)} — పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
+  const text = [`🪔 ${p.vara[0]}, ${teDate(p.date)} - పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
     `తిథి: ${p.tithi} (${tm(p.tithiEnd)} వరకు)`, `నక్షత్రం: ${p.nak} (${tm(p.nakEnd)} వరకు)`, `యోగం: ${p.yoga} · కరణం: ${p.karana}`,
-    `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "— అర్చన"].join("\n");
+    `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "- అర్చన"].join("\n");
   try { if (navigator.share) { await navigator.share({ title: "నేటి పంచాంగం", text }); return; } } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(text); toast("పంచాంగం కాపీ అయింది — ఎక్కడైనా పేస్ట్ చేయండి"); }
+  try { await navigator.clipboard.writeText(text); toast("పంచాంగం కాపీ అయింది - ఎక్కడైనా పేస్ట్ చేయండి"); }
   catch (e) { ask({ t: "పంచాంగం", m: "కాపీ చేసి పంచుకోండి", input: text, ok: "సరే" }); }
 }
 // Ask the browser/phone for location (it shows its own permission prompt); only rough coordinates are kept, on this device.
@@ -523,7 +523,7 @@ function askLoc(quiet) {
     if (R.v === "home") render({ keep: 1 }); quiet || toast("మీ ప్రాంతం ప్రకారం సూర్యోదయం 🙏");
   }, err => {
     if (err.code === 1) { S.loc = null; save(); if (R.v === "home") render({ keep: 1 }); }       // permission refused → back to Hyderabad
-    quiet || toast(err.code === 1 ? "అనుమతి ఇవ్వలేదు — హైదరాబాద్ సూర్యోదయం ప్రకారం చూపుతున్నాం" : "ప్రాంతం దొరకలేదు — మళ్ళీ ప్రయత్నించండి");
+    quiet || toast(err.code === 1 ? "అనుమతి ఇవ్వలేదు - హైదరాబాద్ సూర్యోదయం ప్రకారం చూపుతున్నాం" : "ప్రాంతం దొరకలేదు - మళ్ళీ ప్రయత్నించండి");
   },
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
 }
@@ -550,7 +550,7 @@ V.home = () => {
   const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${I.clock} ${s.m} ని.</small></button>`; }).join("")}</div>`;
   const shelf = gid => shelfOf(GROUP[gid].t, GROUP[gid].subs.map(b => b.id));
   const recent = S.recent.filter(id => isOpen(id) && sec(id));
-  return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="అర్చన — ప్రధాన పేజీ"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
+  return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="అర్చన - ప్రధాన పేజీ"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
   <main class="wrap" id="home-main">
     <section class="hero" id="hero" aria-label="స్వాగతం"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.</p>
       ${ts ? `<button class="today" id="todays-stotram" data-a="sec" data-id="${ts.id}">${art(ts.id)}<span><small>నేటి స్తోత్రం · ${wd[1]}</small><b>${esc(dispTitle(ts.t).title)}</b></span>${I.next}</button>` : ""}
@@ -575,7 +575,7 @@ V.home = () => {
     <button class="btn block" id="all-sections" data-a="search" style="margin-top:6px">${I.book} అన్ని ${allSecs().length} విభాగాలు చూడండి</button>
     </section>
     ${LSEP}
-    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><div class="contact" id="contact"><b>మీ సూచనలు మాకు విలువైనవి</b><small>కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య — మాకు తెలియజేయండి</small>
+    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><div class="contact" id="contact"><b>మీ సూచనలు మాకు విలువైనవి</b><small>కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి</small>
       <a class="btn" href="${contactMail()}">✉️ రాయండి</a></div>
     <span class="foot-brand">అర్చన · వైదిక పూజా మార్గదర్శి</span><span class="foot-ver">వెర్షన్ ${RELEASE.v}</span></footer>
   </main></div>`;
@@ -647,7 +647,7 @@ V.cust = () => {
       <label class="fld"><span>వివరణ</span><input type="text" data-f="sub" value="${esc(p.sub || "")}" maxlength="100"></label></div>
     <div class="sh"><h2>పూజా క్రమం</h2><small>${p.steps.length} · ${mins(p)} ని.</small></div>
     <ol class="rows">${p.steps.map((id, i) => `<li class="row"><span class="n">${i + 1}</span><span class="t">${esc(dispTitle(sec(id).t).title)}</span>
-      <button class="icbtn" data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="పైకి">${I.up}</button><button class="icbtn" data-a="mv" data-i="${i}" data-d="1" ${i < p.steps.length - 1 ? "" : "disabled"} aria-label="క్రిందికి">${I.down}</button><button class="icbtn" data-a="rm" data-i="${i}" aria-label="తొలగించు">${I.close}</button></li>`).join("") || '<p class="empty">ఇంకా విభాగాలు లేవు — క్రింద నుండి జోడించండి</p>'}</ol>
+      <button class="icbtn" data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="పైకి">${I.up}</button><button class="icbtn" data-a="mv" data-i="${i}" data-d="1" ${i < p.steps.length - 1 ? "" : "disabled"} aria-label="క్రిందికి">${I.down}</button><button class="icbtn" data-a="rm" data-i="${i}" aria-label="తొలగించు">${I.close}</button></li>`).join("") || '<p class="empty">ఇంకా విభాగాలు లేవు - క్రింద నుండి జోడించండి</p>'}</ol>
     <div class="sh"><h2>విభాగాలు జోడించండి</h2></div>
     ${groups.map(({ g, items }) => `<details class="grpd" data-g="${g.id}"><summary><span>${esc(g.t)}</span><small>${items.filter(s => inSet.has(s.id)).length}/${items.length}</small></summary>
       ${items.map(s => `<div class="row"><span class="t">${esc(dispTitle(s.t).title)}${s.custom ? " <em>· సొంతం</em>" : ""}</span><button class="icbtn" data-a="sec" data-id="${esc(s.id)}" aria-label="చదవండి">${I.book}</button>${inSet.has(s.id) ? `<span class="icbtn ok" aria-label="జోడించబడింది">${I.check}</span>` : `<button class="icbtn" data-a="add" data-id="${esc(s.id)}" aria-label="జోడించు">${I.plus}</button>`}</div>`).join("")}</details>`).join("")}
@@ -727,7 +727,7 @@ const UP_ICON = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M12 66V30a
   <path d="M18 60l9-11 6 7 4-5 9 9z" fill="#F1C661" opacity=".55"/><circle cx="40" cy="34" r="3.2" fill="#F1C661" opacity=".55"/>
   <circle cx="48" cy="18" r="11" fill="#F5C95E"/><path d="M48 12.5v11M42.5 18h11" stroke="#5A0B0E" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 function deityBody() {
-  return `<p class="hint">మీ గర్భగుడిలో కొలువుదీరే దైవాన్ని ఎంచుకోండి — లేదా మీ ఇంటి దేవుని చిత్రాన్ని చేర్చండి. ఎప్పుడైనా అమరికల్లో మార్చుకోవచ్చు.</p>
+  return `<p class="hint">మీ గర్భగుడిలో కొలువుదీరే దైవాన్ని ఎంచుకోండి - లేదా మీ ఇంటి దేవుని చిత్రాన్ని చేర్చండి. ఎప్పుడైనా అమరికల్లో మార్చుకోవచ్చు.</p>
   <div class="gods">${Object.entries(GODS).map(([k, n]) => `<button class="god${S.deity === k ? " on" : ""}" data-a="deity" data-v="${k}" aria-pressed="${S.deity === k}"><img src="images/${k}.webp" alt="" loading="lazy"><b>${n}</b></button>`).join("")}
   <button class="god up${S.deity === "own" ? " on" : ""}" data-a="deityup" aria-pressed="${S.deity === "own"}">${S.deity === "own" ? `<img src="${esc(S.deityImg)}" alt="">` : `<span class="upi">${UP_ICON}</span>`}<b>${S.deity === "own" ? "మీ చిత్రం · మార్చు" : "మీ చిత్రం చేర్చండి"}</b></button></div>`;
 }
@@ -769,7 +769,7 @@ function results(q) {
   const hits = list.map(s => ({ s, title: (s.t + " " + (s.en || "")).toLowerCase(), body: s.b.map(b => b[1]).join(" ").toLowerCase() }))
     .filter(x => words.every(w => x.title.includes(w) || x.body.includes(w)))
     .sort((a, b) => b.title.includes(words[0]) - a.title.includes(words[0]));
-  return hits.length ? hits.slice(0, 60).map(x => res(x.s, x.title.includes(words[0]) ? "" : words[0])).join("") : '<p class="empty">ఫలితాలు లేవు — వేరే పదంతో ప్రయత్నించండి</p>';
+  return hits.length ? hits.slice(0, 60).map(x => res(x.s, x.title.includes(words[0]) ? "" : words[0])).join("") : '<p class="empty">ఫలితాలు లేవు - వేరే పదంతో ప్రయత్నించండి</p>';
 }
 
 /* ================= Sound, wake-lock, auto-scroll ================= */
@@ -912,9 +912,9 @@ const A = {
   nvclose: () => nvClose(),
   nvagain: () => { NVPOS[NVF.key] = 0; nvDraw(); },
   install: () => installApp(),
-  installhide: () => { S.installHide = 1; save(); render({ keep: 1 }); toast("సరే — అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
+  installhide: () => { S.installHide = 1; save(); render({ keep: 1 }); toast("సరే - అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
   updnow: () => applyUpdate(),
-  updlater: () => { UPD.later = true; hideUpdate(); toast("సరే — తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", 3200); },
+  updlater: () => { UPD.later = true; hideUpdate(); toast("సరే - తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", 3200); },
   pin: el => {                                      // pin / unpin a pooja tile to the top of "మీ పూజలు"
     const id = el.dataset.id, on = S.pinned.includes(id);
     S.pinned = on ? S.pinned.filter(x => x !== id) : [id, ...S.pinned]; save();
@@ -944,7 +944,7 @@ const A = {
   edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
   cust: el => go({ v: "cust", p: el.dataset.id }),
   async newprof() {
-    const name = await ask({ t: "కొత్త పూజ", m: "మీ పూజకు ఒక పేరు ఇవ్వండి. ప్రాథమిక విభాగాలతో ప్రారంభిస్తాం — తరువాత మార్చుకోవచ్చు.", input: "", ok: "సృష్టించు" });
+    const name = await ask({ t: "కొత్త పూజ", m: "మీ పూజకు ఒక పేరు ఇవ్వండి. ప్రాథమిక విభాగాలతో ప్రారంభిస్తాం - తరువాత మార్చుకోవచ్చు.", input: "", ok: "సృష్టించు" });
     if (!name) return;
     const id = "c" + Date.now().toString(36);
     S.prof[id] = { id, name, inv: "శ్రీ గురుభ్యో నమః", sub: "నా సొంత పూజా విధానం", steps: [...STARTER], custom: 1 };
@@ -1056,7 +1056,7 @@ $("#dimg").addEventListener("change", async e => {
     c.width = c.height = 320;
     c.getContext("2d").drawImage(b, (b.width - z) / 2, (b.height - z) / 2, z, z, 0, 0, 320, 320);
     setDeity("own", c.toDataURL("image/jpeg", .85));
-  } catch (err) { toast("ఈ చిత్రాన్ని తెరవలేకపోయాం — వేరే చిత్రం ప్రయత్నించండి"); }
+  } catch (err) { toast("ఈ చిత్రాన్ని తెరవలేకపోయాం - వేరే చిత్రం ప్రయత్నించండి"); }
 });
 $("#imp").addEventListener("change", e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -1095,12 +1095,12 @@ addEventListener("keydown", e => {
 
 /* ================= First-run guide (పరిచయం): swipeable cards, reopen from settings ================= */
 const TOUR = [
-  { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు — ఆ తర్వాత ఇంటర్నెట్‌తో పనిలేదు!" },
+  { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు - ఆ తర్వాత ఇంటర్నెట్‌తో పనిలేదు!" },
   { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
-  { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి — లేదా దానంతట అదే సాగనివ్వండి." },
-  { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు — సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
-  { art: "theme", t: "మీ పూజ — మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజా క్రమాన్ని మార్చుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి." },
-  { art: "sankalpa", t: "మీ సంకల్పం", d: "మీ గోత్రం, పేరు ఇస్తే ప్రతి పూజ సంకల్పంలో అవి దానంతట అవే చేరుతాయి. ఇవి మీ పరికరంలో మాత్రమే ఉంటాయి — అవసరం లేకపోతే దాటవేయండి, తర్వాత అమరికల్లో చేర్చవచ్చు." }
+  { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి - లేదా దానంతట అదే సాగనివ్వండి." },
+  { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు - సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
+  { art: "theme", t: "మీ పూజ - మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజా క్రమాన్ని మార్చుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి." },
+  { art: "sankalpa", t: "మీ సంకల్పం", d: "మీ గోత్రం, పేరు ఇస్తే ప్రతి పూజ సంకల్పంలో అవి దానంతట అవే చేరుతాయి. ఇవి మీ పరికరంలో మాత్రమే ఉంటాయి - అవసరం లేకపోతే దాటవేయండి, తర్వాత అమరికల్లో చేర్చవచ్చు." }
 ];
 function tourOpen() {
   let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "అర్చన పరిచయం"); document.body.appendChild(o); }
@@ -1164,7 +1164,7 @@ function nvDraw() {
     <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${fin
       ? `<div class="nvf-fin">${LOTUS}<b>నామార్చన సంపూర్ణం</b><small>${n} నామాలు సమర్పించారు</small><button class="btn pri" data-a="nvclose">సరే</button><button class="pill" data-a="nvagain">మళ్ళీ మొదటి నుండి</button></div>`
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : "చివరి నామం"}</p>
-         <p class="nvf-hint">${NVF.auto ? "స్వయంచాలకంగా సాగుతోంది — ఆపడానికి ఎక్కడైనా తాకండి" : "తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి"}</p>`}</div>
+         <p class="nvf-hint">${NVF.auto ? "స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి" : "తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి"}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="వెనుకటి నామం">↶ వెనుకకు</button>
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? "⏸ ఆపు" : "▶ స్వయంచాలకం"}</button>
       <span class="nvf-pace" role="group" aria-label="వేగం">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}సె</button>`).join("")}</span></div>`;
@@ -1195,7 +1195,7 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });
-addEventListener("appinstalled", () => { INSTALL_EVT = null; S.installHide = 1; save(); toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 — హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
+addEventListener("appinstalled", () => { INSTALL_EVT = null; S.installHide = 1; save(); toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 - హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
 function installCard() {
   if (!canInstall() || S.installHide) return "";
   return `<div class="inst" id="install-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>అర్చనను యాప్‌గా జోడించండి</b><small>ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది</small></div>
@@ -1207,7 +1207,7 @@ async function installApp() {
   sheet("హోమ్ స్క్రీన్‌కు జోడించండి", `<ol class="ios-steps">
     <li><b>Safari</b>లో క్రింద ఉన్న <span class="ios-ic">⬆︎</span> <b>షేర్</b> బటన్ నొక్కండి</li>
     <li>జాబితాలో <b>"Add to Home Screen"</b> (<span class="ios-ic">＋</span>) ఎంచుకోండి</li>
-    <li>కుడి పైన <b>"Add"</b> నొక్కండి — అర్చన ఐకాన్ మీ హోమ్ స్క్రీన్‌పై వస్తుంది</li></ol>
+    <li>కుడి పైన <b>"Add"</b> నొక్కండి - అర్చన ఐకాన్ మీ హోమ్ స్క్రీన్‌పై వస్తుంది</li></ol>
     <p class="hint">Chrome లేదా ఇతర బ్రౌజర్‌లో తెరిచి ఉంటే, ముందు ఈ లింక్‌ను Safariలో తెరవండి.</p>`);
 }
 
@@ -1218,7 +1218,7 @@ const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
 // Contact for suggestions / feature requests (footer + settings). The mail opens pre-filled with the app version and device.
 const CONTACT = "archanateluguapp@gmail.com";
-const contactMail = () => `mailto:${CONTACT}?subject=${encodeURIComponent("అర్చన — సూచన / కొత్త ఫీచర్")}&body=${encodeURIComponent(`నమస్కారం,\n\n(మీ సూచన / కావలసిన మార్పు ఇక్కడ రాయండి)\n\n\n—\nవెర్షన్: ${RELEASE.v} · ${isStandalone() ? "యాప్" : "వెబ్"}`)}`;
+const contactMail = () => `mailto:${CONTACT}?subject=${encodeURIComponent("అర్చన - సూచన / కొత్త ఫీచర్")}&body=${encodeURIComponent(`నమస్కారం,\n\n(మీ సూచన / కావలసిన మార్పు ఇక్కడ రాయండి)\n\n\n-\nవెర్షన్: ${RELEASE.v} · ${isStandalone() ? "యాప్" : "వెబ్"}`)}`;
 const updBusy = () => R.v === "rit" || R.v === "edit" || (SONG && !AU.paused) || $("#sheet").open || $("#ask").open;
 function offerUpdate(w) {                         // show the banner when a new version is ready and the user isn't mid-pooja / mid-song
   if (w) UPD.worker = w;
