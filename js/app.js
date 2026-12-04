@@ -575,7 +575,7 @@ V.home = () => {
     <button class="btn block" id="all-sections" data-a="search" style="margin-top:6px">${I.book} అన్ని ${allSecs().length} విభాగాలు చూడండి</button>
     </section>
     ${LSEP}
-    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><small>ఓం శాంతిః శాంతిః శాంతిః</small><div class="contact" id="contact"><b>మీ సూచనలు మాకు విలువైనవి</b><small>కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య — మాకు తెలియజేయండి</small>
+    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><div class="contact" id="contact"><b>మీ సూచనలు మాకు విలువైనవి</b><small>కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య — మాకు తెలియజేయండి</small>
       <a class="btn" href="${contactMail()}">✉️ మాకు రాయండి</a></div>
     <span class="foot-brand">అర్చన · వైదిక పూజా మార్గదర్శి</span><span class="foot-ver">వెర్షన్ ${RELEASE.v}</span></footer>
   </main></div>`;
@@ -1213,7 +1213,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.43", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
+const RELEASE = { v: "2026.12.04.44", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
