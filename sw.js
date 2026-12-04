@@ -1,11 +1,11 @@
 // Archana offline cache.
 // To publish an update: change files → bump VERSION here (and RELEASE in js/app.js) → push.
 // Installed apps download the new version in the background, then ask the user before switching (their own data is never touched).
-const VERSION = "archana-v39";
+const VERSION = "archana-v40";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
-  "./icons/logo.png", "./icons/favicon.png", "./icons/art.webp", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./icons/logo.png", "./icons/favicon.png", "./icons/favicon.svg", "./icons/art.webp", "./icons/icon-192.png", "./icons/icon-512.png",
   "./fonts/PottiSreeramulu.otf", "./fonts/CormorantGaramond-latin-500.woff2",
   "./fonts/Mandali-latin.woff2", "./fonts/Mandali-telugu.woff2",
   "./fonts/Ramabhadra-latin.woff2", "./fonts/Ramabhadra-telugu.woff2",
