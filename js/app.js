@@ -31,11 +31,16 @@ const LSEP = `<div class="lsep" aria-hidden="true"><svg viewBox="0 0 240 34"><de
 const ORN = `<svg class="orn" viewBox="0 0 240 16" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 8H96M144 8H236" stroke-width=".8"/><path d="M120 1.5l6.5 6.5-6.5 6.5-6.5-6.5z"/><circle cx="120" cy="8" r="2" fill="currentColor" stroke="none"/><circle cx="104" cy="8" r="1.6" fill="currentColor" stroke="none"/><circle cx="136" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg>`;
 const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--gold)" stroke-width="1.4" opacity=".7"/><path d="M32 13C32 13 25 22 25 28c0 3.9 3.1 7 7 7s7-3.1 7-7c0-6-7-15-7-15z" fill="var(--gold)"/><path d="M32 21c0 0-3 4-3 7 0 1.7 1.3 3 3 3s3-1.3 3-3c0-3-3-7-3-7z" fill="var(--card)"/><path d="M32 48c-8-3-13-10-13-18 5.5 2.5 10.2 8.5 13 18z" fill="var(--acc)"/><path d="M32 48c8-3 13-10 13-18-5.5 2.5-10.2 8.5-13 18z" fill="var(--acc)"/><path d="M21 52Q32 56.5 43 52" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 // Home sanctum (గర్భగుడి): temple doorway with kalasham, mango-leaf torana, pillars, prabhavali around the theme's deity and twin lamps. Tap to ring the bell.
+// Temple bells hanging from the arch: sway softly, nudge now and then (that's the "tap me" cue), swing hard when rung.
+const SBELL = side => `<svg class="sbell sb-${side}" viewBox="0 0 24 64" aria-hidden="true"><defs><linearGradient id="sbg-${side}" x1="0" x2="1"><stop offset="0" stop-color="#7A4A0A"/><stop offset=".38" stop-color="#FFE9A6"/><stop offset=".7" stop-color="#D9A02C"/><stop offset="1" stop-color="#6E400A"/></linearGradient></defs>
+  <path d="M12 0V25" stroke="#D9A64A" stroke-width="1.6" stroke-dasharray="2.6 1.4"/><circle cx="12" cy="27.5" r="2.4" fill="none" stroke="#F1C661" stroke-width="1.5"/>
+  <path d="M12 30c-5.6 0-7.6 5-7.6 11.5v6.5L1.5 52.5h21L19.6 48v-6.5C19.6 35 17.6 30 12 30z" fill="url(#sbg-${side})"/><path d="M1.5 52.5h21" stroke="#7A4A0A" stroke-width="1.4" stroke-linecap="round"/>
+  <circle class="clap" cx="12" cy="56" r="2.6" fill="#B8821E"/></svg>`;
 const SHRINE = () => `<button class="shrine" id="shrine" data-a="shrine" aria-label="ఘంటానాదం చేయండి"><span class="rays"></span><span class="halo"></span>
   <img class="frame" src="icons/shrine.webp" alt="" width="600" height="800" decoding="async">
   <span class="aura"></span><span class="floor"></span><img class="deity${S.deity === "own" ? " own" : ""}" src="${esc(deitySrc())}" alt="${esc(GODS[S.deity] || "మీ ఇష్టదైవం")}">
   <span class="glow gl-l"></span><span class="glow gl-r"></span>
-  <small class="shrine-hint">🔔 తాకితే ఘంటానాదం</small></button>`;
+  ${SBELL("l")}${SBELL("r")}</button>`;
 const LOTUS = `<svg class="lotus" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="lpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD3DB"/><stop offset="1" stop-color="#D2557A"/></linearGradient><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F2"/><stop offset="1" stop-color="#E88AA3"/></linearGradient><linearGradient id="llf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DBB5A"/><stop offset="1" stop-color="#2F6B34"/></linearGradient></defs><circle cx="110" cy="92" r="70" fill="var(--halo)" opacity=".5"/><g class="lf"><path d="M110 144C92 126 46 124 4 150C42 172 94 170 110 144Z"/><path d="M110 144C128 126 174 124 216 150C178 172 126 170 110 144Z"/><path class="rib" d="M106 146Q60 146 12 150M114 146Q160 146 208 150M62 147l-16-10M62 148l-14 11M158 147l16-10M158 148l14 11"/></g>${[[-66, 0], [66, 0], [-44, 1], [44, 1], [-22, 2], [22, 2], [0, 3]].map(([r, k]) => `<path class="p" style="--r:${r}deg;--d:${k * 160}ms" d="M110 140C88 112 90 70 110 30C130 70 132 112 110 140Z" fill="url(#${Math.abs(r) > 40 ? "lpa" : "lpb"})" stroke="#B23A5C" stroke-opacity=".35"/>`).join("")}</svg>`;
 const AARTI = `<div class="aarti" aria-hidden="true"><div class="om">ఓం</div><div class="orbit"><span class="flame"><i class="f"></i><i class="c"></i></span><span class="plate"></span></div></div>`;
 
@@ -907,7 +912,9 @@ const A = {
     render({ keep: 1 }); toast(on ? `${name} తన యథాస్థానానికి చేరింది` : `📌 ${name} ఇక ఎప్పుడూ మొదట కనిపిస్తుంది`);
   },
   shrine: el => {                                   // bell + a shower of flowers over the sanctum
-    ring(); if (RM) return;
+    ring();
+    el.querySelectorAll(".sbell").forEach(b => { b.classList.remove("ring"); void b.getBoundingClientRect(); b.classList.add("ring"); });
+    if (RM) return;
     const C = ["#F2A33A", "#E8582A", "#FFD166", "#D94C6A", "#FFF3D6"];
     for (let i = 0; i < 16; i++) {
       const p = document.createElement("i"); p.className = "spetal";
@@ -1186,7 +1193,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.23", note: "స్పష్టమైన దైవ చిత్రాలు" };
+const RELEASE = { v: "2026.12.04.24", note: "గర్భగుడిలో గంటలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
