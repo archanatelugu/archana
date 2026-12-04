@@ -145,13 +145,13 @@ const SAM_IMG = { haldiKumkum: "haldi", karpooraHarati: "harati" };
 
 const LOOK = {
   morning: ["surya", "linear-gradient(140deg,#6E1E0C 0%,#B9501A 52%,#E8A13A 100%)"],
-  evening: ["deepam", "linear-gradient(140deg,#261434 0%,#62294A 52%,#C2672F 100%)"],
+  evening: ["lakshmi", "linear-gradient(140deg,#261434 0%,#62294A 52%,#C2672F 100%)"],
   ayyappa: ["ayyappa", "linear-gradient(140deg,#0D0A08 0%,#2B1C10 55%,#874012 100%)"],
   varahi: ["varahi", "linear-gradient(140deg,#330810 0%,#7A111B 55%,#B8402B 100%)"],
   dhanurmasa: ["vishnu", "linear-gradient(140deg,#0E2350 0%,#1F4FA0 55%,#C99A3A 100%)"],
-  "goda-kalyanam": ["kalasham", "linear-gradient(140deg,#5A0E2E 0%,#B0305A 55%,#E8A24A 100%)"]
+  "goda-kalyanam": ["goda", "linear-gradient(140deg,#5A0E2E 0%,#B0305A 55%,#E8A24A 100%)"]
 };
-const CUSTOM_LOOK = ["kalasham", "linear-gradient(140deg,#14281F 0%,#2C5643 55%,#A48A3A 100%)"];
+const CUSTOM_LOOK = ["",  "linear-gradient(140deg,#14281F 0%,#2C5643 55%,#A48A3A 100%)"];
 const STARTER = ["prarthana-guru", "deeparadhana", "achamanam", "sankalpam-nitya", "nitya-dhyanam", "nitya-pushpam", "nitya-dhupam", "nitya-deepam", "nitya-naivedyam", "mangala-harati", "kshamaprarthana-swasti"];
 
 // Sections offered only during certain hours [from, to) — Harivarasanam is the night song (6 PM – midnight).
@@ -363,7 +363,7 @@ function tile(p, sug, big) {
   return `<${tag} class="tile${big ? " big" : ""}${pinned ? " pinned" : ""}" style="--g:${grad}" ${big ? "" : `data-a="prof" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`}>
     <span><span class="inv">${esc(p.inv)}</span><span class="nm">${esc(p.name || "నా పూజ")}</span><span class="sub">${esc(p.sub || "")}</span></span>
     <span class="meta"><span>${I.clock} ${mins(p)} నిమిషాలు</span>${why ? `<span class="why">✦ ${esc(why)}</span>` : ""}</span>
-    ${pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
+    ${GODS[icon] || !icon ? `<img class="art gart" src="${esc(icon ? `images/${icon}.webp` : deitySrc())}" alt="" loading="lazy">` : pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
 }
 const DIYA = `<svg class="diya" viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M16 3C19.5 8.5 21 11.5 21 14A5 5 0 0 1 11 14C11 11.5 12.5 8.5 16 3Z"/><path class="fc" d="M16 9.5C17.4 12 18 13.2 18 14.4A2 2 0 0 1 14 14.4C14 13.2 14.6 12 16 9.5Z"/><path class="wk" d="M16 18.5V16"/><path class="bw" d="M3 18.5H29C27.8 25 22.6 28.5 16 28.5S4.2 25 3 18.5Z"/><path class="rm" d="M3.5 18.5H28.5"/></svg>`;
 function week() {
@@ -1175,7 +1175,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.16", note: "గర్భగుడిలో మీ ఇష్టదైవాన్ని ఎంచుకోండి" };
+const RELEASE = { v: "2026.12.04.17", note: "పూజా పలకలపై దైవ చిత్రాలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
