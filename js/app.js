@@ -714,10 +714,14 @@ function ask({ t, m = "", input = null, ok = "సరే", danger = false }) {
 }
 function toast(m, ms = 2300) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), ms); }
 
+// "add your own picture": an empty golden arch-frame with a + — matches the niche cards
+const UP_ICON = `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M12 66V30a20 20 0 0 1 40 0v36z" fill="rgba(255,226,160,.08)" stroke="#F1C661" stroke-width="2.2"/><path d="M6 66h52" stroke="#F1C661" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M18 60l9-11 6 7 4-5 9 9z" fill="#F1C661" opacity=".55"/><circle cx="40" cy="34" r="3.2" fill="#F1C661" opacity=".55"/>
+  <circle cx="48" cy="18" r="11" fill="#F5C95E"/><path d="M48 12.5v11M42.5 18h11" stroke="#5A0B0E" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 function deityBody() {
   return `<p class="hint">మీ గర్భగుడిలో కొలువుదీరే దైవాన్ని ఎంచుకోండి — లేదా మీ ఇంటి దేవుని చిత్రాన్ని చేర్చండి. ఎప్పుడైనా అమరికల్లో మార్చుకోవచ్చు.</p>
   <div class="gods">${Object.entries(GODS).map(([k, n]) => `<button class="god${S.deity === k ? " on" : ""}" data-a="deity" data-v="${k}" aria-pressed="${S.deity === k}"><img src="images/${k}.webp" alt="" loading="lazy"><b>${n}</b></button>`).join("")}
-  <button class="god up${S.deity === "own" ? " on" : ""}" data-a="deityup" aria-pressed="${S.deity === "own"}">${S.deity === "own" ? `<img src="${esc(S.deityImg)}" alt="">` : `<span>📷</span>`}<b>${S.deity === "own" ? "మీ చిత్రం · మార్చు" : "మీ చిత్రం చేర్చండి"}</b></button></div>`;
+  <button class="god up${S.deity === "own" ? " on" : ""}" data-a="deityup" aria-pressed="${S.deity === "own"}">${S.deity === "own" ? `<img src="${esc(S.deityImg)}" alt="">` : `<span class="upi">${UP_ICON}</span>`}<b>${S.deity === "own" ? "మీ చిత్రం · మార్చు" : "మీ చిత్రం చేర్చండి"}</b></button></div>`;
 }
 function deityPick() { S.deityAsked = 1; save(); sheet("గర్భగుడిలో మీ ఇష్టదైవం", deityBody(), "gsheet"); }
 function setDeity(k, img = "") {
@@ -1188,7 +1192,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.30", note: "గర్భగుడిలో గంటలు" };
+const RELEASE = { v: "2026.12.04.31", note: "గర్భగుడిలో గంటలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
