@@ -1045,7 +1045,7 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT =
 addEventListener("appinstalled", () => { INSTALL_EVT = null; S.installHide = 1; save(); toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 — హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
 function installCard() {
   if (!canInstall() || S.installHide) return "";
-  return `<div class="inst" id="install-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>అర్చనను యాప్‌గా జోడించండి</b><small>హోమ్ స్క్రీన్ నుండి ఒక్క తాకుతో — ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది</small></div>
+  return `<div class="inst" id="install-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>అర్చనను యాప్‌గా జోడించండి</b><small>ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది</small></div>
     <button class="btn pri" data-a="install">జోడించు</button><button class="icbtn inst-x" data-a="installhide" aria-label="ఇప్పుడు వద్దు">${I.close}</button></div>`;
 }
 async function installApp() {
@@ -1060,7 +1060,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.3", note: "సూచనల కోసం మమ్మల్ని సంప్రదించే సౌకర్యం జోడించబడింది" };
+const RELEASE = { v: "2026.12.04.4", note: "చిన్న మెరుగుదలలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
