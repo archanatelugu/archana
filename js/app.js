@@ -531,7 +531,7 @@ V.home = () => {
     const i = Math.min(S.session.i, ses.steps.length - 1), n = ses.steps.length;
     resume = `<button class="resume" id="resume-pooja" data-a="resume"><div class="ring" style="--p:${Math.round(i / n * 100)}"><span>${i + 1}/${n}</span></div><div class="t"><small>పూజ కొనసాగించండి</small><b>${esc(ses.name)}</b><span>${esc(dispTitle(sec(ses.steps[i]).t).title)}</span></div>${I.next}</button>`;
   }
-  const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}</p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${s.m} నిమిషాలు</small></button>`; }).join("")}</div>`;
+  const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${I.clock} ${s.m} ని.</small></button>`; }).join("")}</div>`;
   const shelf = gid => shelfOf(GROUP[gid].t, GROUP[gid].subs.map(b => b.id));
   const recent = S.recent.filter(id => isOpen(id) && sec(id));
   return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
@@ -1060,7 +1060,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.4", note: "చిన్న మెరుగుదలలు" };
+const RELEASE = { v: "2026.12.04.5", note: "గ్రంథాలయం కొత్త రూపం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
@@ -1102,7 +1102,7 @@ function migrate() {                              // keep users' saved data vali
 function showWhatsNew() {
   const first = !HAD_DATA; if (S.rel === RELEASE.v) return;
   S.rel = RELEASE.v; save();
-  if (!first) setTimeout(() => toast("✓ అర్చన నవీకరించబడింది — " + RELEASE.note, 5200), 900);
+  if (!first) setTimeout(() => toast("✓ అర్చన నవీకరించబడింది", 3600), 900);
 }
 migrate();
 
