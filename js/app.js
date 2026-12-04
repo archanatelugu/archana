@@ -559,7 +559,9 @@ V.home = () => {
     <button class="btn block" id="all-sections" data-a="search" style="margin-top:6px">${I.book} అన్ని ${allSecs().length} విభాగాలు చూడండి</button>
     </section>
     ${LSEP}
-    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><small>ఓం శాంతిః శాంతిః శాంతిః</small><span class="foot-brand">అర్చన · వైదిక పూజా మార్గదర్శి</span></footer>
+    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><small>ఓం శాంతిః శాంతిః శాంతిః</small><div class="contact" id="contact"><b>మీ సూచనలు మాకు విలువైనవి</b><small>కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య — మాకు తెలియజేయండి</small>
+      <a class="btn" href="${contactMail()}">✉️ మాకు రాయండి</a><span class="contact-mail">${CONTACT}</span></div>
+    <span class="foot-brand">అర్చన · వైదిక పూజా మార్గదర్శి</span><span class="foot-ver">వెర్షన్ ${RELEASE.v}</span></footer>
   </main></div>`;
 };
 
@@ -716,6 +718,7 @@ function settingsBody() {
   <p class="lab">బ్యాకప్</p><div class="seg"><button class="opt" data-a="export"><b>ఎగుమతి</b><small>మీ పూజలను ఫైల్‌గా దాచుకోండి</small></button><button class="opt" data-a="import"><b>దిగుమతి</b><small>బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి</small></button></div>
   <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>
   ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:12px">📲 అర్చనను యాప్‌గా జోడించండి</button>` : ""}
+  <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ సూచనలు / కొత్త ఫీచర్ కోరండి</a>
   <p class="appver">అర్చన · వెర్షన్ ${RELEASE.v}</p>`;
 }
 function results(q) {
@@ -1057,10 +1060,13 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.2", note: "యాప్‌గా జోడించే సౌకర్యం · పంచాంగంలో నేటి రోజు మధ్యలో" };
+const RELEASE = { v: "2026.12.04.3", note: "సూచనల కోసం మమ్మల్ని సంప్రదించే సౌకర్యం జోడించబడింది" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
+// Contact for suggestions / feature requests (footer + settings). The mail opens pre-filled with the app version and device.
+const CONTACT = "archanateluguapp@gmail.com";
+const contactMail = () => `mailto:${CONTACT}?subject=${encodeURIComponent("అర్చన — సూచన / కొత్త ఫీచర్")}&body=${encodeURIComponent(`నమస్కారం,\n\n(మీ సూచన / కావలసిన మార్పు ఇక్కడ రాయండి)\n\n\n—\nవెర్షన్: ${RELEASE.v} · ${isStandalone() ? "యాప్" : "వెబ్"}`)}`;
 const updBusy = () => R.v === "rit" || R.v === "edit" || (SONG && !AU.paused) || $("#sheet").open || $("#ask").open;
 function offerUpdate(w) {                         // show the banner when a new version is ready and the user isn't mid-pooja / mid-song
   if (w) UPD.worker = w;
