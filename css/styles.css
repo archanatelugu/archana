@@ -1,7 +1,8 @@
 /* ---------- Tokens: three Trimurti themes ---------- */
 /* fonts ship with the app (fonts/) so the design holds offline */
-@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/CormorantGaramond-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/CormorantGaramond-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* Lora (lining figures): numbers everywhere. Marcellus: headings in English mode. */
+@font-face{font-family:'Marcellus';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Marcellus-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Lora';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/Lora-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Mandali';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Mandali-telugu.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC}
 @font-face{font-family:'Mandali';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Mandali-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Ramabhadra';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Ramabhadra-telugu.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0B83, U+0C00-0C7F, U+1CD5-1CD6, U+1CD8, U+1CDA, U+1CF2, U+200C-200D, U+25CC}
@@ -22,10 +23,12 @@
   --shadow:0 1px 2px rgba(60,35,15,.05),0 10px 28px -12px rgba(60,35,15,.2);
   --f-ui:'Mandali',system-ui,sans-serif;
   --f-disp:'Ramabhadra','Mandali',sans-serif;
-  --f-lat:'Cormorant Garamond',Georgia,serif;
+  --f-lat:'Lora',Georgia,serif;
   --f-read:'Mandali',sans-serif;--fs:21px;
   color-scheme:light;
 }
+/* English labels: Marcellus headings (Telugu names inside them fall through to Ramabhadra) */
+:root[lang=en]{--f-disp:'Marcellus','Ramabhadra','Mandali',serif}
 /* Vishnu — Neelamegha Shyama on the Ksheera Sagara, robed in Peetambara gold */
 [data-theme=vishnu]{
   --bg:#0A1631;--bg2:#0E1D40;--card:#12254D;--panel:#182E5C;
@@ -693,3 +696,10 @@ body.nvf-on{overflow:hidden}
 .readx.today{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
 @media(hover:hover){.readx:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(80,30,0,.7)}}
 .brand{cursor:pointer}
+/* Custom pooja tile look: deity strip + colour swatches (pooja editor) */
+.gods.strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 4px 10px;margin:6px -4px 0}
+.gods.strip .god{flex:0 0 96px;scroll-snap-align:center}
+.tints{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 6px}
+.tint{width:42px;height:42px;border-radius:50%;background:var(--g);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.tint.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--gold)}
+#pooja-editor .tile.big{margin-bottom:6px}
