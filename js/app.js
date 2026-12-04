@@ -912,7 +912,7 @@ const A = {
   nvclose: () => nvClose(),
   nvagain: () => { NVPOS[NVF.key] = 0; nvDraw(); },
   install: () => installApp(),
-  installhide: () => { S.installHide = 1; save(); render({ keep: 1 }); toast("సరే - అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
+  installhide: () => { S.installHide = Date.now(); save(); render({ keep: 1 }); toast("సరే - అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
   updnow: () => applyUpdate(),
   updlater: () => { UPD.later = true; hideUpdate(); toast("సరే - తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", 3200); },
   pin: el => {                                      // pin / unpin a pooja tile to the top of "మీ పూజలు"
@@ -1195,9 +1195,11 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });
-addEventListener("appinstalled", () => { INSTALL_EVT = null; S.installHide = 1; save(); toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 - హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
+addEventListener("appinstalled", () => { INSTALL_EVT = null; toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 - హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
 function installCard() {
-  if (!canInstall() || S.installHide) return "";
+  // "later" hides the card for 2 weeks only. No permanent flag on install: the browser stops offering install while the app is
+  // installed, and offers it again after an uninstall — so the card follows the real state.
+  if (!canInstall() || Date.now() - (+S.installHide || 0) < 14 * 864e5) return "";
   return `<div class="inst" id="install-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>అర్చనను యాప్‌గా జోడించండి</b><small>ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది</small></div>
     <button class="btn pri" data-a="install">జోడించు</button><button class="icbtn inst-x" data-a="installhide" aria-label="ఇప్పుడు వద్దు">${I.close}</button></div>`;
 }
