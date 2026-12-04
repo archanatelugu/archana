@@ -568,3 +568,13 @@ body:has(#mp:not([hidden])) .upd{bottom:calc(96px + env(safe-area-inset-bottom))
 .upd-b{display:flex;gap:8px;margin-left:auto}.upd-b .btn{min-height:40px;padding:0 16px;font-size:14px}
 .upd.busy .upd-b{opacity:.5;pointer-events:none}
 .appver{margin:18px 0 0;text-align:center;font-size:12.5px;color:var(--ink3)}
+
+/* install-as-app card */
+.inst{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px 14px;margin:26px 0 0;padding:16px 44px 16px 16px;border-radius:22px;background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--gold) 14%,var(--card)));border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:var(--shadow);text-align:left}
+.inst-logo{width:44px;height:44px;border-radius:12px;background:url(../icons/logo.png) center/84% no-repeat,radial-gradient(circle,#FFF9EE,#F6E7CC);box-shadow:0 0 0 1.5px var(--gold)}
+.inst-t{min-width:0}.inst-t b{display:block;font-size:15.5px;color:var(--ink)}.inst-t small{display:block;font-size:12.5px;line-height:1.45;color:var(--ink3)}
+.inst .btn{min-height:40px;padding:0 18px;font-size:14px}
+.inst-x{position:absolute;top:8px;right:8px;width:30px;height:30px}.inst-x .ic{width:15px;height:15px}
+@media(max-width:520px){.inst{grid-template-columns:44px 1fr;padding-right:40px}.inst .btn{grid-column:1/-1;width:100%}}
+.ios-steps{margin:4px 0 10px;padding-left:22px;line-height:1.9;font-size:16px}.ios-steps li{margin:6px 0}
+.ios-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--panel);font-size:14px}

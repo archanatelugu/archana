@@ -459,7 +459,7 @@ function panchCard() {
     const q = panchDay(o); if (!q) continue;
     days.push(`<button class="pday${o === PANCH_DAY ? " on" : ""}${o === 0 ? " now" : ""}${q.fest.length ? " fest" : ""}" data-a="pday" data-d="${o}" aria-label="${teDate(q.date)}"><small>${o === 0 ? "నేడు" : WD_SHORT[q.date.getDay()]}</small><b>${q.date.getDate()}</b><span>${q.tithi}</span></button>`);
   }
-  return `<details class="panch" id="panchangam-card"${PANCH_OPEN ? " open" : ""} ontoggle="PANCH_OPEN=this.open"><summary>${moonSvg(p.elong)}
+  return `<details class="panch" id="panchangam-card"${PANCH_OPEN ? " open" : ""} ontoggle="PANCH_OPEN=this.open;if(this.open)centerDay()"><summary>${moonSvg(p.elong)}
       <span class="panch-sum"><small>${p.vara[0]} · ${esc(teDate(p.date))}${isToday ? "" : " · ఎంచుకున్న రోజు"}</small><b>${p.masa} ${p.paksha === "శుక్ల" ? "శుద్ధ" : "బహుళ"} ${p.tithi}</b><i>${p.nak} నక్షత్రం · ${p.samvatsara} నామ సంవత్సరం</i>
       </span><span class="panch-chev">${I.down}</span>
       ${p.fest.length ? festBanner(p.fest, isToday ? "" : "ఆ రోజు విశేషం") : tmr && tmr.fest.length ? festBanner(tmr.fest, "రేపు") : ""}
@@ -479,7 +479,9 @@ function panchCard() {
 // Show the panchangam of any day within a year before or after today.
 function showPanchDay(off) {
   PANCH_DAY = Math.max(-365, Math.min(365, off | 0)); PANCH_OPEN = true; render({ keep: 1 });
-  requestAnimationFrame(() => { const b = $(".pday.on"), s = $(".pdays"); if (b && s) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; });
+}
+function centerDay() {                            // scroll the 15-day strip so the selected day sits in the middle
+  requestAnimationFrame(() => { const b = $(".pday.on"), s = $(".pdays"); if (b && s) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; });
 }
 function pickDate(v) {
   const [y, m, d] = String(v).split("-").map(Number); if (!y) return;
@@ -539,6 +541,7 @@ V.home = () => {
       ${week()}</div>${SHRINE()}</section>
     <button class="cue" id="scroll-cue" data-a="cue" aria-label="క్రిందికి వెళ్ళండి"><i>${I.down}</i>క్రిందికి స్క్రోల్ చేయండి</button>
     ${resume}
+    ${installCard()}
     ${LSEP}
     <section id="panchangam" aria-label="నేటి పంచాంగం">
     <div class="sh"><h2>నేటి పంచాంగం</h2></div>
@@ -665,6 +668,7 @@ function render(o = {}) {
   mpRender(); singIdx = -2; sing(true);
   onScroll();
   offerUpdate();
+  if (PANCH_OPEN) centerDay();
 }
 function go(r, replace) { R = r; if (replace) history.replaceState(R, ""); else { history.pushState(R, ""); depth++; } render(); }
 function back() { if (depth > 0) history.back(); else go({ v: "home" }, true); }
@@ -711,6 +715,7 @@ function settingsBody() {
   <label class="fld"><span>పేరు</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="ఉదా: రామకృష్ణ" maxlength="60"></label>
   <p class="lab">బ్యాకప్</p><div class="seg"><button class="opt" data-a="export"><b>ఎగుమతి</b><small>మీ పూజలను ఫైల్‌గా దాచుకోండి</small></button><button class="opt" data-a="import"><b>దిగుమతి</b><small>బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి</small></button></div>
   <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>
+  ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:12px">📲 అర్చనను యాప్‌గా జోడించండి</button>` : ""}
   <p class="appver">అర్చన · వెర్షన్ ${RELEASE.v}</p>`;
 }
 function results(q) {
@@ -857,6 +862,8 @@ function petals(el) {
 const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 
 const A = {
+  install: () => installApp(),
+  installhide: () => { S.installHide = 1; save(); render({ keep: 1 }); toast("సరే — అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
   updnow: () => applyUpdate(),
   updlater: () => { UPD.later = true; hideUpdate(); toast("సరే — తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", 3200); },
   pin: el => {                                      // pin / unpin a pooja tile to the top of "మీ పూజలు"
@@ -1026,9 +1033,31 @@ addEventListener("keydown", e => {
   else if (R.v === "rit" && (e.key === "b" || e.key === "B")) ring();
 });
 
+/* ================= Install as an app (Android/desktop prompt, iPhone instructions) ================= */
+let INSTALL_EVT = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });
+addEventListener("appinstalled", () => { INSTALL_EVT = null; S.installHide = 1; save(); toast("అర్చన మీ ఫోన్‌లో చేరింది 🙏 — హోమ్ స్క్రీన్ నుండి తెరవండి", 4000); if (R.v === "home") render({ keep: 1 }); });
+function installCard() {
+  if (!canInstall() || S.installHide) return "";
+  return `<div class="inst" id="install-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>అర్చనను యాప్‌గా జోడించండి</b><small>హోమ్ స్క్రీన్ నుండి ఒక్క తాకుతో — ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది</small></div>
+    <button class="btn pri" data-a="install">జోడించు</button><button class="icbtn inst-x" data-a="installhide" aria-label="ఇప్పుడు వద్దు">${I.close}</button></div>`;
+}
+async function installApp() {
+  if (INSTALL_EVT) { INSTALL_EVT.prompt(); const c = await INSTALL_EVT.userChoice.catch(() => ({})); INSTALL_EVT = null; if (c.outcome !== "accepted") toast("ఎప్పుడైనా అమరికల నుండి జోడించవచ్చు"); render({ keep: 1 }); return; }
+  // iPhone / iPad: Safari has no install button for websites — show the two steps
+  sheet("హోమ్ స్క్రీన్‌కు జోడించండి", `<ol class="ios-steps">
+    <li><b>Safari</b>లో క్రింద ఉన్న <span class="ios-ic">⬆︎</span> <b>షేర్</b> బటన్ నొక్కండి</li>
+    <li>జాబితాలో <b>"Add to Home Screen"</b> (<span class="ios-ic">＋</span>) ఎంచుకోండి</li>
+    <li>కుడి పైన <b>"Add"</b> నొక్కండి — అర్చన ఐకాన్ మీ హోమ్ స్క్రీన్‌పై వస్తుంది</li></ol>
+    <p class="hint">Chrome లేదా ఇతర బ్రౌజర్‌లో తెరిచి ఉంటే, ముందు ఈ లింక్‌ను Safariలో తెరవండి.</p>`);
+}
+
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04", note: "నవీకరణలు ఇక స్వయంగా వస్తాయి — మీ మార్పులు అన్నీ భద్రం" };
+const RELEASE = { v: "2026.12.04.2", note: "యాప్‌గా జోడించే సౌకర్యం · పంచాంగంలో నేటి రోజు మధ్యలో" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
