@@ -300,12 +300,13 @@ function blocks(s) {
 
 /* ================= Song player (bundled, offline) ================= */
 // Songs ship with the app in the audio/ folder next to index.html, so they play without internet.
-const SONGS = { harivarasanam: { src: "audio/Harivarasanam.m4a", title: "హరివరాసనం", by: "కె.జె. ఏసుదాసు",
+const SONGS = { harivarasanam: { src: "audio/Harivarasanam.m4a", title: "హరివరాసనం", by: "కె.జె. ఏసుదాసు", titleEn: "Harivarasanam", byEn: "K. J. Yesudas",
   // exact line start times (seconds) recorded by ear against audio/Harivarasanam.mp3 (same timeline as the .m4a)
   times: [[25.86, 0], [36.14, 1], [46.1, 2], [50.87, 3], [66.4, 4], [75.51, 5], [85.78, 6], [95.01, 7], [125.04, 8], [134.76, 9], [145.23, 10], [154.44, 11], [189.93, 12], [199.21, 13], [208.79, 14], [218.3, 15], [248.73, 16], [258.03, 17], [267.93, 18], [272.48, 19]] } };
 const timesOf = id => SONGS[id]?.times;
 const hasSong = id => !!SONGS[id];
-const songTitle = id => SONGS[id]?.title || "";
+const songTitle = id => SONGS[id] ? L(SONGS[id].title, SONGS[id].titleEn) : "";
+const songBy = id => SONGS[id] ? L(SONGS[id].by, SONGS[id].byEn) : "";
 const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
 const AU = new Audio(); AU.preload = "none";
 let SONG = null;
@@ -328,7 +329,7 @@ AU.addEventListener("error", () => { if (!SONG) return; stopSong(); toast(L("ప
 function songCard(id) {
   const playing = SONG && SONG.id === id && !AU.paused;
   return `<div class="song has${playing ? " playing" : ""}" id="song-${esc(id)}" role="region" aria-label="${L("పాట", "Song")} · ${esc(songTitle(id))}" data-song="${esc(id)}"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <div class="song-t"><small>${L("పాట · కలిసి పాడండి", "Song · sing along")}</small><b>${esc(songTitle(id))}</b><span>${esc(SONGS[id].by || "")}</span></div>
+    <div class="song-t"><small>${L("పాట · కలిసి పాడండి", "Song · sing along")}</small><b>${esc(songTitle(id))}</b><span>${esc(songBy(id))}</span></div>
     <button class="songplay" data-a="song" data-id="${esc(id)}" aria-label="${L("ప్లే / పాజ్", "Play / pause")}">${playing ? I.pause : I.play}</button>
     </div>`;
 }
@@ -381,7 +382,7 @@ function mpRender() {
 function mediaSession() {
   if (!("mediaSession" in navigator) || !SONG) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: songTitle(SONG.id), artist: SONGS[SONG.id].by || L("అర్చన", "Archana"), album: L("అర్చన · పూజా సంగీతం", "Archana · Pooja music") });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: songTitle(SONG.id), artist: songBy(SONG.id) || L("అర్చన", "Archana"), album: L("అర్చన · పూజా సంగీతం", "Archana · Pooja music") });
     [["play", () => AU.play()], ["pause", () => AU.pause()], ["seekbackward", () => { AU.currentTime -= 10; }], ["seekforward", () => { AU.currentTime += 10; }]]
       .forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} });
   } catch (e) {}
@@ -955,18 +956,18 @@ const FLW = ["m", "j", "h", "p"];
 function petals(el) {
   if (RM) return;
   const r = el.getBoundingClientRect();
-  for (let j = 0; j < 9; j++) {
-    const p = document.createElement("i"), ak = j > 5;
+  for (let j = 0; j < 5; j++) {                     // 3 flowers + 2 akshatas, along the sides, fading out well above the name
+    const p = document.createElement("i"), ak = j > 2, side = j % 2 ? .72 : .06;
     p.className = "petal " + (ak ? "ak" : "fl-" + FLW[(Math.random() * 4) | 0]);
-    p.style.cssText = `left:${r.left + r.width * (.18 + Math.random() * .64)}px;top:${r.top + 8}px;--s:${18 + Math.random() * 12 | 0}px;--x:${(Math.random() - .5) * 90 | 0}px;--y:${r.height * (.38 + Math.random() * .22) | 0}px;--r:${(Math.random() - .5) * 540 | 0}deg;--t:${1.2 + Math.random() * .6}s;--dl:${j * 45}ms`;
+    p.style.cssText = `left:${r.left + r.width * (side + Math.random() * .22)}px;top:${r.top + 4}px;--s:${16 + Math.random() * 6 | 0}px;--x:${(Math.random() - .5) * 40 | 0}px;--y:${r.height * (.16 + Math.random() * .1) | 0}px;--r:${(Math.random() - .5) * 300 | 0}deg;--t:${1.3 + Math.random() * .4}s;--dl:${j * 60}ms`;
     document.body.appendChild(p);
     p.addEventListener("animationend", () => p.remove());
   }
 }
 // Flowers already offered, heaped at the foot of the screen: one per name (up to 80), placed by a fixed pattern so the heap never jumps.
-function heap(n) {
+function heap(n, from = 0) {
   let out = "";
-  for (let k = 0; k < Math.min(n, 80); k++) {
+  for (let k = from; k < Math.min(n, 80); k++) {
     const a = Math.sin(k * 12.9898) * 43758.5453, rnd = a - Math.floor(a), row = Math.floor(k / 14), spread = 92 - row * 14;
     out += `<i class="fl-${FLW[k % 4]}${k === n - 1 ? " new" : ""}" style="left:${(50 + (rnd - .5) * spread).toFixed(1)}%;bottom:${row * 9 + (rnd * 6 | 0)}px;--s:${20 + (rnd * 9 | 0)}px;--r:${(rnd * 360) | 0}deg"></i>`;
   }
@@ -1257,13 +1258,26 @@ function nvDraw() {
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
       <span class="nvf-pace" role="group" aria-label="${L("వేగం", "Speed")}">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}${L("సె", "s")}</button>`).join("")}</span></div>`;
 }
+// Moving between names updates just the number, name, next name, ring and heap (no full redraw), with a soft cross-fade.
+function nvShow(i, d) {
+  const n = NVF.list.length, nm = $(".nvf-name"), nx = $(".nvf-next"), hp = $(".nvf-heap");
+  if (!nm) return nvDraw();
+  $(".nvf-no").textContent = i + 1;
+  $(".nvf-ring").style.setProperty("--p", i / n); $(".nvf-ring>span").innerHTML = `${i}<small>/${n}</small>`;
+  $('#nvf [data-a="nvundo"]').disabled = !i;
+  nm.textContent = NVF.list[i]; nx.textContent = i + 1 < n ? NVF.list[i + 1] : L("చివరి నామం", "Last name");
+  if (!RM) { nm.animate([{ opacity: 0, transform: `translateY(${d > 0 ? 10 : -10}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+    nx.animate([{ opacity: 0 }, { opacity: .7 }], { duration: 300 }); }
+  if (d > 0 && i <= 80) hp.insertAdjacentHTML("beforeend", heap(i, i - 1));
+  else if (d < 0) while (hp.children.length > Math.min(i, 80)) hp.lastElementChild.remove();
+}
 function nvStep(d) {
   const n = NVF.list.length, i = NVPOS[NVF.key] || 0, j = Math.max(0, Math.min(n, i + d));
   if (j === i) return;
   NVPOS[NVF.key] = j;
   if (d > 0) { buzz(12); const st = $(".nvf-stage"); if (st && !RM) petals(st); }
   if (j >= n) { nvAuto(false); ring(); }
-  nvDraw();
+  if (j >= n || i >= n) nvDraw(); else nvShow(j, d);
 }
 function nvAuto(on) {
   clearInterval(NVF.timer); NVF.auto = !!on;
