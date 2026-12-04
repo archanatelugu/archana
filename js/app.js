@@ -395,6 +395,13 @@ AU.addEventListener("timeupdate", () => {
 const bar = (t, right = "", extra = "", sub = "") => `<header class="bar" id="page-header"><button class="icbtn" data-a="back" aria-label="${L("వెనుకకు", "Back")}">${I.back}</button><div class="ttl">${esc(t)}${sub}</div>${right}${extra}</header>`;
 const fsBtns = () => `<button class="icbtn" data-a="fs" data-d="-1" aria-label="${L("అక్షరం చిన్నది", "Smaller text")}">A−</button><button class="icbtn" data-a="fs" data-d="1" aria-label="${L("అక్షరం పెద్దది", "Larger text")}">A+</button>`;
 
+// Horizontal scroller with ‹ › arrows; an arrow hides at its end (hsSync), so users see there is more to swipe.
+const hs = inner => `<div class="hs"><button class="hs-a l" data-a="hs" data-d="-1" aria-label="${L("వెనుకకు", "Scroll left")}">${I.back}</button>${inner}<button class="hs-a r" data-a="hs" data-d="1" aria-label="${L("ముందుకు", "Scroll right")}">${I.next}</button></div>`;
+function hsSync(sc) {
+  const w = sc.parentElement, x = Math.abs(sc.scrollLeft);
+  w.querySelector(".l").classList.toggle("off", x < 8);
+  w.querySelector(".r").classList.toggle("off", x + sc.clientWidth >= sc.scrollWidth - 8);
+}
 const PIN_SVG = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v7l-1 1-1-1v-7H7v-2l3-3z"/></svg>`;
 // Pooja tile. `sug` = reason it is suggested today (season/time) — shown quietly in the meta row; users pin tiles themselves.
 const pinTxt = on => on ? L("మొదటి స్థానం నుండి తీసివేయి", "Unpin from the top") : L("ఎప్పుడూ మొదట చూపించు", "Always show first");
@@ -573,7 +580,7 @@ V.home = () => {
     const i = Math.min(S.session.i, ses.steps.length - 1), n = ses.steps.length;
     resume = `<button class="resume" id="resume-pooja" data-a="resume"><div class="ring" style="--p:${Math.round(i / n * 100)}"><span>${i + 1}/${n}</span></div><div class="t"><small>${L("పూజ కొనసాగించండి", "Continue your pooja")}</small><b>${esc(ses.name)}</b><span>${esc(dispTitle(sec(ses.steps[i]).t).title)}</span></div>${I.next}</button>`;
   }
-  const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${I.clock} ${s.m} ${L("ని.", "min")}</small></button>`; }).join("")}</div>`;
+  const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p>${hs(`<div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${I.clock} ${s.m} ${L("ని.", "min")}</small></button>`; }).join("")}</div>`)}`;
   const shelf = gid => shelfOf(grpT(gid), GROUP[gid].subs.map(b => b.id));
   const recent = S.recent.filter(id => isOpen(id) && sec(id));
   return `<div class="home" id="home"><header id="app-header" aria-label="${L("అర్చన", "Archana")}" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="${L("అర్చన - ప్రధాన పేజీ", "Archana - home")}"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vedic Pooja Guide")}</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="${L("వెతకండి", "Search")}">${I.search}</button><button class="icbtn" data-a="settings" aria-label="${L("అమరికలు", "Settings")}">${I.sliders}</button></div></header>
@@ -672,8 +679,8 @@ V.cust = () => {
       <label class="fld"><span>${L("ప్రార్థన (పైన కనిపించే మంత్రం)", "Invocation (mantra shown at the top)")}</span><input type="text" data-f="inv" value="${esc(p.inv)}" maxlength="80"></label>
       <label class="fld"><span>${L("వివరణ", "Description")}</span><input type="text" data-f="sub" value="${esc(p.sub || "")}" maxlength="100"></label></div>
     ${p.builtIn ? "" : `<div class="sh"><h2>${L("టైల్ రూపం", "Tile look")}</h2></div>${tile(p, 0, 1)}
-    <p class="lab">${L("దైవ చిత్రం", "Deity picture")}</p><div class="gods strip">${["", ...Object.keys(GODS)].map(k => { const on = (GODS[p.god] ? p.god : "") === k, own = !k && S.deity === "own";
-      return `<button class="god${own ? " up" : ""}${on ? " on" : ""}" data-a="pgod" data-v="${k}" aria-pressed="${on}"><img src="${esc(k ? `images/${k}.webp` : deitySrc())}" alt="" loading="lazy"><b>${k ? godName(k) : L("గర్భగుడి దైవం", "Sanctum deity")}</b></button>`; }).join("")}</div>
+    <p class="lab">${L("దైవ చిత్రం", "Deity picture")}</p>${hs(`<div class="gods strip">${["", ...Object.keys(GODS)].map(k => { const on = (GODS[p.god] ? p.god : "") === k, own = !k && S.deity === "own";
+      return `<button class="god${own ? " up" : ""}${on ? " on" : ""}" data-a="pgod" data-v="${k}" aria-pressed="${on}"><img src="${esc(k ? `images/${k}.webp` : deitySrc())}" alt="" loading="lazy"><b>${k ? godName(k) : L("గర్భగుడి దైవం", "Sanctum deity")}</b></button>`; }).join("")}</div>`)}
     <p class="lab">${L("రంగు", "Colour")}</p><div class="tints">${TINTS.map((g, i) => `<button class="tint${(TINTS[p.tint | 0] ? p.tint | 0 : 0) === i ? " on" : ""}" style="--g:linear-gradient(140deg,${g})" data-a="ptint" data-v="${i}" aria-label="${L("రంగు", "Colour")} ${i + 1}" aria-pressed="${(p.tint | 0) === i}"></button>`).join("")}</div>`}
     <div class="sh"><h2>${L("పూజా క్రమం", "Pooja order")}</h2><small>${p.steps.length} · ${mins(p)} ${L("ని.", "min")}</small></div>
     ${p.builtIn ? `<p class="hint">${L("ఇది సంప్రదాయ పూజా క్రమం - దీని విభాగాలు, వాటి వరుస మారవు. మీరు జోడించే కొత్త విభాగాలు చివరన చేరుతాయి, వాటిని తీసివేయవచ్చు.", "This is the traditional pooja order - its sections and their sequence stay fixed. New sections you add go at the end, and you can remove those.")}</p>` : ""}
@@ -716,6 +723,7 @@ function render(o = {}) {
   wake(v === "rit" || v === "read" || v === "sec");
   motion(v);
   mpRender(); singIdx = -2; sing(true);
+  document.querySelectorAll(".hs>:not(button)").forEach(sc => { sc.addEventListener("scroll", () => hsSync(sc), { passive: true }); hsSync(sc); });
   onScroll();
   offerUpdate();
   if (PANCH_OPEN) centerDay();
@@ -995,6 +1003,7 @@ const A = {
   async delprof() { if (await ask2(L("ఈ పూజను తొలగించాలా?", "Delete this pooja?"), L("తొలగించు", "Delete"))) { delete S.prof[R.p]; if (S.session && S.session.pid === R.p) S.session = null; save(); depth = 0; go({ v: "home" }, true); toast(L("తొలగించబడింది", "Deleted")); } },
   mv: el => { const p = prof(R.p, 1), i = +el.dataset.i; if (p.builtIn) return; const j = i + +el.dataset.d; if (j < 0 || j >= p.steps.length) return; [p.steps[i], p.steps[j]] = [p.steps[j], p.steps[i]]; setProf(p); render({ keep: 1 }); },
   rm: el => { const p = prof(R.p, 1), i = +el.dataset.i; if (fixedSteps(p).has(p.steps[i])) return; p.steps.splice(i, 1); setProf(p); render({ keep: 1 }); },
+  hs: el => { const sc = el.parentElement.querySelector(":scope>:not(button)"); sc.scrollBy({ left: +el.dataset.d * sc.clientWidth * .8, behavior: RM ? "auto" : "smooth" }); },
   pgod: el => { const p = prof(R.p, 1); if (p.builtIn) return; p.god = el.dataset.v; setProf(p); render({ keep: 1 }); $(".gods.strip .on")?.scrollIntoView({ block: "nearest", inline: "center" }); },
   ptint: el => { const p = prof(R.p, 1); if (p.builtIn) return; p.tint = +el.dataset.v; setProf(p); render({ keep: 1 }); $(".gods.strip .on")?.scrollIntoView({ block: "nearest", inline: "center" }); },
   add: el => { const p = prof(R.p, 1); p.steps.push(el.dataset.id); setProf(p); render({ keep: 1 }); toast(L("క్రమం చివరన జోడించబడింది", "Added at the end")); },
