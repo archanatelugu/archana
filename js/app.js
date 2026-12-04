@@ -1213,7 +1213,6 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.45", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
@@ -1244,7 +1243,7 @@ async function applyUpdate() {
   setTimeout(() => location.reload(), 4000);      // fallback if the switch event never arrives
 }
 function registerSW() {
-  navigator.serviceWorker.register("sw.js").then(reg => {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
     UPD.reg = reg;
     const track = w => w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offerUpdate(w); });
     if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
