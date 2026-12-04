@@ -613,7 +613,7 @@ body.nvf-on{overflow:hidden}
 .nvf-pace button{min-width:44px;min-height:38px;font-size:13px;color:var(--ink2)}
 .nvf-pace button.on{background:var(--gold);color:#2A1A08;font-weight:600}
 .nvf-fin{display:flex;flex-direction:column;align-items:center;gap:10px}
-.nvf-fin .lotus{width:200px;height:150px}.nvf-fin b{font-family:var(--f-disp);font-weight:400;font-size:30px;color:var(--brand,var(--acc))}.nvf-fin small{color:var(--ink3);margin-bottom:8px}
+.nvf-fin b{font-family:var(--f-disp);font-weight:400;font-size:30px;color:var(--brand,var(--acc))}.nvf-fin small{color:var(--ink3);margin-bottom:8px}
 
 /* first-run guide */
 .tour{position:fixed;inset:0;z-index:185;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--gold) 20%,var(--bg)),var(--bg) 72%);opacity:0;transition:opacity .35s;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}

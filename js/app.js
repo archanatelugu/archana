@@ -1079,7 +1079,7 @@ function splash(ms = 1500) {
   let o = $("#splash"); if (!o) { o = document.createElement("div"); o.id = "splash"; o.className = "splash"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); }
   o.innerHTML = `${LOTUS}<b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small>`;
   o.hidden = false; o.classList.remove("out");
-  setTimeout(() => { o.classList.add("out"); setTimeout(() => { o.hidden = true; }, 500); }, RM ? 500 : ms);
+  setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, RM ? 500 : ms);
 }
 function tourDone() {
   const o = $("#tour"); if (!o) return;
@@ -1157,7 +1157,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.9", note: "పరిచయం, కమల స్వాగతం" };
+const RELEASE = { v: "2026.12.04.10", note: "చిన్న సవరణలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
