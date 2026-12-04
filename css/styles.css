@@ -141,9 +141,10 @@ button:disabled{opacity:.35;cursor:default}
 .tile .meta span{display:inline-flex;align-items:center;gap:6px}.tile .meta .ic{width:14px;height:14px}
 .tile.pinned::before{border-color:rgba(255,215,140,.55)}
 .tile.big{min-height:220px;margin-top:8px}
-.tile .gart{right:18px;left:auto;top:18px;width:37%;height:calc(100% - 38px);object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 0 1px rgba(255,230,170,.75)) drop-shadow(0 14px 18px rgba(0,0,0,.5));opacity:1}
+.tile .gart{z-index:0;right:18px;left:auto;top:18px;width:37%;height:calc(100% - 38px);object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 0 1px rgba(255,230,170,.75)) drop-shadow(0 14px 18px rgba(0,0,0,.5));opacity:1}
 .tile:has(.gart)::after{right:-10%;top:auto;bottom:-38%;width:62%;height:auto;aspect-ratio:1;background:radial-gradient(circle,rgba(255,214,140,.42),rgba(255,170,80,.12) 45%,transparent 68%)}
 .tile:has(.gart) .nm{max-width:58%}
+.tile>span:not(.tacts):not(.art){position:relative;z-index:1}   /* text above the deity picture (no negative z-index: iOS Safari can paint those under the tile) */
 .tile.big .art{width:150px;height:150px;top:28px;right:18px}
 .tile.big .gart{width:37%;height:calc(100% - 42px);top:20px;right:20px}
 .tile.new{background:transparent;color:var(--ink2);border:1.5px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;gap:6px;text-align:center}

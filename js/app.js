@@ -158,8 +158,8 @@ const LOOK = {
   evening: ["lakshmi", "linear-gradient(140deg,#261434 0%,#62294A 52%,#C2672F 100%)"],
   ayyappa: ["ayyappa", "linear-gradient(140deg,#0D0A08 0%,#2B1C10 55%,#874012 100%)"],
   varahi: ["varahi", "linear-gradient(140deg,#330810 0%,#7A111B 55%,#B8402B 100%)"],
-  dhanurmasa: ["vishnu", "linear-gradient(140deg,#0E2350 0%,#1F4FA0 55%,#C99A3A 100%)"],
-  "goda-kalyanam": ["goda", "linear-gradient(140deg,#5A0E2E 0%,#B0305A 55%,#E8A24A 100%)"]
+  dhanurmasa: ["goda", "linear-gradient(140deg,#0E2350 0%,#1F4FA0 55%,#C99A3A 100%)"],
+  "goda-kalyanam": ["krishna", "linear-gradient(140deg,#5A0E2E 0%,#B0305A 55%,#E8A24A 100%)"]
 };
 const CUSTOM_LOOK = ["",  "linear-gradient(140deg,#14281F 0%,#2C5643 55%,#A48A3A 100%)"];
 const STARTER = ["prarthana-guru", "deeparadhana", "achamanam", "sankalpam-nitya", "nitya-dhyanam", "nitya-pushpam", "nitya-dhupam", "nitya-deepam", "nitya-naivedyam", "mangala-harati", "kshamaprarthana-swasti"];
@@ -1194,7 +1194,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.36", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
+const RELEASE = { v: "2026.12.04.37", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
