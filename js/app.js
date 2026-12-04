@@ -1194,7 +1194,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.37", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
+const RELEASE = { v: "2026.12.04.38", note: "రీఫ్రెష్ చేసినా అదే పేజీలో" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
@@ -1252,6 +1252,8 @@ migrate();
 
 /* ================= Boot ================= */
 applyPrefs();
+// A browser refresh keeps history.state: reopen the same page (pooja step, section, …) instead of jumping home.
+{ const st = history.state; if (st && V[st.v]) { R = { ...st }; delete R.sheet; if (R.v !== "home") depth = 1; } }
 history.replaceState(R, "");
 render();
 // header turns into a frosted bar once the page scrolls
