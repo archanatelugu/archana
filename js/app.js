@@ -1186,10 +1186,10 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.20", note: "అన్ని చోట్లా కొత్త దైవ చిత్రాలు · ఎత్తైన గర్భగుడి" };
+const RELEASE = { v: "2026.12.04.21", note: "ఒక్క తాకుతో తాజా వెర్షన్" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
-const UPD = { worker: null, later: false, asked: false };
+const UPD = { worker: null, reg: null, later: false, asked: false };
 // Contact for suggestions / feature requests (footer + settings). The mail opens pre-filled with the app version and device.
 const CONTACT = "archanateluguapp@gmail.com";
 const contactMail = () => `mailto:${CONTACT}?subject=${encodeURIComponent("అర్చన — సూచన / కొత్త ఫీచర్")}&body=${encodeURIComponent(`నమస్కారం,\n\n(మీ సూచన / కావలసిన మార్పు ఇక్కడ రాయండి)\n\n\n—\nవెర్షన్: ${RELEASE.v} · ${isStandalone() ? "యాప్" : "వెబ్"}`)}`;
@@ -1201,14 +1201,24 @@ function offerUpdate(w) {                         // show the banner when a new 
   b.hidden = false; requestAnimationFrame(() => b.classList.add("on"));
 }
 function hideUpdate() { const b = $("#upd"); b.classList.remove("on"); setTimeout(() => { b.hidden = true; }, 350); }
-function applyUpdate() {
+// One tap = the newest release. A banner offered hours ago may hold an older download (v48 while v49 is already out):
+// fetch sw.js again first, let any newer download finish, then switch to whatever is waiting now.
+async function applyUpdate() {
   if (!UPD.worker) return;
   UPD.asked = true; save();                       // user data lives in localStorage and is never touched by an update
-  $("#upd").classList.add("busy"); UPD.worker.postMessage("SKIP_WAITING");
+  $("#upd").classList.add("busy");
+  const reg = UPD.reg, wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+  if (reg && navigator.onLine) {
+    await wait(reg.update().catch(() => {}), 8000);
+    const w = reg.installing;
+    if (w) await wait(new Promise(r => w.addEventListener("statechange", () => w.state !== "installing" && r())), 20000);
+  }
+  (reg && reg.waiting || UPD.worker).postMessage("SKIP_WAITING");
   setTimeout(() => location.reload(), 4000);      // fallback if the switch event never arrives
 }
 function registerSW() {
   navigator.serviceWorker.register("sw.js").then(reg => {
+    UPD.reg = reg;
     const track = w => w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offerUpdate(w); });
     if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
     reg.addEventListener("updatefound", () => track(reg.installing));
