@@ -1,13 +1,13 @@
 // Archana offline cache.
 // To publish an update: change files → bump VERSION here (and RELEASE in js/app.js) → push.
 // Installed apps download the new version in the background, then ask the user before switching (their own data is never touched).
-const VERSION = "archana-v48";
+const VERSION = "archana-v49";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
   "./icons/logo.png", "./icons/favicon.png", "./icons/favicon.svg", "./icons/art.webp", "./icons/shrine.webp",
-  "./images/ayyappa.webp", "./images/brahma.webp", "./images/chaitanya.webp", "./images/dattatreya.webp", "./images/durga.webp", "./images/ganesha.webp", "./images/gayatri.webp", "./images/goda.webp", "./images/hanuman.webp", "./images/krishna.webp", "./images/lakshmi.webp", "./images/madhva.webp", "./images/rama.webp", "./images/ramakrishna.webp", "./images/ramanuja.webp", "./images/saibaba.webp", "./images/saraswati.webp", "./images/shankara.webp", "./images/shiva.webp", "./images/subrahmanya.webp", "./images/surya.webp", "./images/valmiki.webp", "./images/venkateswara.webp", "./images/vinayaka.webp", "./images/vishnu.webp", "./images/vyasa.webp", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./fonts/PottiSreeramulu.otf", "./fonts/CormorantGaramond-latin-500.woff2",
+  "./images/ayyappa-p.webp", "./images/ayyappa.webp", "./images/brahma-p.webp", "./images/brahma.webp", "./images/chaitanya-p.webp", "./images/chaitanya.webp", "./images/dattatreya-p.webp", "./images/dattatreya.webp", "./images/durga-p.webp", "./images/durga.webp", "./images/ganesha-p.webp", "./images/ganesha.webp", "./images/gayatri-p.webp", "./images/gayatri.webp", "./images/goda-p.webp", "./images/goda.webp", "./images/hanuman-p.webp", "./images/hanuman.webp", "./images/krishna-p.webp", "./images/krishna.webp", "./images/lakshmi-p.webp", "./images/lakshmi.webp", "./images/madhva-p.webp", "./images/madhva.webp", "./images/rama-p.webp", "./images/rama.webp", "./images/ramakrishna-p.webp", "./images/ramakrishna.webp", "./images/ramanuja-p.webp", "./images/ramanuja.webp", "./images/saibaba-p.webp", "./images/saibaba.webp", "./images/saraswati-p.webp", "./images/saraswati.webp", "./images/shankara-p.webp", "./images/shankara.webp", "./images/shiva-p.webp", "./images/shiva.webp", "./images/subrahmanya-p.webp", "./images/subrahmanya.webp", "./images/surya-p.webp", "./images/surya.webp", "./images/valmiki-p.webp", "./images/valmiki.webp", "./images/varahi-p.webp", "./images/varahi.webp", "./images/venkateswara-p.webp", "./images/venkateswara.webp", "./images/vinayaka-p.webp", "./images/vinayaka.webp", "./images/vishnu-p.webp", "./images/vishnu.webp", "./images/vyasa-p.webp", "./images/vyasa.webp",
+    "./fonts/PottiSreeramulu.otf", "./fonts/CormorantGaramond-latin-500.woff2",
   "./fonts/Mandali-latin.woff2", "./fonts/Mandali-telugu.woff2",
   "./fonts/Ramabhadra-latin.woff2", "./fonts/Ramabhadra-telugu.woff2",
   "./fonts/SreeKrushnadevaraya-latin.woff2", "./fonts/SreeKrushnadevaraya-telugu.woff2",

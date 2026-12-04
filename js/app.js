@@ -50,7 +50,7 @@ const FONTS = {
 };
 const THEMES = { brahma: "బ్రహ్మ", vishnu: "విష్ణు", shiva: "శివ" };
 // గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
-const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
+const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", varahi: "వారాహీ దేవి", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
 const DEF = { v: 10, theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0 };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -126,20 +126,28 @@ const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam 
 const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%`; };
 const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
-  [/^dhanur-|^goda-kalyanam/, "vishnu"],
-  [/ganesha|ganapati/, "ganapati"], [/prarthana-guru/, "om"],
+  [/^dhanur-krishna/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
+  [/ganesha|ganapati/, "ganesha"], [/prarthana-guru/, "saraswati"],
   [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
-  [/shiva/, "shiva"], [/vishnu|venkateswara|lakshmi|nitya-dhyanam|nitya-avahanam/, "vishnu"], [/brahma/, "brahma"],
+  [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"],
+  [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
   [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"],
-  [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti|subrahmanya|shirdisai/, "ghanta"],
+  [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti/, "ghanta"],
   [/kalasha|snanam|padyam|arghyam/, "kalasham"], [/harati|harathi|neerajanam|pradakshina/, "harati"],
   [/dhupam/, "dhoopam"], [/naivedyam|tambulam/, "naivedyam"],
   [/vastram|gandham|yajnopaveetam|sankalpam|niyamalu|kshama/, "haldi"],
   [/pushpam|ashtottara|anga-pooja|asanam/, "pushpam"]
 ];
 const artFor = id => (ART_RULES.find(([r]) => r.test(id)) || [0, "deepam"])[1];
-const pic = (k, cls = "sart") => `<span class="${cls} spr" style="--bp:${sprPos(k)}" aria-hidden="true"></span>`;
+// Deity pictures come from images/: <key>-p.webp is the head-and-shoulders crop for small circles, <key>.webp the full figure.
+// (absolute URL: a url() inside a CSS variable resolves against the stylesheet, not the page)
+// "ishta" = the deity the user placed in their sanctum. Everything else (deepam, kalasham, …) stays in the sprite.
+const SPRGOD = { ganapati: "ganesha" };
+const godOf = k => k === "ishta" ? S.deity : GODS[k] ? k : SPRGOD[k];
+const godUrl = (g, full) => g === "own" ? S.deityImg : `images/${g}${full ? "" : "-p"}.webp`;
+const pic = (k, cls = "sart", full) => { const g = godOf(k);
+  return g ? `<span class="${cls} spr gimg${g === "own" ? " own" : ""}" style="--gi:url('${esc(g === "own" ? S.deityImg : new URL(godUrl(g, full), document.baseURI).href)}')" aria-hidden="true"></span>` : `<span class="${cls} spr" style="--bp:${sprPos(k)}" aria-hidden="true"></span>`; };
 const art = (id, cls) => pic(artFor(id), cls);
 const SAM_IMG = { haldiKumkum: "haldi", karpooraHarati: "harati" };
 
@@ -409,11 +417,14 @@ const pTime = (d, base) => { const h = d.getHours(), m = String(d.getMinutes()).
 const WD_SHORT = ["ఆది", "సోమ", "మంగళ", "బుధ", "గురు", "శుక్ర", "శని"];
 // Festival banner: colour, picture and a one-line meaning for each festival/vratam
 const FEST_LOOK = [
-  [/భోగి|కనుమ/, "surya", "#7A1F06,#D4561A 58%,#F7B23B"],
-  [/ఏకాదశి|శ్రీరామ|కృష్ణాష్టమి|నృసింహ|క్షీరాబ్ది|గీతా|ధనుర్మాస/, "vishnu", "#16306E,#2F5FC4 58%,#D9A441"], [/హనుమాన్/, "hanuman", "#7A2A0C,#C8551B 58%,#F2B544"],
+  [/భోగి|కనుమ/, "surya", "#7A1F06,#D4561A 58%,#F7B23B"], [/గురు పౌర్ణమి/, "vyasa", "#5A2A0C,#A8551B 58%,#F2C46B"],
+  [/శ్రీరామ/, "rama", "#16306E,#2F5FC4 58%,#D9A441"], [/కృష్ణాష్టమి|గీతా/, "krishna", "#16306E,#2F5FC4 58%,#D9A441"], [/ధనుర్మాస/, "goda", "#5A0E2E,#B0305A 58%,#E8A24A"],
+  [/ఏకాదశి|నృసింహ|క్షీరాబ్ది/, "vishnu", "#16306E,#2F5FC4 58%,#D9A441"], [/హనుమాన్/, "hanuman", "#7A2A0C,#C8551B 58%,#F2B544"],
   [/శివరాత్రి|ప్రదోషం|కార్తీక|నాగుల/, "shiva", "#22263F,#4F4787 58%,#B892D6"], [/వారాహీ/, "varahi", "#5A0B16,#A3172B 58%,#E2733A"],
-  [/నవరాత్రులు|వరలక్ష్మీ|విజయదశమి|దీపావళి|నరక|అక్షయ|దుర్గాష్టమి|మహర్నవమి|బతుకమ్మ|బోనాలు|తద్దె/, "kalasham", "#7C1235,#C8325A 58%,#F2A541"],
-  [/వినాయక|సంకష్టహర|అనంత|ఋషి/, "ganapati", "#9A3412,#E0662A 58%,#F5C84B"], [/శ్రీ పంచమి|దత్త|సుబ్రహ్మణ్య/, "om", "#1F4E5A,#2F8C8C 58%,#F0CF7E"],
+  [/వరలక్ష్మీ|దీపావళి|నరక|అక్షయ/, "lakshmi", "#7C1235,#C8325A 58%,#F2A541"], [/నవరాత్రులు|విజయదశమి|దుర్గాష్టమి|మహర్నవమి|బోనాలు/, "durga", "#7C1235,#C8325A 58%,#F2A541"],
+  [/బతుకమ్మ|తద్దె/, "kalasham", "#7C1235,#C8325A 58%,#F2A541"],
+  [/వినాయక|సంకష్టహర|అనంత/, "ganesha", "#9A3412,#E0662A 58%,#F5C84B"], [/శ్రీ పంచమి/, "saraswati", "#1F4E5A,#2F8C8C 58%,#F0CF7E"],
+  [/దత్త/, "dattatreya", "#1F4E5A,#2F8C8C 58%,#F0CF7E"], [/సుబ్రహ్మణ్య/, "subrahmanya", "#1F4E5A,#2F8C8C 58%,#F0CF7E"], [/ఋషి/, "valmiki", "#1F4E5A,#2F8C8C 58%,#F0CF7E"],
   [/మండల|మకర/, "ayyappa", "#1B1410,#5A3418 58%,#D4822B"], [/పౌర్ణమి|రాఖీ|హోళీ/, "harati", "#2E245E,#6A4FB6 58%,#F0CF7E"],
   [/అమావాస్య/, "deepam", "#151B26,#3A4456 58%,#C99A4A"], [/సంక్రాంతి|సంక్రమణం|రథ సప్తమి|ఉగాది|నాగ/, "surya", "#8A3A06,#DB7A12 58%,#F7D25A"]];
 const FEST_NOTE = { "ఏకాదశి": "ఉపవాసం · శ్రీ మహావిష్ణు ఆరాధన", "వైకుంఠ ఏకాదశి": "ఉత్తర ద్వార దర్శనం · ఉపవాసం", "తొలి ఏకాదశి": "శయన ఏకాదశి · చాతుర్మాస్య ప్రారంభం",
@@ -715,7 +726,7 @@ function setDeity(k, img = "") {
   $("#sheet").close(); toast(`🙏 ${k === "own" ? "మీ ఇష్టదైవం" : GODS[k]} గర్భగుడిలో కొలువుదీరారు`);
 }
 function settingsBody() {
-  return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}"><span class="spr" style="--bp:${sprPos(k)}"></span></span><b>${n}</b></button>`).join("")}</div>
+  return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}">${pic(k, "", 1)}</span><b>${n}</b></button>`).join("")}</div>
   <button class="btn block" data-a="deitypick" style="margin-top:12px">🛕 గర్భగుడి దైవం: ${S.deity === "own" ? "మీ చిత్రం" : GODS[S.deity]}</button>
   <p class="lab">పఠన లిపి</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${n}</small></button>`).join("")}</div>
   <p class="lab">అక్షర పరిమాణం <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="అక్షర పరిమాణం">
@@ -1078,7 +1089,7 @@ function tourOpen() {
   let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "అర్చన పరిచయం"); document.body.appendChild(o); }
   o.innerHTML = `<button class="tour-skip" data-a="tourdone">దాటవేయి</button>
     <div class="tour-track" id="tour-track">${TOUR.map((c, i) => `<section class="tour-card" aria-label="${i + 1} / ${TOUR.length}">
-      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "theme" ? `<div class="tour-themes">${Object.entries(THEMES).map(([k, n]) => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="spr" style="--bp:${sprPos(k)}"></span><b>${n}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
+      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "theme" ? `<div class="tour-themes">${Object.entries(THEMES).map(([k, n]) => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}">${pic(k, "")}<b>${n}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
       <h2>${c.t}</h2><p>${c.d}</p></section>`).join("")}</div>
     <div class="tour-foot"><div class="tour-dots">${TOUR.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="btn pri" id="tour-next" data-a="tournext">తదుపరి</button></div>`;
   o.hidden = false; document.body.classList.add("nvf-on");
@@ -1175,7 +1186,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.18", note: "కొత్త గర్భగుడి — దైవం మరింత స్పష్టంగా" };
+const RELEASE = { v: "2026.12.04.19", note: "అన్ని చోట్లా కొత్త దైవ చిత్రాలు · ఎత్తైన గర్భగుడి" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
