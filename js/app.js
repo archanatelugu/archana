@@ -373,15 +373,15 @@ function tile(p, sug, big) {
     <span class="meta"><span>${I.clock} ${mins(p)} నిమిషాలు</span>${why ? `<span class="why">✦ ${esc(why)}</span>` : ""}</span>
     ${pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
 }
-const DIYA = `<svg class="diya" viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M16 3C19.5 8.5 21 11.5 21 14A5 5 0 0 1 11 14C11 11.5 12.5 8.5 16 3Z"/><path class="fc" d="M16 9.5C17.4 12 18 13.2 18 14.4A2 2 0 0 1 14 14.4C14 13.2 14.6 12 16 9.5Z"/><path class="wk" d="M16 18.5V16"/><path class="bw" d="M2.5 18.5H25.5L30 15.5L28.8 20C27 25.6 22.4 28.5 16 28.5S4.2 25.3 2.5 18.5Z"/><path class="rm" d="M3.5 18.5H25.5"/></svg>`;
+const DIYA = `<svg class="diya" viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M16 3C19.5 8.5 21 11.5 21 14A5 5 0 0 1 11 14C11 11.5 12.5 8.5 16 3Z"/><path class="fc" d="M16 9.5C17.4 12 18 13.2 18 14.4A2 2 0 0 1 14 14.4C14 13.2 14.6 12 16 9.5Z"/><path class="wk" d="M16 18.5V16"/><path class="bw" d="M3 18.5H29C27.8 25 22.6 28.5 16 28.5S4.2 25 3 18.5Z"/><path class="rm" d="M3.5 18.5H28.5"/></svg>`;
 function week() {
-  const set = new Set(S.done), out = [];
-  for (let k = 6; k >= 0; k--) {
-    const d = new Date(); d.setDate(d.getDate() - k);
-    out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${k === 0 ? " now" : ""}">${DIYA}<span>${WD[d.getDay()]}</span></div>`);
+  const set = new Set(S.done), out = [], t = new Date();
+  for (let w = 0; w < 7; w++) {                                           // this week, ఆది → శని
+    const d = new Date(t); d.setDate(t.getDate() - t.getDay() + w);
+    out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${w === t.getDay() ? " now" : ""}${w > t.getDay() ? " fut" : ""}">${DIYA}<span>${WD[w]}</span></div>`);
   }
   const n = streak();
-  return `<div class="week" aria-label="గత 7 రోజుల పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p>`;
+  return `<div class="week" aria-label="ఈ వారం పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p>`;
 }
 function timeline(p, cur = -1, act = "start") {
   let last = "";
@@ -622,7 +622,7 @@ V.done = () => {
   const p = prof(R.p), n = streak();
   return `<main class="fin" id="pooja-complete" aria-label="పూజ సంపూర్ణం"><div>${LOTUS}<p class="eyebrow">ఓం శాంతిః శాంతిః శాంతిః</p><h1>పూజ సంపూర్ణం</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(p.name) : ""}${R.m ? ` · ${R.m} నిమిషాల భక్తి సమర్పణ` : ""}</p>
-    ${n ? `<p class="streak">వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది</p>` : ""}${week().split('<p class="streak">')[0].replace('class="week"', 'class="week" style="justify-content:center"')}
+    ${n ? `<p class="streak">వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది</p>` : ""}${week().split('<p class="streak">')[0]}
     <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">ప్రధాన పేజీకి</button></div></div></main>`;
 };
 
@@ -1157,7 +1157,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.12", note: "చిన్న సవరణలు" };
+const RELEASE = { v: "2026.12.04.13", note: "వారపు దీపాలు ఆది నుండి శని వరకు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
