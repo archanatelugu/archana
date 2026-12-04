@@ -109,8 +109,15 @@ button:disabled{opacity:.35;cursor:default}
 .today b{display:block;font-family:var(--f-disp);font-weight:400;font-size:17px;line-height:1.35}
 .week{display:flex;gap:6px;margin-top:22px}
 .day{display:grid;justify-items:center;gap:4px;font-size:12.5px;color:var(--ink3);width:38px}
-.day i{width:30px;height:30px;border-radius:50%;border:1px dashed var(--line);position:relative}
-.day.lit i{border-color:transparent;background:radial-gradient(circle at 50% 62%,#FFF3C4 0 14%,#FFC24D 30%,rgba(255,140,40,.55) 52%,transparent 72%)}
+.diya{width:32px;height:32px;overflow:visible}
+.diya .bw{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linejoin:round}
+.diya .rm,.diya .wk{stroke:var(--line);stroke-width:1.4;stroke-linecap:round}
+.diya .fl,.diya .fc{display:none}
+.day.lit .diya .bw{fill:#B5452B;stroke:#7A2A18}
+.day.lit .diya .rm{stroke:#F2A33A;stroke-width:1.8}
+.day.lit .diya .wk{stroke:#3a2414}
+.day.lit .diya .fl{display:block;fill:#FFB238;transform-origin:16px 17px;animation:flick2 2.6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,170,60,.9))}
+.day.lit .diya .fc{display:block;fill:#FFF6CC}
 .day.now span{color:var(--acc);font-weight:700}
 .streak{font-size:13.5px;color:var(--ink3);margin-top:8px}
 .streak b{color:var(--acc);font-family:var(--f-lat);font-size:18px}
@@ -403,6 +410,10 @@ button:disabled{opacity:.35;cursor:default}
 .fin h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(36px,9vw,56px);line-height:1.2;color:var(--acc);margin:6px 0}
 .fin blockquote{font-family:var(--f-read);font-size:18px;line-height:2;color:var(--ink2);margin:22px auto;max-width:28em}
 .lotus{width:230px;height:170px;display:block;margin:0 auto}
+.lotus .lf path{fill:url(#llf);stroke:#24572A;stroke-opacity:.5}
+.lotus .lf .rib{fill:none;stroke:#CDE8B0;stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round}
+.lotus .lf{animation:lfin .9s ease-out backwards}
+@keyframes lfin{from{opacity:0;transform:translateY(6px)}}
 .lotus .p{transform-origin:110px 140px;transform:rotate(var(--r));animation:bloom 1.5s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
 @keyframes bloom{from{transform:rotate(0) scale(.15);opacity:0}}
 

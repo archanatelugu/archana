@@ -49,7 +49,7 @@ const SHRINE = () => `<button class="shrine" id="shrine" data-a="shrine" aria-la
   </svg>
   <span class="flame fl-l"><i class="f"></i><i class="c"></i></span><span class="flame fl-r"><i class="f"></i><i class="c"></i></span>
   <small class="shrine-hint">🔔 తాకితే ఘంటానాదం</small></button>`;
-const LOTUS = `<svg class="lotus" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="lpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD3DB"/><stop offset="1" stop-color="#D2557A"/></linearGradient><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F2"/><stop offset="1" stop-color="#E88AA3"/></linearGradient></defs><circle cx="110" cy="92" r="70" fill="var(--halo)" opacity=".5"/>${[[-66, 0], [66, 0], [-44, 1], [44, 1], [-22, 2], [22, 2], [0, 3]].map(([r, k]) => `<path class="p" style="--r:${r}deg;--d:${k * 160}ms" d="M110 140C88 112 90 70 110 30C130 70 132 112 110 140Z" fill="url(#${Math.abs(r) > 40 ? "lpa" : "lpb"})" stroke="#B23A5C" stroke-opacity=".35"/>`).join("")}<path d="M36 148Q110 162 184 148" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/></svg>`;
+const LOTUS = `<svg class="lotus" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="lpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD3DB"/><stop offset="1" stop-color="#D2557A"/></linearGradient><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F2"/><stop offset="1" stop-color="#E88AA3"/></linearGradient><linearGradient id="llf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DBB5A"/><stop offset="1" stop-color="#2F6B34"/></linearGradient></defs><circle cx="110" cy="92" r="70" fill="var(--halo)" opacity=".5"/><g class="lf"><path d="M110 144C92 126 46 124 4 150C42 172 94 170 110 144Z"/><path d="M110 144C128 126 174 124 216 150C178 172 126 170 110 144Z"/><path class="rib" d="M106 146Q60 146 12 150M114 146Q160 146 208 150M62 147l-16-10M62 148l-14 11M158 147l16-10M158 148l14 11"/></g>${[[-66, 0], [66, 0], [-44, 1], [44, 1], [-22, 2], [22, 2], [0, 3]].map(([r, k]) => `<path class="p" style="--r:${r}deg;--d:${k * 160}ms" d="M110 140C88 112 90 70 110 30C130 70 132 112 110 140Z" fill="url(#${Math.abs(r) > 40 ? "lpa" : "lpb"})" stroke="#B23A5C" stroke-opacity=".35"/>`).join("")}</svg>`;
 const AARTI = `<div class="aarti" aria-hidden="true"><div class="om">ఓం</div><div class="orbit"><span class="flame"><i class="f"></i><i class="c"></i></span><span class="plate"></span></div></div>`;
 
 /* ================= State ================= */
@@ -373,11 +373,12 @@ function tile(p, sug, big) {
     <span class="meta"><span>${I.clock} ${mins(p)} నిమిషాలు</span>${why ? `<span class="why">✦ ${esc(why)}</span>` : ""}</span>
     ${pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
 }
+const DIYA = `<svg class="diya" viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M16 3C19.5 8.5 21 11.5 21 14A5 5 0 0 1 11 14C11 11.5 12.5 8.5 16 3Z"/><path class="fc" d="M16 9.5C17.4 12 18 13.2 18 14.4A2 2 0 0 1 14 14.4C14 13.2 14.6 12 16 9.5Z"/><path class="wk" d="M16 18.5V16"/><path class="bw" d="M2.5 18.5H25.5L30 15.5L28.8 20C27 25.6 22.4 28.5 16 28.5S4.2 25.3 2.5 18.5Z"/><path class="rm" d="M3.5 18.5H25.5"/></svg>`;
 function week() {
   const set = new Set(S.done), out = [];
   for (let k = 6; k >= 0; k--) {
     const d = new Date(); d.setDate(d.getDate() - k);
-    out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${k === 0 ? " now" : ""}"><i></i><span>${WD[d.getDay()]}</span></div>`);
+    out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${k === 0 ? " now" : ""}">${DIYA}<span>${WD[d.getDay()]}</span></div>`);
   }
   const n = streak();
   return `<div class="week" aria-label="గత 7 రోజుల పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p>`;
@@ -1157,7 +1158,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.10", note: "చిన్న సవరణలు" };
+const RELEASE = { v: "2026.12.04.11", note: "తామరకు పచ్చని ఆకులు, వారపు దీపాలు కొత్తగా" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
