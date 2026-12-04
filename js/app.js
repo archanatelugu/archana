@@ -242,6 +242,12 @@ function blocks(s) {
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ నేడు ${dd}వ పాశురం — చూడండి</button>` : "") + s.b.map(([type, text], bi) => {
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
+    if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
+      const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
+      if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
+      const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
+      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}">${art(id)}<span class="readx-t">${today ? `<small>✦ నేటి దైవం · ${WD_LONG[new Date().getDay()]}</small>` : ""}<b>${esc(dispTitle(r.t).title)}</b><i>${done && done < total ? `నామార్చన కొనసాగించు · ${done}/${total}` : done >= total && total ? "✓ నామార్చన పూర్తయింది — మళ్ళీ చేయవచ్చు" : `${total} నామాలు · తాకి నామార్చన చేయండి`}</i></span><span class="readx-go">🌸</span></button>`;
+    }
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} విధానం</span>${esc(text)}</div>`;
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} సూచన</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
@@ -544,7 +550,7 @@ V.home = () => {
   const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${I.clock} ${s.m} ని.</small></button>`; }).join("")}</div>`;
   const shelf = gid => shelfOf(GROUP[gid].t, GROUP[gid].subs.map(b => b.id));
   const recent = S.recent.filter(id => isOpen(id) && sec(id));
-  return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
+  return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="అర్చన — ప్రధాన పేజీ"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
   <main class="wrap" id="home-main">
     <section class="hero" id="hero" aria-label="స్వాగతం"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.</p>
       ${ts ? `<button class="today" id="todays-stotram" data-a="sec" data-id="${ts.id}">${art(ts.id)}<span><small>నేటి స్తోత్రం · ${wd[1]}</small><b>${esc(dispTitle(ts.t).title)}</b></span>${I.next}</button>` : ""}
@@ -649,7 +655,7 @@ V.cust = () => {
     <div class="danger">${p.builtIn ? '<button class="btn" data-a="resetprof">అసలు క్రమానికి మార్చు</button>' : '<button class="btn warn" data-a="delprof">ఈ పూజను తొలగించు</button>'}<button class="btn" data-a="dupprof">నకలు చేయి</button></div></main>`;
 };
 
-const BT = { vidhi: "విధానం (సూచనలు)", mantra: "మంత్రం", stotra: "స్తోత్రం", note: "గమనిక" };
+const BT = { vidhi: "విధానం (సూచనలు)", mantra: "మంత్రం", stotra: "స్తోత్రం", note: "గమనిక", read: "అష్టోత్తర లింక్ (విభాగం id)" };
 V.edit = () => {
   if (!ED || ED.id !== R.id) {
     const s = sec(R.id);
@@ -897,6 +903,8 @@ const A = {
   tourtheme: el => { S.theme = el.dataset.v; save(); applyPrefs(); document.querySelectorAll(".tour-th").forEach(b => { const on = b.dataset.v === S.theme; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); },
   tour: () => { $("#sheet").close(); tourOpen(); },
   nvstart: el => nvOpen(el.dataset.k),
+  nvread: el => nvRead(el.dataset.id),
+  brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
   nvtap: () => NVF.auto ? nvAuto(false) : nvStep(1),
   nvundo: () => nvStep(-1),
   nvauto: () => nvAuto(!NVF.auto),
@@ -1077,7 +1085,7 @@ addEventListener("keydown", e => {
     else if (e.key === "Escape") nvClose();
     return;
   }
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button][data-a]")) { e.preventDefault(); e.target.click(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button][data-a],[role=link][data-a]")) { e.preventDefault(); e.target.click(); return; }
   if (e.target.closest("input,textarea,select") || $("#sheet").open || $("#ask").open) return;
   if (e.key === " " && SONG) { e.preventDefault(); A.mppp(); return; }
   if (R.v === "rit" && e.key === "ArrowRight") step(1);
@@ -1128,10 +1136,18 @@ function tourDone() {
 
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
 const NVF = { key: null, list: [], title: "", auto: false, timer: null };
-function nvOpen(key) {
-  const blk = [...document.querySelectorAll(".nv")].find(n => n.dataset.k === key); if (!blk) return;
-  NVF.key = key; NVF.list = [...blk.querySelectorAll(".nv-list li:not(.nv-h) .nv-t")].map(x => x.textContent);
-  NVF.title = $(".sh1 h1,.step-hd h2,#reading-title h1")?.textContent || "నామార్చన";
+// Ashtottaram read straight from another step (the "read" cards): same key as inside that section, so progress is shared.
+const DAYASH = ["ashtottara-surya", "ashtottara-shiva", "ashtottara-anjaneya", "ashtottara-vishnu", "ashtottara-shirdisai", "ashtottara-lakshmi", "ashtottara-venkateswara"];
+const WD_LONG = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"];
+const dayAsht = () => DAYASH[new Date().getDay()];
+const nvBlock = id => { const r = sec(id); return r ? r.b.findIndex(([t, x]) => isNamavali(r.id, t, x)) : -1; };
+const nvKey = id => id + ":" + nvBlock(id);
+const nvList = id => { const i = nvBlock(id); return i < 0 ? [] : names(sec(id).b[i][1]).filter(x => x.n).map(x => x.n); };
+function nvRead(id) { const r = sec(id), list = nvList(id); if (r && list.length) nvOpen(nvKey(id), list, dispTitle(r.t).title); }
+function nvOpen(key, list, title) {
+  if (!list) { const blk = [...document.querySelectorAll(".nv")].find(n => n.dataset.k === key); if (!blk) return; list = [...blk.querySelectorAll(".nv-list li:not(.nv-h) .nv-t")].map(x => x.textContent); }
+  NVF.key = key; NVF.list = list;
+  NVF.title = title || $(".sh1 h1,.step-hd h2,#reading-title h1")?.textContent || "నామార్చన";
   if ((NVPOS[key] || 0) >= NVF.list.length) NVPOS[key] = 0;
   let o = $("#nvf"); if (!o) { o = document.createElement("div"); o.id = "nvf"; o.className = "nvf"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "నామార్చన"); document.body.appendChild(o); }
   o.hidden = false; document.body.classList.add("nvf-on"); wake(true); nvDraw();
@@ -1194,7 +1210,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.38", note: "రీఫ్రెష్ చేసినా అదే పేజీలో" };
+const RELEASE = { v: "2026.12.04.39", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
@@ -1237,6 +1253,11 @@ function registerSW() {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.asked) location.reload(); });
 }
 function migrate() {                              // keep users' saved data valid across releases
+  const ay = S.prof.ayyappa;                       // one-time: new అష్టోత్తర పఠనం step goes into a customised Ayyappa pooja too
+  if (ay && !(S.seen || []).includes("ashtottara-pathanam")) {
+    if (!ay.steps.includes("ashtottara-pathanam")) { const k = ay.steps.indexOf("ayyappa-dhyanam"); ay.steps.splice(k < 0 ? ay.steps.length : k, 0, "ashtottara-pathanam"); }
+    S.seen = [...(S.seen || []), "ashtottara-pathanam"]; save();
+  }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
   for (const k of Object.keys(S.sec)) if (RENAMED[k] && !S.sec[RENAMED[k]]) { S.sec[RENAMED[k]] = S.sec[k]; delete S.sec[k]; }

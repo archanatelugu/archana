@@ -682,3 +682,13 @@ body.nvf-on{overflow:hidden}
 .god.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--gold),0 14px 28px -10px rgba(120,40,0,.6)}
 .god.on b{background:linear-gradient(180deg,#FFE7A8,#F5C95E);color:#4A1A0A}
 @media(hover:hover){.god:hover{transform:translateY(-3px)}}
+
+/* "read this ashtottaram" link cards inside a step */
+.readx{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0;padding:12px 16px 12px 12px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent);background:linear-gradient(120deg,var(--card),color-mix(in srgb,var(--gold) 10%,var(--card)));text-align:left;cursor:pointer;color:var(--ink);box-shadow:0 10px 24px -18px rgba(80,30,0,.6);transition:transform .3s,box-shadow .3s}
+.readx .sart{flex:none;width:56px;height:56px}
+.readx-t{flex:1;min-width:0}.readx-t b{display:block;font-family:var(--f-disp);font-weight:400;font-size:18px;line-height:1.35}
+.readx-t i{display:block;font-style:normal;font-size:13px;color:var(--ink3);margin-top:2px}.readx-t small{display:block;font-size:12.5px;color:var(--acc);font-weight:600}
+.readx-go{flex:none;font-size:22px}
+.readx.today{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+@media(hover:hover){.readx:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(80,30,0,.7)}}
+.brand{cursor:pointer}
