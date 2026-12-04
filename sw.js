@@ -1,7 +1,7 @@
 // Archana offline cache.
 // To publish an update: change files → bump VERSION here (and RELEASE in js/app.js) → push.
 // Installed apps download the new version in the background, then ask the user before switching (their own data is never touched).
-const VERSION = "archana-v49";
+const VERSION = "archana-v50";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
