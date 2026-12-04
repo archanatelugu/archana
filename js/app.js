@@ -1,0 +1,1034 @@
+"use strict";
+
+
+/* ================= Helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const svg = (p, extra = "") => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${p}</svg>`;
+const I = {
+  back: svg('<path d="M15 18l-6-6 6-6"/>'), next: svg('<path d="M9 6l6 6-6 6"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  sliders: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  bell: svg('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3V2"/>'),
+  play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'), pause: svg('<path d="M8 5v14M16 5v14" stroke-width="3"/>'),
+  list: svg('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.2"/>'),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  up: svg('<path d="M6 15l6-6 6 6"/>'), down: svg('<path d="M6 9l6 6 6-6"/>'), check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  trash: svg('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'), book: svg('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>'),
+  leaf: svg('<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/>'), clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01" stroke-width="2.2"/>')
+};
+// Lotus divider between home sections
+const LSEP = `<div class="lsep" aria-hidden="true"><svg viewBox="0 0 240 34"><defs><linearGradient id="lsl" x1="0" x2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity="0"/><stop offset="1" stop-color="var(--gold)"/></linearGradient><linearGradient id="lsr" x1="1" x2="0"><stop offset="0" stop-color="var(--gold)" stop-opacity="0"/><stop offset="1" stop-color="var(--gold)"/></linearGradient></defs>
+  <path d="M8 24H90" stroke="url(#lsl)" stroke-width="1.2"/><path d="M150 24H232" stroke="url(#lsr)" stroke-width="1.2"/><circle cx="94" cy="24" r="1.8" fill="var(--gold)"/><circle cx="146" cy="24" r="1.8" fill="var(--gold)"/>
+  <g stroke="var(--gold)" stroke-width="1" stroke-linejoin="round"><path d="M120 24c-14-2-22-9-24-16c9 0 18 6 24 16z" fill="color-mix(in srgb,var(--gold) 35%,transparent)"/><path d="M120 24c14-2 22-9 24-16c-9 0-18 6-24 16z" fill="color-mix(in srgb,var(--gold) 35%,transparent)"/>
+  <path d="M120 24c-9-3-14-10-14-19c7 3 12 10 14 19z" fill="color-mix(in srgb,var(--acc) 45%,transparent)"/><path d="M120 24c9-3 14-10 14-19c-7 3-12 10-14 19z" fill="color-mix(in srgb,var(--acc) 45%,transparent)"/>
+  <path d="M120 24c-5-6-5-14 0-22c5 8 5 16 0 22z" fill="var(--acc)"/></g><path d="M104 27h32" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round"/></svg></div>`;
+const ORN = `<svg class="orn" viewBox="0 0 240 16" aria-hidden="true" fill="none" stroke="currentColor"><path d="M4 8H96M144 8H236" stroke-width=".8"/><path d="M120 1.5l6.5 6.5-6.5 6.5-6.5-6.5z"/><circle cx="120" cy="8" r="2" fill="currentColor" stroke="none"/><circle cx="104" cy="8" r="1.6" fill="currentColor" stroke="none"/><circle cx="136" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg>`;
+const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--gold)" stroke-width="1.4" opacity=".7"/><path d="M32 13C32 13 25 22 25 28c0 3.9 3.1 7 7 7s7-3.1 7-7c0-6-7-15-7-15z" fill="var(--gold)"/><path d="M32 21c0 0-3 4-3 7 0 1.7 1.3 3 3 3s3-1.3 3-3c0-3-3-7-3-7z" fill="var(--card)"/><path d="M32 48c-8-3-13-10-13-18 5.5 2.5 10.2 8.5 13 18z" fill="var(--acc)"/><path d="M32 48c8-3 13-10 13-18-5.5 2.5-10.2 8.5-13 18z" fill="var(--acc)"/><path d="M21 52Q32 56.5 43 52" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+// Home sanctum (గర్భగుడి): temple doorway with kalasham, mango-leaf torana, pillars, prabhavali around the theme's deity and twin lamps. Tap to ring the bell.
+const SHRINE = () => `<button class="shrine" id="shrine" data-a="shrine" aria-label="ఘంటానాదం చేయండి"><span class="rays"></span><span class="halo"></span><span class="sanctum"></span>
+  ${["brahma", "vishnu", "shiva"].map(k => `<span class="spr deity" data-t="${k}" style="--bp:${sprPos(k)}"></span>`).join("")}
+  <svg class="frame" viewBox="0 0 260 360" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-linecap="round">
+    <path d="M40 304V150a90 90 0 0 1 180 0v154" stroke-width="2.6"/><path d="M33 304V150a97 97 0 0 1 194 0v154" stroke-width="1" opacity=".55"/>
+    <circle cx="130" cy="196" r="72" stroke-width="1.4" opacity=".8"/></g>
+    <g fill="var(--gold)" opacity=".95"><path transform="translate(130.0 116.0) rotate(0.0)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(147.8 118.0) rotate(12.9)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(164.7 123.9) rotate(25.7)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(179.9 133.5) rotate(38.6)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(192.5 146.1) rotate(51.4)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(202.1 161.3) rotate(64.3)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(208.0 178.2) rotate(77.1)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(210.0 196.0) rotate(90.0)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(208.0 213.8) rotate(102.9)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(202.1 230.7) rotate(115.7)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(192.5 245.9) rotate(128.6)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(179.9 258.5) rotate(141.4)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(164.7 268.1) rotate(154.3)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(147.8 274.0) rotate(167.1)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(130.0 276.0) rotate(180.0)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(112.2 274.0) rotate(192.9)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(95.3 268.1) rotate(205.7)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(80.1 258.5) rotate(218.6)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(67.5 245.9) rotate(231.4)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(57.9 230.7) rotate(244.3)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(52.0 213.8) rotate(257.1)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(50.0 196.0) rotate(270.0)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(52.0 178.2) rotate(282.9)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(57.9 161.3) rotate(295.7)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(67.5 146.1) rotate(308.6)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(80.1 133.5) rotate(321.4)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(95.3 123.9) rotate(334.3)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/><path transform="translate(112.2 118.0) rotate(347.1)" d="M0 -7c-3 3-3 6 0 7c3-1 3-4 0-7z"/></g>
+    <g class="kalasham"><path d="M116 60c-6-9 0-17 14-17s20 8 14 17z" fill="var(--gold)"/><rect x="122" y="38" width="16" height="6" rx="2" fill="var(--gold)"/>
+      <ellipse cx="130" cy="28" rx="6.5" ry="9" fill="#9C5E22"/><path d="M130 37c-9-1-14-7-15-13c8 1 13 6 15 13zM130 37c9-1 14-7 15-13c-8 1-13 6-15 13z" fill="#3E8E41"/>
+      <circle cx="130" cy="52" r="2.6" fill="#B3261E"/></g>
+    <g><path d="M62.0 100.0c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/><circle cx="75.6" cy="108.0" r="3.4" fill="#F2A33A" stroke="#C9651B" stroke-width=".6"/><path d="M89.2 109.0c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/><circle cx="102.8" cy="114.8" r="3.4" fill="#F2A33A" stroke="#C9651B" stroke-width=".6"/><path d="M116.4 113.4c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/><circle cx="130.0" cy="117.0" r="3.4" fill="#F2A33A" stroke="#C9651B" stroke-width=".6"/><path d="M143.6 113.4c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/><circle cx="157.2" cy="114.8" r="3.4" fill="#F2A33A" stroke="#C9651B" stroke-width=".6"/><path d="M170.8 109.0c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/><circle cx="184.4" cy="108.0" r="3.4" fill="#F2A33A" stroke="#C9651B" stroke-width=".6"/><path d="M198.0 100.0c-4 6-4 13 0 18c4-5 4-12 0-18z" fill="#3E8E41" stroke="#2A6A2E" stroke-width=".6"/></g>
+    <g fill="var(--gold)"><rect x="14" y="166" width="14" height="138" rx="3" opacity=".9"/><rect x="10" y="158" width="22" height="9" rx="2"/><rect x="10" y="296" width="22" height="9" rx="2"/>
+      <rect x="232" y="166" width="14" height="138" rx="3" opacity=".9"/><rect x="228" y="158" width="22" height="9" rx="2"/><rect x="228" y="296" width="22" height="9" rx="2"/></g>
+    <g class="lamps" fill="url(#lmp)"><path d="M50 287c4 7 24 7 28 0c-3 9-25 9-28 0zM60 294h8v6h-8zM54 299h20v5H54z"/><path d="M182 287c4 7 24 7 28 0c-3 9-25 9-28 0zM192 294h8v6h-8zM186 299h20v5h-20z"/></g>
+    <defs><linearGradient id="lmp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F3C26A"/><stop offset="1" stop-color="#8A5418"/></linearGradient></defs>
+    <rect x="6" y="304" width="248" height="9" rx="3" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.2"/><rect x="20" y="313" width="220" height="9" rx="3" fill="var(--panel)" stroke="var(--gold)" stroke-width="1.2"/>
+  </svg>
+  <span class="flame fl-l"><i class="f"></i><i class="c"></i></span><span class="flame fl-r"><i class="f"></i><i class="c"></i></span>
+  <small class="shrine-hint">🔔 తాకితే ఘంటానాదం</small></button>`;
+const LOTUS = `<svg class="lotus" viewBox="0 0 220 170" aria-hidden="true"><defs><linearGradient id="lpa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD3DB"/><stop offset="1" stop-color="#D2557A"/></linearGradient><linearGradient id="lpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F2"/><stop offset="1" stop-color="#E88AA3"/></linearGradient></defs><circle cx="110" cy="92" r="70" fill="var(--halo)" opacity=".5"/>${[[-66, 0], [66, 0], [-44, 1], [44, 1], [-22, 2], [22, 2], [0, 3]].map(([r, k]) => `<path class="p" style="--r:${r}deg;--d:${k * 160}ms" d="M110 140C88 112 90 70 110 30C130 70 132 112 110 140Z" fill="url(#${Math.abs(r) > 40 ? "lpa" : "lpb"})" stroke="#B23A5C" stroke-opacity=".35"/>`).join("")}<path d="M36 148Q110 162 184 148" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/></svg>`;
+const AARTI = `<div class="aarti" aria-hidden="true"><div class="om">ఓం</div><div class="orbit"><span class="flame"><i class="f"></i><i class="c"></i></span><span class="plate"></span></div></div>`;
+
+/* ================= State ================= */
+const KEY = "archana.v10";
+const FONTS = {
+  mandali: ["మండలి", "'Mandali',sans-serif"],
+  ramabhadra: ["రామభద్ర", "'Ramabhadra','Mandali',sans-serif"],
+  potti: ["పొట్టి శ్రీరాములు", "'Potti Sreeramulu','Mandali',sans-serif"],
+  krishna: ["శ్రీ కృష్ణదేవరాయ", "'Sree Krushnadevaraya','Mandali',serif"]
+};
+const THEMES = { brahma: "బ్రహ్మ", vishnu: "విష్ణు", shiva: "శివ" };
+const DEF = { v: 10, theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0 };
+const clone = o => JSON.parse(JSON.stringify(o));
+function sanitize(x) {
+  const s = { ...clone(DEF), ...x };
+  s.size = Math.min(34, Math.max(16, +s.size || 21));
+  s.asp = Math.min(4, Math.max(0, +s.asp || 0));
+  if (!THEMES[s.theme]) s.theme = "brahma";
+  if (!FONTS[s.font]) s.font = "mandali";
+  delete s.lyrT; delete s.sync; delete s.songs;
+  for (const k of ["prof", "sec", "sam"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
+  if (!Array.isArray(s.done)) s.done = [];
+  if (!Array.isArray(s.recent)) s.recent = [];
+  if (!Array.isArray(s.pinned)) s.pinned = [];
+  if (!(s.loc && isFinite(s.loc.lat) && isFinite(s.loc.lon))) s.loc = null;
+  for (const k in s.prof) if (!Array.isArray(s.prof[k]?.steps)) delete s.prof[k];
+  for (const k in s.sec) if (!Array.isArray(s.sec[k]?.b)) delete s.sec[k];
+  return s;
+}
+function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 10) return sanitize(x); } catch (e) {} return clone(DEF); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let S = load();
+let ED = null;            // section-editor draft
+const CH = {};            // namavali offered-name sets (per session)
+
+function applyPrefs() {
+  const root = document.documentElement;
+  root.dataset.theme = THEMES[S.theme] ? S.theme : "brahma";
+  root.style.setProperty("--fs", S.size + "px");
+  root.style.setProperty("--f-read", (FONTS[S.font] || FONTS.mandali)[1]);
+  $("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+}
+
+/* ================= Content model ================= */
+const GROUP = {}, BASE = {};
+SECTIONS.forEach(g => { GROUP[g.id] = g; g.subs.forEach(s => BASE[s.id] = { ...s, g: g.id }); });
+GROUP.custom = { id: "custom", t: "సొంత విభాగాలు", subs: [] };
+// Saved edits that now match the built-in text are dropped; a custom section whose text became built-in is swapped for it.
+function prune() {
+  const J = JSON.stringify, byBody = {};
+  for (const id in BASE) byBody[J(BASE[id].b)] = id;
+  for (const id in S.sec) {
+    const o = S.sec[id], b = BASE[id], to = !b && byBody[J(o.b)];
+    if (b ? o.t === b.t && J(o.b) === J(b.b) : to && o.t === BASE[to].t) delete S.sec[id];
+    if (to && !S.sec[id]) for (const k in S.prof) S.prof[k].steps = S.prof[k].steps.map(x => x === id ? to : x);
+  }
+  for (const p of PROFILES) { const o = S.prof[p.id]; if (o && ["name", "inv", "sub", "steps"].every(k => J(o[k]) === J(p[k]))) delete S.prof[p.id]; }
+  save();
+}
+prune();
+function sec(id) {
+  const b = BASE[id], o = S.sec[id];
+  if (b) return o ? { ...b, t: o.t, b: o.b, edited: 1 } : b;
+  if (o) return { id, t: o.t, en: "", m: o.m || 3, b: o.b, g: "custom", custom: 1 };
+  return null;
+}
+const allSecs = () => [...Object.keys(BASE), ...Object.keys(S.sec).filter(id => !BASE[id])].filter(isOpen).map(sec);
+
+/* ================= Illustrations (theme-aware vector art) ================= */
+// Metal parts use var(--gold), accents var(--acc); natural colours (leaves, kumkum, flame) are fixed.
+const G = "var(--gold)", HL = 'fill="#fff" fill-opacity=".28"', SHD = 'fill="#000" fill-opacity=".14"';
+const FLAME = (x = 60, y = 63, s = 1) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-60 -63)"><circle cx="60" cy="50" r="24" fill="var(--halo)"/><path class="anim-flame" d="M60 26c7 11 11 18 11 26a11 11 0 0 1-22 0c0-8 4-15 11-26z" fill="url(#gF)"/><path d="M60 41c3 5 4.5 8 4.5 11a4.5 4.5 0 0 1-9 0c0-3 1.5-6 4.5-11z" fill="#FFF8DD"/></g>`;
+const LOTUS_P = (cx, cy, h, w) => `M${cx} ${cy}C${cx - w} ${cy - h * .3} ${cx - w} ${cy - h * .7} ${cx} ${cy - h}C${cx + w} ${cy - h * .7} ${cx + w} ${cy - h * .3} ${cx} ${cy}Z`;
+const lotus = (cx, cy, h, w, cols) => [[62, cols[0]], [-62, cols[0]], [33, cols[1]], [-33, cols[1]], [0, cols[2]]]
+  .map(([r, c]) => `<path d="${LOTUS_P(cx, cy, h, w)}" fill="${c}" transform="rotate(${r} ${cx} ${cy})"/>`).join("")
+  + `<path d="M${cx} ${cy - 6}V${cy - h + 10}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><ellipse cx="${cx}" cy="${cy - 5}" rx="${w * .55}" ry="3" fill="#F2B90F"/>`;
+const rays = (cx, cy, r1, r2, n, col, sw = 3) => `<g stroke="${col}" stroke-width="${sw}" stroke-linecap="round">${Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return `<path d="M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}"/>`; }).join("")}</g>`;
+const SV = s => `<svg viewBox="0 0 120 120" aria-hidden="true">${s}</svg>`;
+
+// Illustrations: one sprite (icons/art.webp, 6 × 3 grid of 256 px pictures) in this order.
+const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam harati om surya brahma vishnu shiva ayyappa varahi ganapati hanuman".split(" ");
+const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 50}%`; };
+const ART_RULES = [
+  [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
+  [/^dhanur-|^goda-kalyanam/, "vishnu"],
+  [/ganesha|ganapati/, "ganapati"], [/prarthana-guru/, "om"],
+  [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
+  [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
+  [/shiva/, "shiva"], [/vishnu|venkateswara|lakshmi|nitya-dhyanam|nitya-avahanam/, "vishnu"], [/brahma/, "brahma"],
+  [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"],
+  [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti|subrahmanya|shirdisai/, "ghanta"],
+  [/kalasha|snanam|padyam|arghyam/, "kalasham"], [/harati|harathi|neerajanam|pradakshina/, "harati"],
+  [/dhupam/, "dhoopam"], [/naivedyam|tambulam/, "naivedyam"],
+  [/vastram|gandham|yajnopaveetam|sankalpam|niyamalu|kshama/, "haldi"],
+  [/pushpam|ashtottara|anga-pooja|asanam/, "pushpam"]
+];
+const artFor = id => (ART_RULES.find(([r]) => r.test(id)) || [0, "deepam"])[1];
+const pic = (k, cls = "sart") => `<span class="${cls} spr" style="--bp:${sprPos(k)}" aria-hidden="true"></span>`;
+const art = (id, cls) => pic(artFor(id), cls);
+const SAM_IMG = { haldiKumkum: "haldi", karpooraHarati: "harati" };
+
+const LOOK = {
+  morning: ["surya", "linear-gradient(140deg,#6E1E0C 0%,#B9501A 52%,#E8A13A 100%)"],
+  evening: ["deepam", "linear-gradient(140deg,#261434 0%,#62294A 52%,#C2672F 100%)"],
+  ayyappa: ["ayyappa", "linear-gradient(140deg,#0D0A08 0%,#2B1C10 55%,#874012 100%)"],
+  varahi: ["varahi", "linear-gradient(140deg,#330810 0%,#7A111B 55%,#B8402B 100%)"],
+  dhanurmasa: ["vishnu", "linear-gradient(140deg,#0E2350 0%,#1F4FA0 55%,#C99A3A 100%)"],
+  "goda-kalyanam": ["kalasham", "linear-gradient(140deg,#5A0E2E 0%,#B0305A 55%,#E8A24A 100%)"]
+};
+const CUSTOM_LOOK = ["kalasham", "linear-gradient(140deg,#14281F 0%,#2C5643 55%,#A48A3A 100%)"];
+const STARTER = ["prarthana-guru", "deeparadhana", "achamanam", "sankalpam-nitya", "nitya-dhyanam", "nitya-pushpam", "nitya-dhupam", "nitya-deepam", "nitya-naivedyam", "mangala-harati", "kshamaprarthana-swasti"];
+
+// Sections offered only during certain hours [from, to) — Harivarasanam is the night song (6 PM – midnight).
+const HOURS = { harivarasanam: [18, 24] };
+const isOpen = id => { const w = HOURS[id], h = new Date().getHours(); return !w || h >= w[0] && h < w[1]; };
+function profiles(all) {
+  const out = PROFILES.map(p => ({ ...p, builtIn: 1, ...S.prof[p.id] }));
+  for (const k in S.prof) if (S.prof[k].custom) out.push({ ...S.prof[k] });
+  return out.map(p => ({ ...p, steps: p.steps.filter(x => sec(x) && (all || isOpen(x))) }));
+}
+const prof = (id, all) => profiles(all).find(p => p.id === id);
+function setProf(p) { const { builtIn, ...r } = p; S.prof[p.id] = r; save(); }
+const mins = p => p.steps.reduce((a, id) => a + (sec(id).m || 2), 0);
+
+function dispTitle(t) {
+  const m = String(t).match(/^(\d+)\.\s*(.*)$/);
+  return { n: m ? +m[1] : null, title: (m ? m[2] : t).replace(/\s*\(నిత్య పూజ\)\s*$/, "") };
+}
+
+/* ================= Calendar ================= */
+const WD = ["ఆది", "సోమ", "మంగళ", "బుధ", "గురు", "శుక్ర", "శని"];
+const WDAY = [
+  ["ఆదివారం", "శ్రీ సూర్య నారాయణుడు", "ashtottara-surya"], ["సోమవారం", "శ్రీ పరమేశ్వరుడు", "ashtottara-shiva"],
+  ["మంగళవారం", "శ్రీ ఆంజనేయ స్వామి", "hanuman-chalisa"], ["బుధవారం", "శ్రీ మహావిష్ణువు", "ashtottara-vishnu"],
+  ["గురువారం", "శ్రీ సాయినాథుడు", "ashtottara-shirdisai"], ["శుక్రవారం", "శ్రీ మహాలక్ష్మీ", "ashtottara-lakshmi"],
+  ["శనివారం", "శ్రీ వేంకటేశ్వర స్వామి", "ashtottara-venkateswara"]
+];
+function greet(h) {
+  if (h < 4) return ["శుభ రాత్రి", "ప్రశాంత మనస్సుతో భగవన్నామ స్మరణ"];
+  if (h < 6) return ["బ్రాహ్మీ ముహూర్తం", "దేవతారాధనకు అత్యుత్తమ వేళ"];
+  if (h < 12) return ["శుభోదయం", "నిత్య ప్రాతః పూజకు శుభ సమయం"];
+  if (h < 16) return ["శుభ మధ్యాహ్నం", "స్తోత్ర పారాయణకు ప్రశాంత వేళ"];
+  if (h < 21) return ["శుభ సాయంత్రం", "సంధ్యా దీపారాధన వేళ"];
+  return ["శుభ రాత్రి", "రోజును భగవంతునికి సమర్పించే వేళ"];
+}
+function streak() {
+  const set = new Set(S.done), d = new Date(); let n = 0;
+  if (!set.has(dkey(d))) d.setDate(d.getDate() - 1);
+  while (set.has(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function samState(pid) { if (S.sam.d !== dkey()) S.sam = { d: dkey() }; return S.sam[pid] || (S.sam[pid] = {}); }
+
+/* ================= Text rendering ================= */
+function verseHtml(text) {
+  return text.split("\n").map(l => {
+    const t = l.trim();
+    if (!t) return '<span class="gap"></span>';
+    if (/:$/.test(t) && t.length < 48) return `<span class="vh">${esc(t)}</span>`;
+    return `<span class="vl">${esc(t).replace(/\|\|/g, '<b class="dd">॥</b>').replace(/\|/g, '<b class="dd">।</b>')}</span>`;
+  }).join("");
+}
+function names(text) {
+  return text.split(/\s*\|+\s*|\n+/).map(x => x.trim()).filter(x => x && !/^\(\d+\)$/.test(x))
+    .map(x => /:$/.test(x) ? { h: x } : { n: x });
+}
+function isNamavali(id, type, text) {
+  if (type !== "mantra" && type !== "stotra") return false;
+  if (id === "ayyappa-saranu-ghosha" && type === "stotra") return true;
+  const p = names(text).filter(x => x.n);
+  return p.length >= 12 && p.filter(x => /నమః$/.test(x.n)).length / p.length >= 0.7;
+}
+function namavali(text, key) {
+  const items = names(text), set = CH[key] || new Set(), total = items.filter(x => x.n).length;
+  let k = 0;
+  return `<div class="nv"><div class="nv-head"><span class="nv-c"><b>${set.size}</b> / ${total}</span><span>నామార్చన — ప్రతి నామానికి పుష్పం/అక్షతలు సమర్పిస్తూ తాకండి</span><button data-a="nvreset" data-k="${key}">మళ్ళీ</button></div>
+  <div class="nv-bar"><i style="width:${set.size / total * 100}%"></i></div><div class="nv-grid">${items.map(x => {
+    if (x.h) return `<div class="nv-h">${esc(x.h)}</div>`;
+    const i = k++; return `<button class="chip${set.has(i) ? " on" : ""}" data-a="chip" data-k="${key}" data-i="${i}" aria-pressed="${set.has(i)}">${esc(x.n)}</button>`;
+  }).join("")}</div></div>`;
+}
+function blocks(s) {
+  const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
+  return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ నేడు ${dd}వ పాశురం — చూడండి</button>` : "") + s.b.map(([type, text], bi) => {
+    if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
+    if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} విధానం</span>${esc(text)}</div>`;
+    if (type === "note") return `<div class="note"><span class="lbl">${I.info} సూచన</span>${esc(text)}</div>`;
+    if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
+      const p = panchToday(), L = text.split("\n"), head = /^పూర్వోక్త/.test(L[0]) ? L.shift() : "";
+      const me = S.gotra || S.nama
+        ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
+        : `<button class="addme" data-a="settings">+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి</button>`;
+      return `<div class="verse ${type}">${p ? `<span class="mine pan"><small>నేటి పంచాంగం</small>${sankalpaLine(p)}</span>` : ""}${head ? verseHtml(p ? head.replace(/^పూర్వోక్త\s*/, "") : head) : ""}${me}${verseHtml(L.join("\n"))}</div>`;
+    }
+    // Tiruppavai / Sattumurai: each pasuram its own verse; today's (by day of Dhanurmasam) is highlighted
+    if (type === "stotra" && /^dhanur-(tiruppavai|sattumurai)$/.test(s.id)) {
+      const dd = dhanurDay(), parts = text.split(/\n\s*\n/), num = v => +((v.match(/॥\s*(\d+)\s*$/) || [])[1] || 0);
+      return parts.map(v => num(v) && num(v) === dd
+        ? `<div class="verse ${type} pasu-today" id="pasu-today"><span class="pasu-tag">✦ నేటి పాశురం · ${dd} · హారతితో రెండుసార్లు</span>${verseHtml(v)}</div>`
+        : `<div class="verse ${type}">${verseHtml(v)}</div>`).join("");
+    }
+    return `<div class="verse ${type}">${verseHtml(text)}</div>`;
+  }).join("");
+}
+
+/* ================= Song player (bundled, offline) ================= */
+// Songs ship with the app in the audio/ folder next to index.html, so they play without internet.
+const SONGS = { harivarasanam: { src: "audio/Harivarasanam.m4a", title: "హరివరాసనం", by: "కె.జె. ఏసుదాసు",
+  // exact line start times (seconds) recorded by ear against audio/Harivarasanam.mp3 (same timeline as the .m4a)
+  times: [[25.86, 0], [36.14, 1], [46.1, 2], [50.87, 3], [66.4, 4], [75.51, 5], [85.78, 6], [95.01, 7], [125.04, 8], [134.76, 9], [145.23, 10], [154.44, 11], [189.93, 12], [199.21, 13], [208.79, 14], [218.3, 15], [248.73, 16], [258.03, 17], [267.93, 18], [272.48, 19]] } };
+const timesOf = id => SONGS[id]?.times;
+const hasSong = id => !!SONGS[id];
+const songTitle = id => SONGS[id]?.title || "";
+const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+const AU = new Audio(); AU.preload = "none";
+let SONG = null;
+
+function playSong(id) {
+  if (!SONGS[id]) return;
+  if (SONG && SONG.id === id) { AU.paused ? AU.play().catch(() => {}) : AU.pause(); return; }
+  SONG = { id }; AU.src = SONGS[id].src; AU.loop = !!S.songLoop;
+  AU.play().catch(() => {});
+  mpRender(); mediaSession();
+}
+function stopSong() {
+  document.querySelectorAll(".verse.sing").forEach(v => v.classList.remove("sing"));
+  document.querySelectorAll(".vl.now,.vl.sung").forEach(l => l.classList.remove("now", "sung"));
+  AU.pause(); SONG = null; AU.removeAttribute("src"); AU.load();
+  mpRender();
+}
+AU.addEventListener("error", () => { if (!SONG) return; stopSong(); toast("పాట ఫైల్ దొరకలేదు — యాప్ ఫోల్డర్‌లోని ఫైళ్లు అన్నీ కలిపే ఉంచండి"); });
+
+function songCard(id) {
+  const playing = SONG && SONG.id === id && !AU.paused;
+  return `<div class="song has${playing ? " playing" : ""}" id="song-${esc(id)}" role="region" aria-label="పాట · ${esc(songTitle(id))}" data-song="${esc(id)}"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="song-t"><small>పాట · కలిసి పాడండి</small><b>${esc(songTitle(id))}</b><span>${esc(SONGS[id].by || "")}</span></div>
+    <button class="songplay" data-a="song" data-id="${esc(id)}" aria-label="ప్లే / పాజ్">${playing ? I.pause : I.play}</button>
+    </div>`;
+}
+
+/* ---- Exact lyric sync: timings are [seconds, lineIndex] events, recorded once by ear ---- */
+let singIdx = -2, singHold = 0;
+function singLines() {
+  if (!SONG) return [];
+  const root = R.v === "rit" ? (prof(R.p)?.steps[R.i] === SONG.id ? $(".rit-body") : null) : document.getElementById("s-" + SONG.id);
+  return root ? [...root.querySelectorAll(".verse .vl")] : [];
+}
+function sing(force) {
+  const L = singLines();
+  if (!L.length) return;
+  const ev = timesOf(SONG.id);
+  if (!ev) return;
+  const t = AU.currentTime; let i = -1, last = -1;
+  for (const [et, ei] of ev) { if (et > t) break; i = ei; if (ei > last) last = ei; }
+  if (i === singIdx && !force) return;
+  singIdx = i;
+  L.forEach((l, j) => { l.closest(".verse").classList.add("sing"); l.classList.toggle("now", j === i); l.classList.toggle("sung", j <= last && j !== i); });
+  if (i >= 0 && !AU.paused && Date.now() > singHold) L[i].scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" });
+}
+function lineTap(line) {          // tap a lyric line: play from where that line is sung
+  const ev = timesOf(SONG.id), j = singLines().indexOf(line), e = ev && ev.find(x => x[1] === j);
+  if (!e) return;
+  AU.currentTime = e[0]; AU.play().catch(() => {});
+}
+function mpRender() {
+  const m = $("#mp");
+  document.querySelectorAll(".song").forEach(c => {
+    const on = SONG && SONG.id === c.dataset.song && !AU.paused;
+    c.classList.toggle("playing", !!on);
+    const b = c.querySelector(".songplay"); if (b) b.innerHTML = on ? I.pause : I.play;
+  });
+  if (!SONG) { m.hidden = true; m.classList.remove("open"); m.dataset.id = ""; return; }
+  m.hidden = false;
+  if (m.dataset.id !== SONG.id) {
+    m.dataset.id = SONG.id;
+    m.innerHTML = `<div class="mp-row"><button class="mp-open" data-a="mpopen" aria-label="ప్లేయర్ వివరాలు"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <button class="mp-info" data-a="mpopen"><b>${esc(songTitle(SONG.id))}</b><small id="mpt">0:00</small></button>
+      <button class="icbtn mp-pp" data-a="mppp" aria-label="ప్లే / పాజ్"></button><button class="icbtn" data-a="mpx" aria-label="పాట ఆపు">${I.close}</button></div>
+      <div class="mp-more"><input type="range" id="mps" min="0" max="1000" value="0" aria-label="పాట స్థానం">
+      <div class="mp-ctl"><button class="pill" data-a="mpskip" data-d="-10">−10 సె.</button><button class="pill" data-a="mploop" id="mpl"></button><button class="pill" data-a="mpskip" data-d="10">+10 సె.</button></div></div><i class="mp-bar"><i id="mpb"></i></i>`;
+  }
+  m.classList.toggle("playing", !AU.paused);
+  m.querySelector(".mp-pp").innerHTML = AU.paused ? I.play : I.pause;
+  $("#mpl").textContent = (S.songLoop ? "✓ " : "") + "మళ్ళీ మళ్ళీ";
+}
+function mediaSession() {
+  if (!("mediaSession" in navigator) || !SONG) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: songTitle(SONG.id), artist: SONGS[SONG.id].by || "అర్చన", album: "అర్చన · పూజా సంగీతం" });
+    [["play", () => AU.play()], ["pause", () => AU.pause()], ["seekbackward", () => { AU.currentTime -= 10; }], ["seekforward", () => { AU.currentTime += 10; }]]
+      .forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} });
+  } catch (e) {}
+}
+
+AU.addEventListener("timeupdate", () => {
+  const d = AU.duration, t = AU.currentTime, b = $("#mpb"), s = $("#mps"), tt = $("#mpt");
+  if (b && d) b.style.width = t / d * 100 + "%";
+  if (s && d && document.activeElement !== s) s.value = Math.round(t / d * 1000);
+  if (tt) tt.textContent = `${fmt(t)} / ${fmt(d)}`;
+  sing();
+});
+["touchstart", "wheel"].forEach(ev => addEventListener(ev, () => { singHold = Date.now() + 3000; }, { passive: true }));
+["play", "pause", "ended"].forEach(ev => AU.addEventListener(ev, mpRender));
+
+/* ================= Views ================= */
+const bar = (t, right = "", extra = "", sub = "") => `<header class="bar" id="page-header"><button class="icbtn" data-a="back" aria-label="వెనుకకు">${I.back}</button><div class="ttl">${esc(t)}${sub}</div>${right}${extra}</header>`;
+const fsBtns = `<button class="icbtn" data-a="fs" data-d="-1" aria-label="అక్షరం చిన్నది">A−</button><button class="icbtn" data-a="fs" data-d="1" aria-label="అక్షరం పెద్దది">A+</button>`;
+
+const PIN_SVG = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v7l-1 1-1-1v-7H7v-2l3-3z"/></svg>`;
+// Pooja tile. `sug` = reason it is suggested today (season/time) — shown quietly in the meta row; users pin tiles themselves.
+function tile(p, sug, big) {
+  const [icon, grad] = LOOK[p.id] || CUSTOM_LOOK, tag = "div", pinned = S.pinned.includes(p.id);
+  const why = sug === true ? "ఈ వేళకు అనుకూలం" : sug;
+  return `<${tag} class="tile${big ? " big" : ""}${pinned ? " pinned" : ""}" style="--g:${grad}" ${big ? "" : `data-a="prof" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"`}>
+    <span><span class="inv">${esc(p.inv)}</span><span class="nm">${esc(p.name || "నా పూజ")}</span><span class="sub">${esc(p.sub || "")}</span></span>
+    <span class="meta"><span>${I.clock} ${mins(p)} నిమిషాలు</span>${why ? `<span class="why">✦ ${esc(why)}</span>` : ""}</span>
+    ${pic(icon, "art")}${big ? "" : `<span class="tacts"><button class="pill tpin${pinned ? " on" : ""}" data-a="pin" data-id="${esc(p.id)}" aria-pressed="${pinned}" aria-label="${esc(p.name)} — ${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}" title="${pinned ? "మొదటి స్థానం నుండి తీసివేయి" : "ఎప్పుడూ మొదట చూపించు"}">${PIN_SVG}</button><button class="pill tedit" data-a="cust" data-id="${esc(p.id)}" aria-label="${esc(p.name)} సవరించు" title="సవరించు">${I.edit}</button></span>`}</${tag}>`;
+}
+function week() {
+  const set = new Set(S.done), out = [];
+  for (let k = 6; k >= 0; k--) {
+    const d = new Date(); d.setDate(d.getDate() - k);
+    out.push(`<div class="day${set.has(dkey(d)) ? " lit" : ""}${k === 0 ? " now" : ""}"><i></i><span>${WD[d.getDay()]}</span></div>`);
+  }
+  const n = streak();
+  return `<div class="week" aria-label="గత 7 రోజుల పూజలు">${out.join("")}</div><p class="streak">${n ? `వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది` : "పూజ పూర్తి చేసిన రోజున ఇక్కడ దీపం వెలుగుతుంది"}</p>`;
+}
+function timeline(p, cur = -1, act = "start") {
+  let last = "";
+  return `<ol class="tl">${p.steps.map((id, i) => {
+    const s = sec(id), gh = s.g !== last ? (last = s.g, `<li class="tl-g">${esc(GROUP[s.g].t)}</li>`) : "";
+    return gh + `<li><button class="tl-i${i === cur ? " cur" : ""}" data-a="${act}" data-id="${esc(p.id)}" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(dispTitle(s.t).title)}</span><span class="m">${s.m} ని.</span></button></li>`;
+  }).join("")}</ol>`;
+}
+function article(s, i) {
+  const d = dispTitle(s.t);
+  return `<article class="step" id="s-${esc(s.id)}" data-i="${i ?? ""}">
+    <div class="step-k">${i != null ? `<span class="no">${String(i + 1).padStart(2, "0")}</span>` : ""}${d.n ? `<span class="badge">ఉపచారం ${d.n}</span>` : ""}<span>${s.m} నిమి.</span><button class="pill" data-a="edit" data-id="${esc(s.id)}" aria-label="ఈ విభాగాన్ని సవరించు">${I.edit} సవరించు</button></div>
+    <div class="step-hd">${art(s.id)}<h2>${esc(d.title)}</h2></div>${blocks(s)}</article>`;
+}
+
+const V = {};
+// Today's panchangam in the order recited in sankalpam: samvatsara, ayana, ritu, masa, paksha, then the five limbs (tithi, vara, nakshatra, yoga, karana).
+let PANCH_OPEN = false, PANCH_DAY = 0;                    // card closed by default; PANCH_DAY = selected day offset (−7 … +7)
+function moonSvg(e) {                                     // lit part of the moon for elongation e (0 = new, 180 = full)
+  const r = 20, rx = Math.abs(r * Math.cos(e * Math.PI / 180)).toFixed(2), wax = e < 180, s = wax ? (e < 90 ? 0 : 1) : (e > 270 ? 1 : 0);
+  return `<svg class="pmoon" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="${r}" class="m-dark"/><path class="m-lit" d="M0,-${r} A${r},${r} 0 0,${wax ? 1 : 0} 0,${r} A${rx},${r} 0 0,${s} 0,-${r}Z"/><circle r="${r}" class="m-rim"/></svg>`;
+}
+function panchDay(off = 0) {                              // panchangam for today + off days; cached per day & place
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off);
+  const k = d.toDateString() + JSON.stringify(S.loc), c = panchDay.c || (panchDay.c = {});
+  if (!(k in c)) { try { c[k] = PN.today(d, S.loc || undefined); c[k].date = d; } catch (e) { c[k] = null; } }
+  return c[k];
+}
+const panchToday = () => panchDay(0);
+const sankalpaLine = p => `శ్రీ ${p.samvatsara} నామ సంవత్సరే, ${p.ayana.replace(/ం$/, "ే")}, ${p.ritu} ఋతౌ, ${p.masa} మాసే, ${p.paksha} పక్షే, ${p.tithiS} శుభతిథౌ, ${p.vara[1]} వాసరే, ${p.nak} నక్షత్రే, ${p.yoga} యోగే, ${p.karana} కరణే,`;
+const teDate = d => { try { return new Intl.DateTimeFormat("te-IN", { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e) { return d.toLocaleDateString(); } };
+const pTime = (d, base) => { const h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"); return (d.toDateString() === base.toDateString() ? "" : "మరునాడు ") + (h < 12 ? "ఉ. " : h < 16 ? "మ. " : h < 19 ? "సా. " : "రా. ") + ((h + 11) % 12 + 1) + ":" + m; };
+const WD_SHORT = ["ఆది", "సోమ", "మంగళ", "బుధ", "గురు", "శుక్ర", "శని"];
+// Festival banner: colour, picture and a one-line meaning for each festival/vratam
+const FEST_LOOK = [
+  [/భోగి|కనుమ/, "surya", "#7A1F06,#D4561A 58%,#F7B23B"],
+  [/ఏకాదశి|శ్రీరామ|కృష్ణాష్టమి|నృసింహ|క్షీరాబ్ది|గీతా|ధనుర్మాస/, "vishnu", "#16306E,#2F5FC4 58%,#D9A441"], [/హనుమాన్/, "hanuman", "#7A2A0C,#C8551B 58%,#F2B544"],
+  [/శివరాత్రి|ప్రదోషం|కార్తీక|నాగుల/, "shiva", "#22263F,#4F4787 58%,#B892D6"], [/వారాహీ/, "varahi", "#5A0B16,#A3172B 58%,#E2733A"],
+  [/నవరాత్రులు|వరలక్ష్మీ|విజయదశమి|దీపావళి|నరక|అక్షయ|దుర్గాష్టమి|మహర్నవమి|బతుకమ్మ|బోనాలు|తద్దె/, "kalasham", "#7C1235,#C8325A 58%,#F2A541"],
+  [/వినాయక|సంకష్టహర|అనంత|ఋషి/, "ganapati", "#9A3412,#E0662A 58%,#F5C84B"], [/శ్రీ పంచమి|దత్త|సుబ్రహ్మణ్య/, "om", "#1F4E5A,#2F8C8C 58%,#F0CF7E"],
+  [/మండల|మకర/, "ayyappa", "#1B1410,#5A3418 58%,#D4822B"], [/పౌర్ణమి|రాఖీ|హోళీ/, "harati", "#2E245E,#6A4FB6 58%,#F0CF7E"],
+  [/అమావాస్య/, "deepam", "#151B26,#3A4456 58%,#C99A4A"], [/సంక్రాంతి|సంక్రమణం|రథ సప్తమి|ఉగాది|నాగ/, "surya", "#8A3A06,#DB7A12 58%,#F7D25A"]];
+const FEST_NOTE = { "ఏకాదశి": "ఉపవాసం · శ్రీ మహావిష్ణు ఆరాధన", "వైకుంఠ ఏకాదశి": "ఉత్తర ద్వార దర్శనం · ఉపవాసం", "తొలి ఏకాదశి": "శయన ఏకాదశి · చాతుర్మాస్య ప్రారంభం",
+  "పౌర్ణమి": "సత్యనారాయణ వ్రతం · చంద్ర దర్శనం", "అమావాస్య": "పితృ తర్పణం · దీపారాధన", "సంకష్టహర చతుర్థి": "గణపతి ఆరాధన · చంద్రోదయ దర్శనం",
+  "ప్రదోషం": "సాయంకాల శివారాధన", "మాస శివరాత్రి": "శివ అభిషేకం · జాగరణ", "మహా శివరాత్రి": "ఉపవాసం · జాగరణ · రుద్రాభిషేకం",
+  "ఉగాది": "ఉగాది పచ్చడి · పంచాంగ శ్రవణం", "శ్రీరామ నవమి": "సీతారామ కల్యాణం", "అక్షయ తృతీయ": "దానం · శుభారంభం", "హనుమాన్ జయంతి": "హనుమాన్ చాలీసా పారాయణం",
+  "గురు పౌర్ణమి": "గురు పూజ · వ్యాస పూర్ణిమ", "నాగ పంచమి": "నాగదేవత ఆరాధన", "శ్రావణ పౌర్ణమి · రాఖీ": "రక్షాబంధనం · యజ్ఞోపవీత ధారణ",
+  "వరలక్ష్మీ వ్రతం": "శ్రీ వరలక్ష్మీ అమ్మవారి వ్రతం", "శ్రీ కృష్ణాష్టమి": "ఉపవాసం · అర్ధరాత్రి కృష్ణ జననం", "వినాయక చవితి": "మట్టి గణపతి పూజ · పత్రి పూజ",
+  "దేవీ నవరాత్రులు ప్రారంభం": "కలశ స్థాపన · దేవీ ఆరాధన", "విజయదశమి": "శమీ పూజ · విజయ యాత్ర", "నరక చతుర్దశి": "అభ్యంగన స్నానం", "దీపావళి": "లక్ష్మీ పూజ · దీపాలంకరణ",
+  "కార్తీక పౌర్ణమి": "జ్వాలా తోరణం · దీపదానం", "రథ సప్తమి": "సూర్యారాధన · జిల్లేడు స్నానం", "హోళీ పౌర్ణమి": "కామ దహనం", "వారాహీ నవరాత్రులు": "శ్రీ వారాహీ అమ్మవారి ఆరాధన",
+  "మకర సంక్రాంతి · మకరజ్యోతి": "మకరజ్యోతి దర్శనం · పొంగలి", "వృశ్చిక సంక్రమణం · మండల కాలం ప్రారంభం": "అయ్యప్ప మాలధారణ ప్రారంభం",
+  "భోగి": "భోగి మంటలు · భోగి పళ్ళు", "కనుమ": "పశువుల పూజ · కనుమ పండుగ", "ముక్కనుమ": "ముక్కనుమ · సంక్రాంతి ముగింపు", "శ్రీ పంచమి": "సరస్వతీ పూజ · అక్షరాభ్యాసం",
+  "భీష్మ ఏకాదశి": "విష్ణు సహస్రనామ పారాయణం", "నృసింహ జయంతి": "శ్రీ లక్ష్మీ నృసింహ ఆరాధన", "ఋషి పంచమి": "సప్త ఋషుల పూజ", "అనంత చతుర్దశి": "అనంత వ్రతం · గణేశ నిమజ్జనం",
+  "ఉండ్రాళ్ల తద్దె": "ఉండ్రాళ్ల తద్దె నోము", "మహాలయ అమావాస్య": "పితృ తర్పణం · ఎంగిలి పూల బతుకమ్మ", "దుర్గాష్టమి · సద్దుల బతుకమ్మ": "దుర్గా పూజ · సద్దుల బతుకమ్మ",
+  "మహర్నవమి": "ఆయుధ పూజ · సరస్వతీ పూజ", "అట్ల తద్దె": "అట్ల తద్దె నోము · చంద్ర దర్శనం", "కార్తీక మాసం ప్రారంభం": "కార్తీక స్నానం · దీపారాధన",
+  "కార్తీక సోమవారం": "శివ అభిషేకం · ఉపవాసం", "నాగుల చవితి": "పుట్టలో పాలు పోయడం · నాగదేవత పూజ", "క్షీరాబ్ది ద్వాదశి": "తులసి కల్యాణం · దీపారాధన",
+  "సుబ్రహ్మణ్య షష్ఠి": "సుబ్రహ్మణ్య స్వామి ఆరాధన", "గీతా జయంతి": "భగవద్గీతా పారాయణం", "దత్త జయంతి": "శ్రీ దత్తాత్రేయ ఆరాధన",
+  "ఆషాఢ బోనాలు": "మహంకాళి అమ్మవారికి బోనం", "ధనుస్సు సంక్రమణం · ధనుర్మాసం ప్రారంభం": "తిరుప్పావై · ధనుర్మాస పూజ" };
+const festNote = f => FEST_NOTE[f] || (/సంక్రమణం$/.test(f) ? `సూర్యుడు ${f.replace(" సంక్రమణం", "")} రాశిలోకి · పుణ్యకాలం` : "");
+function festBanner(list, when) {
+  const [, art, g] = FEST_LOOK.find(([re]) => re.test(list[0])) || [0, "deepam", "#7A2A0C,#C8551B 58%,#F2B544"];
+  return `<span class="fx${when ? " soon" : ""}" style="--fx:linear-gradient(120deg,${g})">${pic(art, "fx-ic")}
+    <span class="fx-t"><small>${when || "ఈరోజు విశేషం"}</small><b>${list[0]}</b>${festNote(list[0]) ? `<i>${festNote(list[0])}</i>` : ""}
+    ${list.length > 1 ? `<span class="fx-more">${list.slice(1).map(f => `<em>${f}</em>`).join("")}</span>` : ""}</span></span>`;
+}
+// Day of Dhanurmasam (1–30, counted from Dhanu sankranti) — tells which Tiruppavai pasuram is sung today; 0 outside the month.
+function dhanurDay() {
+  const p = panchDay(0); if (!p || p.sunRasi !== 8 && !p.fest.some(f => /ధనుస్సు/.test(f))) return 0;
+  for (let k = 0; k <= 31; k++) { const q = panchDay(-k); if (q && q.fest.some(f => /ధనుస్సు/.test(f))) return Math.min(30, k + 1); }
+  return 0;
+}
+function panchCard() {
+  const p = panchDay(PANCH_DAY); if (!p) return "";
+  const tm = d => pTime(d, p.date), isToday = PANCH_DAY === 0;
+  const limb = (k, v, end, nx) => `<li><small>${k}</small><b>${v}</b>${end ? `<span><em>${tm(end)} వరకు</em>తర్వాత ${nx}</span>` : "<span></span>"}</li>`;
+  const where = S.loc ? `మీ ప్రాంతం (${Math.abs(S.loc.lat).toFixed(2)}°${S.loc.lat < 0 ? "ద" : "ఉ"}, ${Math.abs(S.loc.lon).toFixed(2)}°${S.loc.lon < 0 ? "ప" : "తూ"})` : "హైదరాబాద్";
+  const tmr = isToday && panchDay(1);
+  const days = [];
+  for (let o = PANCH_DAY - 7; o <= PANCH_DAY + 7; o++) {          // a week either side of the selected day
+    const q = panchDay(o); if (!q) continue;
+    days.push(`<button class="pday${o === PANCH_DAY ? " on" : ""}${o === 0 ? " now" : ""}${q.fest.length ? " fest" : ""}" data-a="pday" data-d="${o}" aria-label="${teDate(q.date)}"><small>${o === 0 ? "నేడు" : WD_SHORT[q.date.getDay()]}</small><b>${q.date.getDate()}</b><span>${q.tithi}</span></button>`);
+  }
+  return `<details class="panch" id="panchangam-card"${PANCH_OPEN ? " open" : ""} ontoggle="PANCH_OPEN=this.open"><summary>${moonSvg(p.elong)}
+      <span class="panch-sum"><small>${p.vara[0]} · ${esc(teDate(p.date))}${isToday ? "" : " · ఎంచుకున్న రోజు"}</small><b>${p.masa} ${p.paksha === "శుక్ల" ? "శుద్ధ" : "బహుళ"} ${p.tithi}</b><i>${p.nak} నక్షత్రం · ${p.samvatsara} నామ సంవత్సరం</i>
+      </span><span class="panch-chev">${I.down}</span>
+      ${p.fest.length ? festBanner(p.fest, isToday ? "" : "ఆ రోజు విశేషం") : tmr && tmr.fest.length ? festBanner(tmr.fest, "రేపు") : ""}
+      <span class="pmini"><span><small>సూర్యోదయం</small>${pTime(p.sunrise, p.date)}</span><span><small>${p.tithi}</small>${pTime(p.tithiEnd, p.date)} వరకు</span><span><small>సూర్యాస్తమయం</small>${pTime(p.sunset, p.date)}</span></span>
+      ${p.fest.length && tmr && tmr.fest.length ? `<span class="fx-next">రేపు · <b>${tmr.fest[0]}</b></span>` : ""}</summary>
+    <div class="panch-b">
+      <div class="pdate" id="panchangam-date"><label>📅 తేదీ ఎంచుకోండి<input type="date" value="${dkey(p.date)}" min="${dkey(new Date(Date.now() - 365 * 864e5))}" max="${dkey(new Date(Date.now() + 365 * 864e5))}" onchange="pickDate(this.value)"></label>
+        ${isToday ? "" : `<button class="pill ptoday" data-a="pday" data-d="0">← నేడు</button>`}</div>
+      <div class="pdays" id="panchangam-days" role="tablist" aria-label="ఎంచుకున్న రోజుకు ముందు, తర్వాత వారం">${days.join("")}</div>
+      <div class="panch-c"><div><small>ఆయనం</small><b>${p.ayana}</b></div><div><small>ఋతువు</small><b>${p.ritu}</b></div><div><small>మాసం</small><b>${p.masa}</b></div><div><small>పక్షం</small><b>${p.paksha}</b></div></div>
+      <ul class="panch-l" id="pancha-angalu" aria-label="పంచ అంగాలు">${limb("తిథి", p.tithi, p.tithiEnd, p.tithiN)}${limb("వారం", p.vara[0])}${limb("నక్షత్రం", p.nak, p.nakEnd, p.nakN)}${limb("యోగం", p.yoga, p.yogaEnd, p.yogaN)}${limb("కరణం", p.karana, p.karEnd, p.karN)}</ul>
+      <div class="psun"><div><small>సూర్యోదయం</small><b>${tm(p.sunrise)}</b></div><div><small>సూర్యాస్తమయం</small><b>${tm(p.sunset)}</b></div></div>
+      <p class="panch-s" id="panchangam-sankalpam"><small>సంకల్పంలో చెప్పుకోవలసినది</small>${sankalpaLine(p).slice(0, -1)}</p>
+      <div class="panch-f"><span>${where}</span><span><button class="pill" data-a="loc">${S.loc ? "📍 నవీకరించు" : "📍 నా ప్రాంతం"}</button> <button class="pill" data-a="pshare">↗ పంచుకోండి</button></span></div>
+    </div></details>`;
+}
+// Show the panchangam of any day within a year before or after today.
+function showPanchDay(off) {
+  PANCH_DAY = Math.max(-365, Math.min(365, off | 0)); PANCH_OPEN = true; render({ keep: 1 });
+  requestAnimationFrame(() => { const b = $(".pday.on"), s = $(".pdays"); if (b && s) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; });
+}
+function pickDate(v) {
+  const [y, m, d] = String(v).split("-").map(Number); if (!y) return;
+  const t0 = new Date(); t0.setHours(12, 0, 0, 0);
+  showPanchDay(Math.round((new Date(y, m - 1, d, 12) - t0) / 864e5));
+}
+async function sharePanch() {
+  const p = panchDay(PANCH_DAY); if (!p) return;
+  const tm = d => pTime(d, p.date);
+  const text = [`🪔 ${p.vara[0]}, ${teDate(p.date)} — పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
+    `తిథి: ${p.tithi} (${tm(p.tithiEnd)} వరకు)`, `నక్షత్రం: ${p.nak} (${tm(p.nakEnd)} వరకు)`, `యోగం: ${p.yoga} · కరణం: ${p.karana}`,
+    `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "— అర్చన"].join("\n");
+  try { if (navigator.share) { await navigator.share({ title: "నేటి పంచాంగం", text }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("పంచాంగం కాపీ అయింది — ఎక్కడైనా పేస్ట్ చేయండి"); }
+  catch (e) { ask({ t: "పంచాంగం", m: "కాపీ చేసి పంచుకోండి", input: text, ok: "సరే" }); }
+}
+// Ask the browser/phone for location (it shows its own permission prompt); only rough coordinates are kept, on this device.
+function askLoc(quiet) {
+  S.locAsked = 1; save();
+  if (!navigator.geolocation) { quiet || toast("ఈ బ్రౌజర్‌లో ప్రాంతం అందుబాటులో లేదు"); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    S.loc = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) }; save();
+    if (R.v === "home") render({ keep: 1 }); quiet || toast("మీ ప్రాంతం ప్రకారం సూర్యోదయం 🙏");
+  }, err => {
+    if (err.code === 1) { S.loc = null; save(); if (R.v === "home") render({ keep: 1 }); }       // permission refused → back to Hyderabad
+    quiet || toast(err.code === 1 ? "అనుమతి ఇవ్వలేదు — హైదరాబాద్ సూర్యోదయం ప్రకారం చూపుతున్నాం" : "ప్రాంతం దొరకలేదు — మళ్ళీ ప్రయత్నించండి");
+  },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
+}
+V.home = () => {
+  const now = new Date(), h = now.getHours(), [g, gs] = greet(h), wd = WDAY[now.getDay()], ps = profiles();
+  let date = ""; try { date = new Intl.DateTimeFormat("te-IN", { day: "numeric", month: "long", year: "numeric" }).format(now); } catch (e) { date = now.toLocaleDateString(); }
+  const sugg = h >= 15 && h < 22 ? "evening" : "morning", pt = panchToday();
+  // season beats time of day: Goda Kalyanam on Bhogi, Dhanurmasa (Sun in Dhanu), Ayyappa mandala (Vrischika/Dhanu → Makara Sankranti), Varahi in Ashadha navaratri
+  const dd = dhanurDay(), season = [];
+  if (pt && pt.fest.includes("భోగి")) season.push(["goda-kalyanam", "నేడు భోగి · గోదా కళ్యాణం"]);
+  if (dd) season.push(["dhanurmasa", `ధనుర్మాసం · నేడు ${dd}వ పాశురం`]);
+  if (pt && (pt.sunRasi === 7 || pt.sunRasi === 8)) season.push(["ayyappa", "మండల కాలం · స్వామియే శరణం"]);
+  if (pt && pt.masaIdx === 3 && !pt.adhika && pt.t <= 8) season.push(["varahi", "ఆషాఢ వారాహీ నవరాత్రులు"]);
+  for (const [id] of [...season].reverse()) { const i = ps.findIndex(p => p.id === id); if (i > 0) ps.unshift(ps.splice(i, 1)[0]); }
+  const seasonOf = id => (season.find(s => s[0] === id) || [])[1];
+  for (const id of [...S.pinned].reverse()) { const i = ps.findIndex(p => p.id === id); if (i > 0) ps.unshift(ps.splice(i, 1)[0]); }
+  if (S.session && (Date.now() - S.session.start > 18 * 36e5 || !prof(S.session.pid))) { S.session = null; save(); }
+  const ses = S.session && prof(S.session.pid), ts = sec(wd[2]);
+  let resume = "";
+  if (ses) {
+    const i = Math.min(S.session.i, ses.steps.length - 1), n = ses.steps.length;
+    resume = `<button class="resume" id="resume-pooja" data-a="resume"><div class="ring" style="--p:${Math.round(i / n * 100)}"><span>${i + 1}/${n}</span></div><div class="t"><small>పూజ కొనసాగించండి</small><b>${esc(ses.name)}</b><span>${esc(dispTitle(sec(ses.steps[i]).t).title)}</span></div>${I.next}</button>`;
+  }
+  const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}</p><div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(dispTitle(s.t).title)}</b><small>${s.m} నిమిషాలు</small></button>`; }).join("")}</div>`;
+  const shelf = gid => shelfOf(GROUP[gid].t, GROUP[gid].subs.map(b => b.id));
+  const recent = S.recent.filter(id => isOpen(id) && sec(id));
+  return `<div class="home" id="home"><header id="app-header" aria-label="అర్చన" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand"><span class="brand-logo" aria-hidden="true"></span><div><b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="వెతకండి">${I.search}</button><button class="icbtn" data-a="settings" aria-label="అమరికలు">${I.sliders}</button></div></header>
+  <main class="wrap" id="home-main">
+    <section class="hero" id="hero" aria-label="స్వాగతం"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.</p>
+      ${ts ? `<button class="today" id="todays-stotram" data-a="sec" data-id="${ts.id}">${art(ts.id)}<span><small>నేటి స్తోత్రం · ${wd[1]}</small><b>${esc(dispTitle(ts.t).title)}</b></span>${I.next}</button>` : ""}
+      ${week()}</div>${SHRINE()}</section>
+    <button class="cue" id="scroll-cue" data-a="cue" aria-label="క్రిందికి వెళ్ళండి"><i>${I.down}</i>క్రిందికి స్క్రోల్ చేయండి</button>
+    ${resume}
+    ${LSEP}
+    <section id="panchangam" aria-label="నేటి పంచాంగం">
+    <div class="sh"><h2>నేటి పంచాంగం</h2></div>
+    ${panchCard()}
+    </section>
+    <section id="poojas" aria-label="మీ పూజలు">
+    ${LSEP}
+    <div class="sh"><h2>మీ పూజలు</h2><small>${ps.length}</small></div>
+    <div class="tiles" id="pooja-tiles">${ps.map(p => tile(p, seasonOf(p.id) || (!season.length && p.id === sugg))).join("")}<button class="tile new" data-a="newprof">${I.plus}<b>కొత్త పూజ రూపొందించండి</b><span>మీకు నచ్చిన విభాగాలు, మీ క్రమంలో</span></button></div>
+    </section>
+    <section id="library" aria-label="గ్రంథాలయం">
+    ${LSEP}
+    <div class="sh"><h2>గ్రంథాలయం</h2><small>${allSecs().length}</small></div>
+    ${recent.length ? shelfOf("ఇటీవల చూసినవి", recent) : ""}${shelf("ashtottara")}${shelf("stotra-parayanam")}
+    <button class="btn block" id="all-sections" data-a="search" style="margin-top:6px">${I.book} అన్ని ${allSecs().length} విభాగాలు చూడండి</button>
+    </section>
+    ${LSEP}
+    <footer class="foot" id="shanti" aria-label="శాంతి మంత్రం"><p class="foot-v">సర్వే జనాః సుఖినో భవంతు</p><p>లోకాః సమస్తాః సుఖినో భవంతు</p><small>ఓం శాంతిః శాంతిః శాంతిః</small><span class="foot-brand">అర్చన · వైదిక పూజా మార్గదర్శి</span></footer>
+  </main></div>`;
+};
+
+V.prof = () => {
+  const p = prof(R.p); if (!p) return V.home();
+  const sam = samState(p.id), ready = SAMAGRI.filter(x => sam[x.key]).length;
+  return `${bar(p.name, `<button class="pill" data-a="cust" data-id="${esc(p.id)}" style="margin-right:6px">${I.edit} సవరించు</button>`)}
+  <main class="wrap narrow" id="pooja-overview" aria-label="${esc(p.name)}">${tile(p, 0, 1)}
+    <div class="cta" id="pooja-actions"><button class="btn pri block" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play} పూజ ప్రారంభించు</button><button class="btn block" data-a="read" data-id="${esc(p.id)}">${I.book} పూర్తి పాఠం</button></div>
+    <p class="hint">అడుగు అడుగుగా మార్గదర్శనం · ఘంటానాదం · నామార్చన లెక్కింపు · పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు</p>
+    <section id="samagri" aria-label="పూజా సామగ్రి"><div class="sh"><h2>పూజా సామగ్రి</h2><small>${ready}/${SAMAGRI.length} సిద్ధం</small></div>
+    <div class="sam">${SAMAGRI.map(x => `<button class="si${sam[x.key] ? " on" : ""}" data-a="sam" data-p="${esc(p.id)}" data-k="${x.key}" aria-pressed="${!!sam[x.key]}">${pic(SAM_IMG[x.key] || x.key)}<span>${esc(x.labelTe)}</span></button>`).join("")}</div>
+    </section>
+    <section id="pooja-order" aria-label="పూజా క్రమం"><div class="sh"><h2>పూజా క్రమం</h2><button class="pill" data-a="cust" data-id="${esc(p.id)}">${I.edit} క్రమం మార్చు</button></div>
+    ${p.steps.length ? timeline(p) : `<p class="empty">ఈ పూజలో విభాగాలు లేవు. పైన ✎ నొక్కి జోడించండి.</p>`}</section>
+    <div style="height:60px"></div></main>`;
+};
+
+V.rit = dir => {
+  const p = prof(R.p); if (!p || !p.steps.length) return V.home();
+  const n = p.steps.length, i = Math.min(Math.max(R.i | 0, 0), n - 1); R.i = i;
+  const s = sec(p.steps[i]), d = dispTitle(s.t);
+  if (!S.session || S.session.pid !== p.id) S.session = { pid: p.id, i, start: Date.now() };
+  S.session.i = i; save();
+  const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam";
+  return `<div class="rit" id="pooja-steps"><header class="rit-top" id="step-header"><div class="rit-row"><button class="icbtn" data-a="back" aria-label="పూజ నుండి బయటకు">${I.close}</button>
+    <div class="rit-meta"><b>${esc(p.name)}</b>${esc(GROUP[s.g].t)} · ${i + 1} / ${n}</div><button class="icbtn" data-a="edit" data-id="${esc(s.id)}" aria-label="ఈ అడుగును సవరించు">${I.edit}</button><button class="icbtn" data-a="toc" aria-label="పూజా క్రమం">${I.list}</button></div>
+    <div class="mala" id="japamala" role="navigation" aria-label="పూజా జపమాల"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="అడుగు ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
+  <main class="rit-body${dir ? " in-" + dir : ""}" id="step-content" aria-label="${esc(d.title)}">
+    <div class="sh1">${aarti ? AARTI : art(s.id)}${d.n ? `<span class="badge">షోడశోపచారం · ${d.n}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} నిమిషాలు</small></div>
+    ${bell || aarti ? `<button class="bigbell" data-a="bell">${I.bell}<span>${bell ? "ఘంట మోగించండి" : "హారతి ఘంటానాదం"}</span></button>` : ""}
+    ${blocks(s)}
+  </main>
+  <nav class="rit-bar" id="step-controls" aria-label="అడుగుల నియంత్రణ"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} వెనుకకు</button><button class="bellbtn" data-a="bell" aria-label="ఘంట మోగించు">${I.bell}</button><button class="btn pri" data-a="next">${i === n - 1 ? "సంపూర్ణం" : "తరువాత"} ${I.next}</button></div></nav></div>`;
+};
+
+V.read = () => {
+  const p = prof(R.p); if (!p) return V.home();
+  let last = "";
+  return `${bar(p.name, `${fsBtns}<button class="icbtn" data-a="as" aria-label="స్వయంగా స్క్రోల్ చేయి">${I.play}</button><button class="icbtn" data-a="toc" aria-label="విషయ సూచిక">${I.list}</button>`, '<i class="prog" id="prog"></i>', '<small><span id="grpLbl"></span></small>')}
+  <main class="read" id="pooja-reading" aria-label="${esc(p.name)}"><div class="read-hero" id="reading-title"><p class="inv">${esc(p.inv)}</p><h1>${esc(p.name)}</h1><p>${esc(p.sub || "")}</p>${ORN}</div>
+    ${p.steps.map((id, i) => { const s = sec(id), gh = s.g !== last ? (last = s.g, `<div class="grp">${ORN}<b>${esc(GROUP[s.g].t)}</b></div>`) : ""; return gh + article(s, i); }).join("")}
+    <div class="closing">${ORN}<p>సర్వం శ్రీ పరమేశ్వరార్పణమస్తు</p><button class="btn pri" data-a="finish" data-id="${esc(p.id)}">${I.check} పూజ సంపూర్ణం</button></div></main>
+  <div class="asc" id="asc" hidden><button class="icbtn" data-a="asd" data-d="-1" aria-label="నెమ్మది">−</button><span id="asv"></span><button class="icbtn" data-a="asd" data-d="1" aria-label="వేగం">+</button><button class="icbtn" data-a="as" aria-label="ఆపు">${I.pause}</button></div>`;
+};
+
+V.sec = () => {
+  const s = isOpen(R.id) && sec(R.id); if (!s) return V.home();
+  return `${bar(GROUP[s.g].t, fsBtns)}<main class="read" id="section-reading" aria-label="${esc(dispTitle(s.t).title)}">${article(s, null)}<div class="closing">${ORN}</div></main>`;
+};
+
+V.done = () => {
+  const p = prof(R.p), n = streak();
+  return `<main class="fin" id="pooja-complete" aria-label="పూజ సంపూర్ణం"><div>${LOTUS}<p class="eyebrow">ఓం శాంతిః శాంతిః శాంతిః</p><h1>పూజ సంపూర్ణం</h1>
+    <p class="lead" style="margin:0 auto">${p ? esc(p.name) : ""}${R.m ? ` · ${R.m} నిమిషాల భక్తి సమర్పణ` : ""}</p>
+    <blockquote>మంత్రహీనం క్రియాహీనం భక్తిహీనం జనార్దన ।<br>యత్పూజితం మయా దేవ పరిపూర్ణం తదస్తు తే ॥</blockquote>
+    ${n ? `<p class="streak">వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది</p>` : ""}${week().split('<p class="streak">')[0].replace('class="week"', 'class="week" style="justify-content:center"')}
+    <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">ప్రధాన పేజీకి</button></div></div></main>`;
+};
+
+V.cust = () => {
+  const p = prof(R.p, 1); if (!p) return V.home();
+  const inSet = new Set(p.steps), list = allSecs();
+  const groups = Object.values(GROUP).map(g => ({ g, items: list.filter(s => s.g === g.id) })).filter(x => x.items.length);
+  return `${bar("పూజను సవరించు")}<main class="wrap narrow" id="pooja-editor" aria-label="పూజను సవరించు">
+    <div class="card"><label class="fld"><span>పూజ పేరు</span><input type="text" data-f="name" value="${esc(p.name)}" maxlength="60"></label>
+      <label class="fld"><span>ప్రార్థన (పైన కనిపించే మంత్రం)</span><input type="text" data-f="inv" value="${esc(p.inv)}" maxlength="80"></label>
+      <label class="fld"><span>వివరణ</span><input type="text" data-f="sub" value="${esc(p.sub || "")}" maxlength="100"></label></div>
+    <div class="sh"><h2>పూజా క్రమం</h2><small>${p.steps.length} · ${mins(p)} ని.</small></div>
+    <ol class="rows">${p.steps.map((id, i) => `<li class="row"><span class="n">${i + 1}</span><span class="t">${esc(dispTitle(sec(id).t).title)}</span>
+      <button class="icbtn" data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="పైకి">${I.up}</button><button class="icbtn" data-a="mv" data-i="${i}" data-d="1" ${i < p.steps.length - 1 ? "" : "disabled"} aria-label="క్రిందికి">${I.down}</button><button class="icbtn" data-a="rm" data-i="${i}" aria-label="తొలగించు">${I.close}</button></li>`).join("") || '<p class="empty">ఇంకా విభాగాలు లేవు — క్రింద నుండి జోడించండి</p>'}</ol>
+    <div class="sh"><h2>విభాగాలు జోడించండి</h2></div>
+    ${groups.map(({ g, items }) => `<details class="grpd" data-g="${g.id}"><summary><span>${esc(g.t)}</span><small>${items.filter(s => inSet.has(s.id)).length}/${items.length}</small></summary>
+      ${items.map(s => `<div class="row"><span class="t">${esc(dispTitle(s.t).title)}${s.custom ? " <em>· సొంతం</em>" : ""}</span><button class="icbtn" data-a="sec" data-id="${esc(s.id)}" aria-label="చదవండి">${I.book}</button>${inSet.has(s.id) ? `<span class="icbtn ok" aria-label="జోడించబడింది">${I.check}</span>` : `<button class="icbtn" data-a="add" data-id="${esc(s.id)}" aria-label="జోడించు">${I.plus}</button>`}</div>`).join("")}</details>`).join("")}
+    <div class="cta" style="margin-top:18px"><button class="btn block" data-a="newsec">${I.plus} సొంత మంత్రం / స్తోత్రం రాయండి</button></div>
+    <div class="danger">${p.builtIn ? '<button class="btn" data-a="resetprof">అసలు క్రమానికి మార్చు</button>' : '<button class="btn warn" data-a="delprof">ఈ పూజను తొలగించు</button>'}<button class="btn" data-a="dupprof">నకలు చేయి</button></div></main>`;
+};
+
+const BT = { vidhi: "విధానం (సూచనలు)", mantra: "మంత్రం", stotra: "స్తోత్రం", note: "గమనిక" };
+V.edit = () => {
+  if (!ED || ED.id !== R.id) {
+    const s = sec(R.id);
+    ED = s ? { id: s.id, t: s.t, b: s.b.map(x => [...x]), custom: !!s.custom, edited: !!s.edited } : { id: R.id, t: "", b: [["mantra", ""]], custom: true, isNew: true };
+  }
+  return `${bar(ED.isNew ? "కొత్త విభాగం" : "విభాగం సవరణ")}<main class="wrap narrow" id="section-editor" aria-label="విభాగం సవరణ">
+    <label class="fld"><span>శీర్షిక</span><input type="text" data-e="t" value="${esc(ED.t)}" placeholder="ఉదా: శ్రీ దుర్గా స్తుతి" maxlength="120"></label>
+    ${ED.b.map(([ty, tx], i) => `<div class="eblk"><div class="eblk-h"><select data-e="ty" data-i="${i}" aria-label="భాగం రకం">${Object.entries(BT).map(([k, v]) => `<option value="${k}"${k === ty ? " selected" : ""}>${v}</option>`).join("")}</select><button class="icbtn" data-a="emv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="పైకి">${I.up}</button><button class="icbtn" data-a="emv" data-i="${i}" data-d="1" ${i < ED.b.length - 1 ? "" : "disabled"} aria-label="క్రిందికి">${I.down}</button><button class="icbtn" data-a="edel" data-i="${i}" aria-label="ఈ భాగం తొలగించు">${I.trash}</button></div><textarea data-e="tx" data-i="${i}" rows="7">${esc(tx)}</textarea></div>`).join("")}
+    <button class="btn block" data-a="eadd">${I.plus} భాగం జోడించు</button>
+    <p class="hint">మంత్రాలలో | మరియు || దండాలుగా (। ॥) కనిపిస్తాయి. "ఓం … నమః |" రూపంలో 12 కంటే ఎక్కువ నామాలు ఉంటే నామార్చన లెక్కింపు స్వయంగా వస్తుంది.</p>
+    <div class="cta"><button class="btn pri block" data-a="esave">${I.check} భద్రపరచు</button></div>
+    <div class="danger">${!ED.custom && ED.edited ? '<button class="btn" data-a="erevert">అసలు పాఠానికి మార్చు</button>' : ""}${ED.custom && !ED.isNew ? '<button class="btn warn" data-a="edelsec">ఈ విభాగాన్ని తొలగించు</button>' : ""}</div></main>`;
+};
+
+/* ================= Router ================= */
+let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
+function render(o = {}) {
+  const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
+  stopAS();
+  const v = V[R.v] ? R.v : "home";
+  document.body.dataset.view = v;
+  $("#app").innerHTML = V[v](o.dir);
+  if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); }
+  else scrollTo(0, 0);
+  wake(v === "rit" || v === "read" || v === "sec");
+  motion(v);
+  mpRender(); singIdx = -2; sing(true);
+  onScroll();
+}
+function go(r, replace) { R = r; if (replace) history.replaceState(R, ""); else { history.pushState(R, ""); depth++; } render(); }
+function back() { if (depth > 0) history.back(); else go({ v: "home" }, true); }
+addEventListener("popstate", e => {
+  const d = $("#sheet");
+  if (sheetPop) { sheetPop = false; const f = afterPop; afterPop = null; f && f(); return; }
+  if (d.open) { d.close(); return; }
+  depth = Math.max(0, depth - 1);
+  R = e.state || { v: "home" };
+  render();
+});
+function nav(fn) { const d = $("#sheet"); if (d.open) { afterPop = fn; d.close(); } else fn(); }
+
+/* ================= Sheets & dialogs ================= */
+function sheet(title, body, cls = "") {
+  const d = $("#sheet");
+  d.className = "sheet " + cls;
+  d.innerHTML = `<div class="sin"><div class="grab"></div><div class="sh-h"><h3 tabindex="-1" autofocus style="outline:none">${title}</h3><button class="icbtn" data-a="xsheet" aria-label="మూసివేయి">${I.close}</button></div><div class="sh-b">${body}</div></div>`;
+  if (!d.open) { d.showModal(); history.pushState({ ...R, sheet: 1 }, ""); }
+}
+$("#sheet").addEventListener("close", () => {
+  if (history.state && history.state.sheet) { sheetPop = true; history.back(); }
+  else if (afterPop) { const f = afterPop; afterPop = null; f(); }
+});
+function ask({ t, m = "", input = null, ok = "సరే", danger = false }) {
+  return new Promise(res => {
+    const d = $("#ask");
+    d.innerHTML = `<form method="dialog" class="ask-in"><h3>${esc(t)}</h3>${m ? `<p>${esc(m)}</p>` : ""}${input !== null ? `<input type="text" name="v" value="${esc(input)}" required maxlength="${input && input.length > 60 ? 20000 : 60}" autocomplete="off">` : ""}<div class="cta"><button class="btn pri block${danger ? " warn" : ""}" value="ok">${esc(ok)}</button><button class="btn block" value="no" formnovalidate>రద్దు</button></div></form>`;
+    d.returnValue = "";
+    d.onclose = () => res(d.returnValue === "ok" ? (input !== null ? d.querySelector("input").value.trim() : true) : null);
+    d.showModal();
+    if (input !== null) setTimeout(() => d.querySelector("input").focus(), 50);
+  });
+}
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2300); }
+
+function settingsBody() {
+  return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}"><span class="spr" style="--bp:${sprPos(k)}"></span></span><b>${n}</b></button>`).join("")}</div>
+  <p class="lab">పఠన లిపి</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${n}</small></button>`).join("")}</div>
+  <p class="lab">అక్షర పరిమాణం <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="అక్షర పరిమాణం">
+  <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
+  <p class="lab">సంకల్ప వివరాలు</p><p class="hint">సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.</p>
+  <label class="fld"><span>గోత్రం</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="ఉదా: భారద్వాజ" maxlength="40"></label>
+  <label class="fld"><span>పేరు</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="ఉదా: రామకృష్ణ" maxlength="60"></label>
+  <p class="lab">బ్యాకప్</p><div class="seg"><button class="opt" data-a="export"><b>ఎగుమతి</b><small>మీ పూజలను ఫైల్‌గా దాచుకోండి</small></button><button class="opt" data-a="import"><b>దిగుమతి</b><small>బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి</small></button></div>
+  <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>`;
+}
+function results(q) {
+  q = q.trim().toLowerCase();
+  const list = allSecs(), res = (s, w) => {
+    let snip = "";
+    if (w) {
+      const txt = s.b.map(b => b[1]).join(" ").replace(/\s+/g, " "), k = txt.toLowerCase().indexOf(w);
+      if (k >= 0) { const a = Math.max(0, k - 40); snip = (a ? "…" : "") + esc(txt.slice(a, k)) + "<mark>" + esc(txt.slice(k, k + w.length)) + "</mark>" + esc(txt.slice(k + w.length, k + w.length + 90)) + "…"; }
+    }
+    return `<button class="res" data-a="sec" data-id="${esc(s.id)}"><small>${esc(GROUP[s.g].t)}</small><b>${esc(dispTitle(s.t).title)}</b>${snip ? `<p>${snip}</p>` : ""}</button>`;
+  };
+  if (!q) return Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(g.t)}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
+  const words = q.split(/\s+/);
+  const hits = list.map(s => ({ s, title: (s.t + " " + (s.en || "")).toLowerCase(), body: s.b.map(b => b[1]).join(" ").toLowerCase() }))
+    .filter(x => words.every(w => x.title.includes(w) || x.body.includes(w)))
+    .sort((a, b) => b.title.includes(words[0]) - a.title.includes(words[0]));
+  return hits.length ? hits.slice(0, 60).map(x => res(x.s, x.title.includes(words[0]) ? "" : words[0])).join("") : '<p class="empty">ఫలితాలు లేవు — వేరే పదంతో ప్రయత్నించండి</p>';
+}
+
+/* ================= Sound, wake-lock, auto-scroll ================= */
+let AC = null;
+function ring() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime, out = AC.createGain(); out.gain.value = 0.22; out.connect(AC.destination);
+    [[1, 1, 3.6], [2.76, .45, 2.2], [5.4, .22, 1.4], [8.93, .1, .9], [.5, .28, 4]].forEach(([r, a, dur]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.frequency.value = 540 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
+    });
+  } catch (e) {}
+  buzz(20);
+  document.querySelectorAll(".bellbtn,.bigbell").forEach(b => { b.classList.remove("ringing"); void b.offsetWidth; b.classList.add("ringing"); });
+}
+let WL = null, wlWant = false;
+async function wake(on) {
+  wlWant = on;
+  try {
+    if (on && !WL && "wakeLock" in navigator) { WL = await navigator.wakeLock.request("screen"); WL.addEventListener("release", () => { WL = null; }); }
+    else if (!on && WL) { await WL.release(); WL = null; }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wlWant) wake(true); });
+
+const SPEEDS = [14, 24, 36, 52, 74];
+let AS = null;
+function updAS() {
+  const b = $('.bar [data-a="as"]'); if (b) b.innerHTML = AS ? I.pause : I.play;
+  const c = $("#asc"); if (c) c.hidden = !AS;
+  const v = $("#asv"); if (v) v.textContent = `వేగం ${S.asp + 1}`;
+}
+function startAS() {
+  if (AS) return;
+  AS = { last: 0, acc: 0, hold: false };
+  const tick = t => {
+    if (!AS) return;
+    if (AS.last && !AS.hold) {
+      AS.acc += SPEEDS[S.asp] * Math.min(t - AS.last, 100) / 1000;
+      const px = Math.floor(AS.acc);
+      if (px) { scrollBy(0, px); AS.acc -= px; }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) { stopAS(); return; }
+    }
+    AS.last = t; AS.raf = requestAnimationFrame(tick);
+  };
+  AS.raf = requestAnimationFrame(tick); updAS();
+}
+function stopAS() { if (!AS) return; cancelAnimationFrame(AS.raf); AS = null; updAS(); }
+const holdAS = () => { if (!AS) return; AS.hold = true; clearTimeout(holdAS.t); holdAS.t = setTimeout(() => { if (AS) AS.hold = false; }, 1500); };
+addEventListener("wheel", holdAS, { passive: true });
+
+let scrollQueued = false;
+function onScroll() {
+  if (scrollQueued) return; scrollQueued = true;
+  requestAnimationFrame(() => {
+    scrollQueued = false;
+    if (R.v === "home") {
+      document.body.style.setProperty("--hp", Math.min(1, scrollY / (innerHeight * .8)).toFixed(3));
+    }
+    const p = $("#prog"); if (!p) return;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    p.style.width = (h > 0 ? Math.min(1, scrollY / h) * 100 : 0) + "%";
+    const gl = $("#grpLbl"), pr = prof(R.p);
+    if (gl && pr) { const s = sec(pr.steps[currentReadIndex()]); if (s) gl.textContent = GROUP[s.g].t; }
+  });
+}
+/* Scroll-told motion: blur-to-sharp reveals, lamp-lit verse lines, centre-focus shelves */
+let IO = null, IOL = null;
+function motion(v) {
+  IO && IO.disconnect(); IOL && IOL.disconnect();
+  document.body.style.setProperty("--hp", 0);
+  if (RM || !("IntersectionObserver" in window)) return;
+  IO = new IntersectionObserver(es => {
+    es.filter(e => e.isIntersecting).forEach((e, k) => { e.target.style.setProperty("--i", k); e.target.classList.add("in"); IO.unobserve(e.target); });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  const sel = { home: ".hero>div>*,.lsep,.sh,.tile,.resume,.panch,.shelf-t,.foot>*", prof: ".tile.big,.cta,.hint,.eb,.sh,.si,.tl-g,.tl-i", read: ".read-hero>*,.grp,.step-k,.step-hd,.vidhi,.note,.nv,.closing", sec: ".step-k,.step-hd,.vidhi,.note,.nv", done: ".fin>div>*" }[v];
+  if (sel) document.querySelectorAll(sel).forEach(el => { el.classList.add("rv"); IO.observe(el); });
+  IOL = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); IOL.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll(".verse .vl").forEach(el => { el.classList.add("lw"); IOL.observe(el); });
+  document.querySelectorAll(".shelf").forEach(sh => {
+    const f = () => { const c = sh.scrollLeft + sh.clientWidth / 2; sh.querySelectorAll(".book").forEach(b => { const d = Math.min(1, Math.abs(b.offsetLeft + b.offsetWidth / 2 - c) / sh.clientWidth); b.style.transform = `scale(${(1 - d * .1).toFixed(3)})`; b.style.opacity = (1 - d * .45).toFixed(3); }); };
+    sh.addEventListener("scroll", () => requestAnimationFrame(f), { passive: true }); f();
+  });
+}
+addEventListener("scroll", onScroll, { passive: true });
+function currentReadIndex() {
+  let cur = 0;
+  document.querySelectorAll(".step[data-i]").forEach(a => { if (a.getBoundingClientRect().top < 140) cur = +a.dataset.i; });
+  return cur;
+}
+
+/* ================= Actions ================= */
+function step(dlt) {
+  const p = prof(R.p); if (!p) return;
+  const i = R.i + dlt;
+  if (i >= p.steps.length) return finish(p.id);
+  if (i < 0) return;
+  R = { ...R, i }; history.replaceState(R, ""); buzz(8);
+  render({ dir: dlt > 0 ? "f" : "b" });
+}
+function finish(pid) {
+  const t = dkey();
+  if (!S.done.includes(t)) S.done.push(t);
+  S.done = S.done.slice(-400);
+  const m = S.session && S.session.pid === pid ? Math.max(1, Math.round((Date.now() - S.session.start) / 6e4)) : 0;
+  S.session = null; save(); ring();
+  go({ v: "done", p: pid, m }, true);
+}
+function petals(el) {
+  if (RM) return;
+  const r = el.getBoundingClientRect();
+  for (let j = 0; j < 3; j++) {
+    const p = document.createElement("i");
+    p.className = "petal";
+    p.style.left = r.left + 10 + Math.random() * 30 + "px";
+    p.style.top = r.top + r.height / 2 - 7 + "px";
+    p.style.setProperty("--x", Math.random() * 60 - 30 + "px");
+    p.style.animationDelay = j * 70 + "ms";
+    document.body.appendChild(p);
+    p.addEventListener("animationend", () => p.remove());
+  }
+}
+const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
+
+const A = {
+  pin: el => {                                      // pin / unpin a pooja tile to the top of "మీ పూజలు"
+    const id = el.dataset.id, on = S.pinned.includes(id);
+    S.pinned = on ? S.pinned.filter(x => x !== id) : [id, ...S.pinned]; save();
+    const name = prof(id)?.name || "ఈ పూజ";
+    render({ keep: 1 }); toast(on ? `${name} తన యథాస్థానానికి చేరింది` : `📌 ${name} ఇక ఎప్పుడూ మొదట కనిపిస్తుంది`);
+  },
+  shrine: el => {                                   // bell + a shower of flowers over the sanctum
+    ring(); if (RM) return;
+    const C = ["#F2A33A", "#E8582A", "#FFD166", "#D94C6A", "#FFF3D6"];
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement("i"); p.className = "petal";
+      p.style.cssText = `left:${18 + Math.random() * 64}%;background:${C[i % C.length]};animation-delay:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 60}px;--r:${Math.random() * 540}deg`;
+      el.appendChild(p); setTimeout(() => p.remove(), 3400);
+    }
+  },
+  pasu: () => $("#pasu-today")?.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }),
+  pday: el => showPanchDay(+el.dataset.d),
+  pshare: () => sharePanch(),
+  loc: () => askLoc(),
+  back, home: () => go({ v: "home" }),
+  prof: el => nav(() => go({ v: "prof", p: el.dataset.id })),
+  start: el => nav(() => { const pid = el.dataset.id, i = +(el.dataset.i || 0); if (!S.session || S.session.pid !== pid) S.session = { pid, i, start: Date.now() }; go({ v: "rit", p: pid, i }); }),
+  resume: () => go({ v: "rit", p: S.session.pid, i: S.session.i }),
+  read: el => go({ v: "read", p: el.dataset.id }),
+  sec: el => nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }),
+  edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
+  cust: el => go({ v: "cust", p: el.dataset.id }),
+  async newprof() {
+    const name = await ask({ t: "కొత్త పూజ", m: "మీ పూజకు ఒక పేరు ఇవ్వండి. ప్రాథమిక విభాగాలతో ప్రారంభిస్తాం — తరువాత మార్చుకోవచ్చు.", input: "", ok: "సృష్టించు" });
+    if (!name) return;
+    const id = "c" + Date.now().toString(36);
+    S.prof[id] = { id, name, inv: "శ్రీ గురుభ్యో నమః", sub: "నా సొంత పూజా విధానం", steps: [...STARTER], custom: 1 };
+    save(); go({ v: "cust", p: id });
+  },
+  dupprof() {
+    const p = prof(R.p, 1), id = "c" + Date.now().toString(36);
+    S.prof[id] = { id, name: p.name + " (నకలు)", inv: p.inv, sub: p.sub, steps: [...p.steps], custom: 1 };
+    save(); toast("నకలు సృష్టించబడింది"); go({ v: "cust", p: id }, true);
+  },
+  async resetprof() { if (await ask2("అసలు క్రమానికి మార్చాలా?", "మార్చు", "ఈ పూజలో మీరు చేసిన మార్పులు పోతాయి.")) { delete S.prof[R.p]; save(); render({ keep: 1 }); toast("అసలు క్రమం పునరుద్ధరించబడింది"); } },
+  async delprof() { if (await ask2("ఈ పూజను తొలగించాలా?", "తొలగించు")) { delete S.prof[R.p]; if (S.session && S.session.pid === R.p) S.session = null; save(); depth = 0; go({ v: "home" }, true); toast("తొలగించబడింది"); } },
+  mv: el => { const p = prof(R.p, 1), i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= p.steps.length) return; [p.steps[i], p.steps[j]] = [p.steps[j], p.steps[i]]; setProf(p); render({ keep: 1 }); },
+  rm: el => { const p = prof(R.p, 1); p.steps.splice(+el.dataset.i, 1); setProf(p); render({ keep: 1 }); },
+  add: el => { const p = prof(R.p, 1); p.steps.push(el.dataset.id); setProf(p); render({ keep: 1 }); toast("క్రమం చివరన జోడించబడింది"); },
+  newsec: () => { ED = null; go({ v: "edit", id: "x" + Date.now().toString(36), p: R.p }); },
+  eadd: () => { ED.b.push(["mantra", ""]); render({ keep: 1 }); },
+  emv: el => { const i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= ED.b.length) return; [ED.b[i], ED.b[j]] = [ED.b[j], ED.b[i]]; render({ keep: 1 }); document.querySelectorAll(".eblk")[j]?.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); },
+  edel: el => { ED.b.splice(+el.dataset.i, 1); if (!ED.b.length) ED.b.push(["mantra", ""]); render({ keep: 1 }); },
+  esave() {
+    const t = ED.t.trim(), b = ED.b.map(([ty, tx]) => [ty, tx.trim()]).filter(x => x[1]);
+    if (!t) return toast("దయచేసి శీర్షిక రాయండి");
+    if (!b.length) return toast("కనీసం ఒక భాగంలో పాఠం రాయండి");
+    S.sec[ED.id] = ED.custom ? { t, b, m: Math.max(1, Math.round(b.join(" ").length / 600)) } : { t, b };
+    if (ED.isNew && R.p) { const p = prof(R.p, 1); if (p && !p.steps.includes(ED.id)) { p.steps.push(ED.id); setProf(p); } }
+    save(); ED = null; toast("భద్రపరచబడింది"); back();
+  },
+  async erevert() { if (await ask2("అసలు పాఠానికి మార్చాలా?", "మార్చు")) { delete S.sec[ED.id]; save(); ED = null; toast("అసలు పాఠం పునరుద్ధరించబడింది"); back(); } },
+  async edelsec() {
+    if (!(await ask2("ఈ విభాగాన్ని తొలగించాలా?", "తొలగించు", "అన్ని పూజల నుండి ఇది తొలగిపోతుంది."))) return;
+    const id = ED.id; delete S.sec[id];
+    for (const k in S.prof) S.prof[k].steps = S.prof[k].steps.filter(x => x !== id);
+    save(); ED = null; back();
+  },
+  settings: () => sheet("అమరికలు", settingsBody()),
+  search() { sheet("వెతకండి", `<input type="search" class="q" id="q" data-s="q" placeholder="మంత్రం, స్తోత్రం లేదా దేవత పేరు…" aria-label="వెతకండి" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
+  toc() {
+    const p = prof(R.p); if (!p) return;
+    sheet("పూజా క్రమం", timeline(p, R.v === "rit" ? R.i : currentReadIndex(), R.v === "rit" ? "jump" : "goto"), "tall");
+    setTimeout(() => $("#sheet .tl-i.cur")?.scrollIntoView({ block: "center" }), 60);
+  },
+  jump: el => nav(() => { const i = +el.dataset.i; if (i === R.i) return; const dir = i > R.i ? "f" : "b"; R = { ...R, i }; history.replaceState(R, ""); render({ dir }); }),
+  goto: el => nav(() => { const id = prof(R.p).steps[+el.dataset.i]; document.getElementById("s-" + id)?.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }),
+  xsheet: () => $("#sheet").close(),
+  theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); sheet("అమరికలు", settingsBody()); },
+  font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet("అమరికలు", settingsBody()); },
+  fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); toast(`అక్షర పరిమాణం ${S.size}`); },
+  sam: el => {
+    const st = samState(el.dataset.p), k = el.dataset.k; st[k] = !st[k]; save(); buzz(8);
+    el.classList.toggle("on", st[k]); el.setAttribute("aria-pressed", st[k]);
+    const n = SAMAGRI.filter(x => st[x.key]).length, lab = el.closest(".sam").previousElementSibling.querySelector("small");
+    lab.textContent = `${n}/${SAMAGRI.length} సిద్ధం`;
+    if (n === SAMAGRI.length) toast("సామగ్రి అంతా సిద్ధం 🙏 పూజ ప్రారంభించండి");
+  },
+  next: () => step(1), prev: () => step(-1), bell: () => ring(),
+  song: el => playSong(el.dataset.id),
+  mppp: () => SONG && (AU.paused ? AU.play().catch(() => {}) : AU.pause()),
+  mpx: () => stopSong(),
+  mpopen: () => $("#mp").classList.toggle("open"),
+  mpskip: el => { AU.currentTime = Math.max(0, AU.currentTime + +el.dataset.d); },
+  mploop: () => { S.songLoop = !S.songLoop; AU.loop = S.songLoop; save(); mpRender(); },
+  cue: () => document.getElementById("panchangam")?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }),
+  finish: el => finish(el.dataset.id),
+  chip: el => {
+    const k = el.dataset.k, i = +el.dataset.i, set = CH[k] || (CH[k] = new Set());
+    if (set.has(i)) set.delete(i); else { set.add(i); petals(el); buzz(6); }
+    el.classList.toggle("on", set.has(i)); el.setAttribute("aria-pressed", set.has(i));
+    const nv = el.closest(".nv"), total = nv.querySelectorAll(".chip").length;
+    nv.querySelector(".nv-c b").textContent = set.size;
+    nv.querySelector(".nv-bar i").style.width = set.size / total * 100 + "%";
+    if (set.size === total) { toast("నామార్చన సంపూర్ణం 🙏"); ring(); }
+  },
+  nvreset: el => { delete CH[el.dataset.k]; const nv = el.closest(".nv"); nv.querySelectorAll(".chip.on").forEach(c => { c.classList.remove("on"); c.setAttribute("aria-pressed", false); }); nv.querySelector(".nv-c b").textContent = 0; nv.querySelector(".nv-bar i").style.width = "0"; },
+  as: () => AS ? stopAS() : startAS(),
+  asd: el => { S.asp = Math.min(SPEEDS.length - 1, Math.max(0, S.asp + +el.dataset.d)); save(); updAS(); },
+  export() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }));
+    a.download = `archana-backup-${dkey()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast("బ్యాకప్ డౌన్‌లోడ్ అయింది");
+  },
+  import: () => $("#imp").click(),
+  async wipe() {
+    if (!(await ask2("అన్ని మార్పులు తుడిచివేయాలా?", "తుడిచివేయి", "మీ సొంత పూజలు, సవరణలు, అమరికలు అన్నీ పోతాయి. ముందుగా బ్యాకప్ తీసుకోవడం మంచిది."))) return;
+    stopSong();
+    S = clone(DEF); save(); applyPrefs(); depth = 0;
+    nav(() => go({ v: "home" }, true)); toast("అన్నీ తుడిచివేయబడ్డాయి");
+  }
+};
+
+/* ================= Event wiring ================= */
+document.addEventListener("click", e => {
+  const d = $("#sheet");
+  if (e.target === d) { d.close(); return; }
+  const ln = SONG && e.target.closest(".verse.sing .vl");
+  if (ln) { lineTap(ln); return; }
+  const el = e.target.closest("[data-a]");
+  if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (f) f(el, e);
+});
+document.addEventListener("input", e => {
+  const el = e.target, ds = el.dataset;
+  if (ds.f) { const p = prof(R.p, 1); if (!p) return; p[ds.f] = el.value; setProf(p); }
+  else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
+  else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
+  else if (ds.s === "q") $("#res").innerHTML = results(el.value);
+  else if (ds.s === "size") { S.size = +el.value; applyPrefs(); $("#fsv").textContent = S.size + "px"; save(); }
+  else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
+});
+$("#imp").addEventListener("change", e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const x = JSON.parse(r.result);
+      if (!x || x.v !== 10) throw 0;
+      S = sanitize(x); prune(); applyPrefs(); depth = 0;
+      nav(() => go({ v: "home" }, true)); toast("బ్యాకప్ పునరుద్ధరించబడింది");
+    } catch (err) { toast("ఈ ఫైల్ సరైన అర్చన బ్యాకప్ కాదు"); }
+  };
+  r.readAsText(f);
+});
+let tx = 0, ty = 0, tOk = false;
+addEventListener("touchstart", e => { holdAS(); const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tOk = !e.target.closest("input,textarea,select,.shelf,dialog"); }, { passive: true });
+addEventListener("touchend", e => {
+  if (R.v !== "rit" || !tOk || $("#sheet").open) return;
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1);
+}, { passive: true });
+addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button][data-a]")) { e.preventDefault(); e.target.click(); return; }
+  if (e.target.closest("input,textarea,select") || $("#sheet").open || $("#ask").open) return;
+  if (e.key === " " && SONG) { e.preventDefault(); A.mppp(); return; }
+  if (R.v === "rit" && e.key === "ArrowRight") step(1);
+  else if (R.v === "rit" && e.key === "ArrowLeft") step(-1);
+  else if (R.v === "rit" && (e.key === "b" || e.key === "B")) ring();
+});
+
+/* ================= Boot ================= */
+applyPrefs();
+history.replaceState(R, "");
+render();
+// header turns into a frosted bar once the page scrolls
+addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scrollY > 8), { passive: true });
+// Offline install support (works when served over https or localhost; opening the file directly still works, just without install).
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+// First visit: ask once for location. Later visits: refresh quietly only if permission is already granted (e.g. travelling).
+if (!S.locAsked) setTimeout(() => askLoc(true), 1500);
+else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});

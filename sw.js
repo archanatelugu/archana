@@ -1,0 +1,45 @@
+// Archana offline cache. Bump VERSION whenever any file below changes so phones pick up the update.
+const VERSION = "archana-v29";
+const FILES = [
+  "./", "./index.html", "./manifest.webmanifest",
+  "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
+  "./icons/logo.png", "./icons/favicon.png", "./icons/art.webp", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./fonts/PottiSreeramulu.otf", "./fonts/CormorantGaramond-latin-500.woff2",
+  "./fonts/Mandali-latin.woff2", "./fonts/Mandali-telugu.woff2",
+  "./fonts/Ramabhadra-latin.woff2", "./fonts/Ramabhadra-telugu.woff2",
+  "./fonts/SreeKrushnadevaraya-latin.woff2", "./fonts/SreeKrushnadevaraya-telugu.woff2",
+  "./audio/Harivarasanam.m4a"
+];
+
+self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+
+// Audio seeking sends Range requests; answer them from the cached file with a 206.
+async function ranged(req, res) {
+  const buf = await res.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") || "");
+  const start = m && m[1] ? +m[1] : 0, end = m && m[2] ? +m[2] : buf.byteLength - 1;
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+    "Content-Type": "audio/mp4", "Content-Range": `bytes ${start}-${end}/${buf.byteLength}`,
+    "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes" } });
+}
+
+self.addEventListener("fetch", e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  const page = req.mode === "navigate";
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION), key = page ? "./index.html" : url.pathname.endsWith("/") ? "./" : req;
+    const hit = await cache.match(key, { ignoreSearch: true });
+    // the page itself: show the cached copy instantly, refresh it in the background for next time
+    if (page) {
+      const fresh = fetch(req).then(r => { if (r.ok) cache.put("./index.html", r.clone()); return r; }).catch(() => null);
+      return hit || (await fresh) || new Response("ఆఫ్‌లైన్", { status: 503 });
+    }
+    // media (the song) always goes through the ranged path: it seeks, and needs a playable audio/mp4 type
+    if (hit) return req.headers.has("range") || url.pathname.endsWith(".m4a") ? ranged(req, hit) : hit;
+    const r = await fetch(req);
+    if (r.ok && r.status === 200) cache.put(req, r.clone());
+    return r;
+  })());
+});
