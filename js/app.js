@@ -622,7 +622,6 @@ V.done = () => {
   const p = prof(R.p), n = streak();
   return `<main class="fin" id="pooja-complete" aria-label="పూజ సంపూర్ణం"><div>${LOTUS}<p class="eyebrow">ఓం శాంతిః శాంతిః శాంతిః</p><h1>పూజ సంపూర్ణం</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(p.name) : ""}${R.m ? ` · ${R.m} నిమిషాల భక్తి సమర్పణ` : ""}</p>
-    <blockquote>మంత్రహీనం క్రియాహీనం భక్తిహీనం జనార్దన ।<br>యత్పూజితం మయా దేవ పరిపూర్ణం తదస్తు తే ॥</blockquote>
     ${n ? `<p class="streak">వరుసగా <b>${n}</b> రోజులు మీ దీపం వెలిగింది</p>` : ""}${week().split('<p class="streak">')[0].replace('class="week"', 'class="week" style="justify-content:center"')}
     <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">ప్రధాన పేజీకి</button></div></div></main>`;
 };
@@ -1158,7 +1157,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.11", note: "తామరకు పచ్చని ఆకులు, వారపు దీపాలు కొత్తగా" };
+const RELEASE = { v: "2026.12.04.12", note: "చిన్న సవరణలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
