@@ -224,7 +224,7 @@ button:disabled{opacity:.35;cursor:default}
 .ptoday{flex:none}
 .pdate{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:14px 0 0}
 .pdate label{flex:1;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink3);min-width:0}
-.pdate input{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;color-scheme:light dark}
+.pdate input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;color-scheme:light dark}
 .psun{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .psun div{padding:9px 12px;text-align:center}.psun div+div{border-left:1px solid var(--line)}
 .psun small{display:block;font-size:12.5px;color:var(--ink3)}.psun b{font-size:15px;font-weight:600;color:var(--ink)}
@@ -729,3 +729,5 @@ body.nvf-on{overflow:hidden}
 .nvf-heap i.new{animation:heapIn .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes heapIn{from{transform:translate(-50%,-40px) rotate(0) scale(.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.nvf-heap i.new{animation:none}}
+/* No zoom anywhere: pinch and double-tap zoom off (text size is set in Settings / A− A+) */
+html{touch-action:pan-x pan-y}

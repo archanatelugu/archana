@@ -1111,6 +1111,8 @@ const A = {
 };
 
 /* ================= Event wiring ================= */
+// No zoom: iPhone Safari ignores user-scalable=no, so cancel its pinch gestures here (Android obeys the viewport tag and touch-action).
+["gesturestart", "gesturechange"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener("click", e => {
   const d = $("#sheet");
   if (e.target === d) { d.close(); return; }
