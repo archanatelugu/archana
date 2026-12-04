@@ -756,7 +756,7 @@ function results(q) {
       const txt = s.b.map(b => b[1]).join(" ").replace(/\s+/g, " "), k = txt.toLowerCase().indexOf(w);
       if (k >= 0) { const a = Math.max(0, k - 40); snip = (a ? "…" : "") + esc(txt.slice(a, k)) + "<mark>" + esc(txt.slice(k, k + w.length)) + "</mark>" + esc(txt.slice(k + w.length, k + w.length + 90)) + "…"; }
     }
-    return `<button class="res" data-a="sec" data-id="${esc(s.id)}"><small>${esc(GROUP[s.g].t)}</small><b>${esc(dispTitle(s.t).title)}</b>${snip ? `<p>${snip}</p>` : ""}</button>`;
+    return `<button class="res" data-a="sec" data-id="${esc(s.id)}">${art(s.id)}<span class="res-t"><small>${esc(GROUP[s.g].t)}</small><b>${esc(dispTitle(s.t).title)}</b>${snip ? `<p>${snip}</p>` : ""}</span></button>`;
   };
   if (!q) return Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(g.t)}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
   const words = q.split(/\s+/);
@@ -1194,7 +1194,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.34", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
+const RELEASE = { v: "2026.12.04.35", note: "పూజా దైవానికి హారతి · మెరుగైన దైవ చిత్రాలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };

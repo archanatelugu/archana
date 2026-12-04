@@ -474,7 +474,9 @@ dialog.tall .sin{height:88dvh}
 .thimg i span{flex:1}
 .preview{font-family:var(--f-read);font-size:var(--fs);line-height:1.9;text-align:center;padding:12px;border-radius:14px;background:var(--panel);margin-top:8px}
 .q{position:sticky;top:0;z-index:1;margin-bottom:8px;box-shadow:0 8px 16px -8px var(--bg)}
-.res{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:14px}
+.res{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 12px;border-radius:16px}
+.res .sart{flex:none;width:52px;height:52px}
+.res-t{flex:1;min-width:0}
 .res:hover{background:var(--acc-s)}
 .res small{color:var(--gold);font-size:12.5px}
 .res b{display:block;font-family:var(--f-disp);font-weight:400;font-size:17px;line-height:1.4}
