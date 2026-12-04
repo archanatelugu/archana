@@ -1051,11 +1051,11 @@ addEventListener("keydown", e => {
 
 /* ================= First-run guide (పరిచయం): swipeable cards, reopen from settings ================= */
 const TOUR = [
-  { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు — ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది." },
-  { art: "deepam", t: "అడుగు అడుగుగా పూజ", d: "నిత్య, సంధ్యా, అయ్యప్ప, వారాహీ, ధనుర్మాస పూజలు. ప్రతి అడుగులో విధానం, మంత్రం, ఘంటానాదం — పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
-  { art: "pushpam", t: "నామార్చన సహాయకం", d: "అష్టోత్తర నామాలు చదవడానికి సులభంగా. ప్రతి నామానికి పుష్పం సమర్పిస్తూ స్క్రీన్‌పై ఎక్కడైనా తాకండి — లేదా స్వయంచాలకంగా సాగనివ్వండి." },
-  { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయం — మీ ప్రాంతం ప్రకారం. సంకల్పంలో నేటి పంచాంగం స్వయంగా చేరుతుంది." },
-  { art: "theme", t: "మీ పూజ, మీ విధంగా", d: "మీకు నచ్చిన రూపం ఎంచుకోండి. పూజా క్రమం మార్చుకోవచ్చు, కొత్త పూజ రూపొందించవచ్చు, ఇష్టమైన పూజను పైన ఉంచవచ్చు. అమరికల్లో గోత్రం, పేరు చేర్చితే సంకల్పంలో వస్తాయి." }
+  { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు — ఆ తర్వాత ఇంటర్నెట్‌తో పనిలేదు!" },
+  { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
+  { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి — లేదా దానంతట అదే సాగనివ్వండి." },
+  { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు — సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
+  { art: "theme", t: "మీ పూజ — మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజా క్రమాన్ని మార్చుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి. గోత్ర నామాలు చేర్చితే సంకల్పంలో వాటంతట అవే వస్తాయి." }
 ];
 function tourOpen() {
   let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "అర్చన పరిచయం"); document.body.appendChild(o); }
@@ -1074,11 +1074,19 @@ function tourSync() {
   document.querySelectorAll(".tour-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
   const b = $("#tour-next"); if (b) { b.textContent = last ? "ప్రారంభిద్దాం 🙏" : "తదుపరి"; b.dataset.a = last ? "tourdone" : "tournext"; }
 }
+// Lotus splash: the completion lotus blooms briefly while the app opens.
+function splash(ms = 1500) {
+  let o = $("#splash"); if (!o) { o = document.createElement("div"); o.id = "splash"; o.className = "splash"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); }
+  o.innerHTML = `${LOTUS}<b>అర్చన</b><small>వైదిక పూజా మార్గదర్శి</small>`;
+  o.hidden = false; o.classList.remove("out");
+  setTimeout(() => { o.classList.add("out"); setTimeout(() => { o.hidden = true; }, 500); }, RM ? 500 : ms);
+}
 function tourDone() {
   const o = $("#tour"); if (!o) return;
   S.toured = 1; save(); o.classList.remove("on"); document.body.classList.remove("nvf-on");
   setTimeout(() => { o.hidden = true; }, 350);
-  if (!S.locAsked) setTimeout(() => askLoc(true), 600);       // ask for location only after the guide, never on top of it
+  splash();
+  if (!S.locAsked) setTimeout(() => askLoc(true), 2100);       // ask for location only after the guide, never on top of it
 }
 
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
@@ -1094,16 +1102,16 @@ function nvOpen(key) {
 }
 function nvDraw() {
   const o = $("#nvf"); if (!o || o.hidden) return;
-  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = S.nvPace || 4, fin = i >= n;
+  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = Math.min(5, S.nvPace || 3), fin = i >= n;
   o.innerHTML = `<div class="nvf-top"><button class="icbtn" data-a="nvclose" aria-label="మూసివేయి">${I.close}</button><b>${esc(NVF.title)}</b>
       <span class="nvf-ring" style="--p:${i / n}"><span>${i}<small>/${n}</small></span></span></div>
     <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${fin
-      ? `<div class="nvf-fin"><span class="nvf-om">🙏</span><b>నామార్చన సంపూర్ణం</b><small>${n} నామాలు సమర్పించారు</small><button class="btn pri" data-a="nvclose">సరే</button><button class="pill" data-a="nvagain">మళ్ళీ మొదటి నుండి</button></div>`
+      ? `<div class="nvf-fin">${LOTUS}<b>నామార్చన సంపూర్ణం</b><small>${n} నామాలు సమర్పించారు</small><button class="btn pri" data-a="nvclose">సరే</button><button class="pill" data-a="nvagain">మళ్ళీ మొదటి నుండి</button></div>`
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : "చివరి నామం"}</p>
          <p class="nvf-hint">${NVF.auto ? "స్వయంచాలకంగా సాగుతోంది — ఆపడానికి ఎక్కడైనా తాకండి" : "తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి"}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="వెనుకటి నామం">↶ వెనుకకు</button>
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? "⏸ ఆపు" : "▶ స్వయంచాలకం"}</button>
-      <span class="nvf-pace" role="group" aria-label="వేగం">${[3, 4, 5, 6].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}సె</button>`).join("")}</span></div>`;
+      <span class="nvf-pace" role="group" aria-label="వేగం">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}సె</button>`).join("")}</span></div>`;
 }
 function nvStep(d) {
   const n = NVF.list.length, i = NVPOS[NVF.key] || 0, j = Math.max(0, Math.min(n, i + d));
@@ -1115,7 +1123,7 @@ function nvStep(d) {
 }
 function nvAuto(on) {
   clearInterval(NVF.timer); NVF.auto = !!on;
-  if (on) NVF.timer = setInterval(() => nvStep(1), (S.nvPace || 4) * 1000);
+  if (on) NVF.timer = setInterval(() => nvStep(1), Math.min(5, S.nvPace || 3) * 1000);
   nvDraw();
 }
 function nvClose() {
@@ -1149,7 +1157,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.8", note: "యాప్ పరిచయం" };
+const RELEASE = { v: "2026.12.04.9", note: "పరిచయం, కమల స్వాగతం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
@@ -1205,6 +1213,9 @@ addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scro
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", registerSW);
 showWhatsNew();
 // First visit: ask once for location. Later visits: refresh quietly only if permission is already granted (e.g. travelling).
-if (!S.toured && !HAD_DATA) setTimeout(tourOpen, 500);
-else if (!S.locAsked) setTimeout(() => askLoc(true), 1500);
-else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});
+if (!S.toured && !HAD_DATA) setTimeout(tourOpen, 300);
+else {
+  splash(1200);
+  if (!S.locAsked) setTimeout(() => askLoc(true), 1900);
+  else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});
+}
