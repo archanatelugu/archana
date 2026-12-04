@@ -727,7 +727,8 @@ function setDeity(k, img = "") {
 }
 function settingsBody() {
   return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}">${pic(k, "", 1)}</span><b>${n}</b></button>`).join("")}</div>
-  <button class="btn block" data-a="deitypick" style="margin-top:12px">🛕 గర్భగుడి దైవం: ${S.deity === "own" ? "మీ చిత్రం" : GODS[S.deity]}</button>
+  <p class="lab">గర్భగుడి దైవం</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
+    <span class="gcur-t"><b>${S.deity === "own" ? "మీ ఇష్టదైవం" : GODS[S.deity]}</b><small>మీ గర్భగుడిలో కొలువుదీరిన దైవం</small></span><span class="gcur-c">మార్చండి ›</span></button>
   <p class="lab">పఠన లిపి</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${n}</small></button>`).join("")}</div>
   <p class="lab">అక్షర పరిమాణం <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="అక్షర పరిమాణం">
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
@@ -1187,7 +1188,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.28", note: "గర్భగుడిలో గంటలు" };
+const RELEASE = { v: "2026.12.04.29", note: "గర్భగుడిలో గంటలు" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };

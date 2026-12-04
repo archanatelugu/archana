@@ -666,6 +666,13 @@ body.nvf-on{overflow:hidden}
 .splash b{font-family:var(--f-disp);font-weight:400;font-size:34px;line-height:1.35;color:var(--brand,var(--acc));margin-top:6px;animation:nvIn .6s .5s cubic-bezier(.2,.8,.2,1) backwards}
 .splash small{font-family:'Potti Sreeramulu',var(--f-ui);font-size:16px;color:var(--brand-sub,var(--ink3));animation:nvIn .6s .7s cubic-bezier(.2,.8,.2,1) backwards}
 
+/* settings: current sanctum deity */
+.gcur{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px 10px 10px;border-radius:18px;border:1.5px solid var(--acc);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent);text-align:left;cursor:pointer;color:var(--ink)}
+.gcur-n{flex:none;width:62px;height:78px;border-radius:31px 31px 8px 8px;padding:2px;background:linear-gradient(180deg,#E9B949,#B07A1E)}
+.gcur-n img{display:block;width:100%;height:100%;border-radius:29px 29px 6px 6px;padding:6px 4px 3px;object-fit:contain;object-position:50% 100%;background:radial-gradient(ellipse 70% 60% at 50% 45%,#A3241E,#5A0B0E 70%,#3A0508)}
+.gcur-n img.own{object-fit:cover;padding:0}
+.gcur-t{flex:1;min-width:0}.gcur-t b{display:block;font-family:var(--f-disp);font-weight:400;font-size:18px;line-height:1.3}.gcur-t small{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px}
+.gcur-c{flex:none;font-size:13.5px;color:var(--acc);font-weight:600}
 /* ---------- గర్భగుడి దైవం picker: each deity in a small sanctum niche ---------- */
 .gods{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:14px}
 .god{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border-radius:60px 60px 16px 16px;border:0;overflow:hidden;cursor:pointer;
@@ -677,5 +684,4 @@ body.nvf-on{overflow:hidden}
 .god span{position:relative;display:grid;place-items:center;height:118px;width:100%;font-size:30px;color:#F7D08A}
 .god.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--gold),0 14px 28px -10px rgba(120,40,0,.6)}
 .god.on b{background:linear-gradient(180deg,#FFE7A8,#F5C95E);color:#4A1A0A}
-.god.on::after{content:"✓";position:absolute;top:104px;right:9px;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#2F8F4E,#1E6B37);color:#fff;font:700 15px/22px var(--f-lat);text-align:center;border:2px solid #FFF7E8;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:1}
 @media(hover:hover){.god:hover{transform:translateY(-3px)}}
