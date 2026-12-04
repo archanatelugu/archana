@@ -84,7 +84,6 @@ function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x &
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 let S = load();
 let ED = null;            // section-editor draft
-const CH = {};            // namavali offered-name sets (per session)
 
 function applyPrefs() {
   const root = document.documentElement;
@@ -223,14 +222,19 @@ function isNamavali(id, type, text) {
   const p = names(text).filter(x => x.n);
   return p.length >= 12 && p.filter(x => /నమః$/.test(x.n)).length / p.length >= 0.7;
 }
+// Namavali: a clean numbered list to read; counting happens in the full-screen archana helper (NVF below).
+const NVPOS = {};                                   // names offered so far, per namavali (kept while the app is open)
 function namavali(text, key) {
-  const items = names(text), set = CH[key] || new Set(), total = items.filter(x => x.n).length;
+  const items = names(text), total = items.filter(x => x.n).length, done = NVPOS[key] || 0;
   let k = 0;
-  return `<div class="nv"><div class="nv-head"><span class="nv-c"><b>${set.size}</b> / ${total}</span><span>నామార్చన — ప్రతి నామానికి పుష్పం/అక్షతలు సమర్పిస్తూ తాకండి</span><button data-a="nvreset" data-k="${key}">మళ్ళీ</button></div>
-  <div class="nv-bar"><i style="width:${set.size / total * 100}%"></i></div><div class="nv-grid">${items.map(x => {
-    if (x.h) return `<div class="nv-h">${esc(x.h)}</div>`;
-    const i = k++; return `<button class="chip${set.has(i) ? " on" : ""}" data-a="chip" data-k="${key}" data-i="${i}" aria-pressed="${set.has(i)}">${esc(x.n)}</button>`;
-  }).join("")}</div></div>`;
+  const btn = done >= total ? "🌸 మళ్ళీ నామార్చన" : done ? `🌸 నామార్చన కొనసాగించు · ${done}/${total}` : "🌸 నామార్చన ప్రారంభించు";
+  return `<div class="nv" data-k="${esc(key)}"><div class="nv-head"><span class="nv-c"><b>${total}</b> నామాలు</span>
+    <button class="btn pri nv-go" data-a="nvstart" data-k="${esc(key)}">${btn}</button></div>
+    <p class="nv-tip">చదవడానికి క్రింది జాబితా · ప్రతి నామానికి పుష్పం సమర్పిస్తూ లెక్కించడానికి పై బటన్ — స్క్రీన్‌పై ఎక్కడైనా తాకితే తదుపరి నామం</p>
+    <ol class="nv-list">${items.map(x => {
+      if (x.h) return `<li class="nv-h">${esc(x.h)}</li>`;
+      const i = k++; return `<li class="${i < done ? "on" : ""}${(i + 1) % 10 ? "" : " ten"}" data-i="${i}"><span class="nv-n">${i + 1}</span><span class="nv-t">${esc(x.n)}</span></li>`;
+    }).join("")}</ol></div>`;
 }
 function blocks(s) {
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
@@ -865,6 +869,13 @@ function petals(el) {
 const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 
 const A = {
+  nvstart: el => nvOpen(el.dataset.k),
+  nvtap: () => NVF.auto ? nvAuto(false) : nvStep(1),
+  nvundo: () => nvStep(-1),
+  nvauto: () => nvAuto(!NVF.auto),
+  nvpace: el => { S.nvPace = +el.dataset.s; save(); nvDraw(); if (NVF.auto) nvAuto(true); },
+  nvclose: () => nvClose(),
+  nvagain: () => { NVPOS[NVF.key] = 0; nvDraw(); },
   install: () => installApp(),
   installhide: () => { S.installHide = 1; save(); render({ keep: 1 }); toast("సరే — అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు"); },
   updnow: () => applyUpdate(),
@@ -879,7 +890,7 @@ const A = {
     ring(); if (RM) return;
     const C = ["#F2A33A", "#E8582A", "#FFD166", "#D94C6A", "#FFF3D6"];
     for (let i = 0; i < 16; i++) {
-      const p = document.createElement("i"); p.className = "petal";
+      const p = document.createElement("i"); p.className = "spetal";
       p.style.cssText = `left:${18 + Math.random() * 64}%;background:${C[i % C.length]};animation-delay:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 60}px;--r:${Math.random() * 540}deg`;
       el.appendChild(p); setTimeout(() => p.remove(), 3400);
     }
@@ -961,16 +972,7 @@ const A = {
   mploop: () => { S.songLoop = !S.songLoop; AU.loop = S.songLoop; save(); mpRender(); },
   cue: () => document.getElementById("panchangam")?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }),
   finish: el => finish(el.dataset.id),
-  chip: el => {
-    const k = el.dataset.k, i = +el.dataset.i, set = CH[k] || (CH[k] = new Set());
-    if (set.has(i)) set.delete(i); else { set.add(i); petals(el); buzz(6); }
-    el.classList.toggle("on", set.has(i)); el.setAttribute("aria-pressed", set.has(i));
-    const nv = el.closest(".nv"), total = nv.querySelectorAll(".chip").length;
-    nv.querySelector(".nv-c b").textContent = set.size;
-    nv.querySelector(".nv-bar i").style.width = set.size / total * 100 + "%";
-    if (set.size === total) { toast("నామార్చన సంపూర్ణం 🙏"); ring(); }
-  },
-  nvreset: el => { delete CH[el.dataset.k]; const nv = el.closest(".nv"); nv.querySelectorAll(".chip.on").forEach(c => { c.classList.remove("on"); c.setAttribute("aria-pressed", false); }); nv.querySelector(".nv-c b").textContent = 0; nv.querySelector(".nv-bar i").style.width = "0"; },
+
   as: () => AS ? stopAS() : startAS(),
   asd: el => { S.asp = Math.min(SPEEDS.length - 1, Math.max(0, S.asp + +el.dataset.d)); save(); updAS(); },
   export() {
@@ -1028,6 +1030,12 @@ addEventListener("touchend", e => {
   if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1);
 }, { passive: true });
 addEventListener("keydown", e => {
+  if ($("#nvf") && !$("#nvf").hidden) {             // archana helper: space/enter/→ next, ← undo, esc close
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); A.nvtap(); }
+    else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); nvStep(-1); }
+    else if (e.key === "Escape") nvClose();
+    return;
+  }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button][data-a]")) { e.preventDefault(); e.target.click(); return; }
   if (e.target.closest("input,textarea,select") || $("#sheet").open || $("#ask").open) return;
   if (e.key === " " && SONG) { e.preventDefault(); A.mppp(); return; }
@@ -1035,6 +1043,50 @@ addEventListener("keydown", e => {
   else if (R.v === "rit" && e.key === "ArrowLeft") step(-1);
   else if (R.v === "rit" && (e.key === "b" || e.key === "B")) ring();
 });
+
+/* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
+const NVF = { key: null, list: [], title: "", auto: false, timer: null };
+function nvOpen(key) {
+  const blk = [...document.querySelectorAll(".nv")].find(n => n.dataset.k === key); if (!blk) return;
+  NVF.key = key; NVF.list = [...blk.querySelectorAll(".nv-list li:not(.nv-h) .nv-t")].map(x => x.textContent);
+  NVF.title = $(".sh1 h1,.step-hd h2,#reading-title h1")?.textContent || "నామార్చన";
+  if ((NVPOS[key] || 0) >= NVF.list.length) NVPOS[key] = 0;
+  let o = $("#nvf"); if (!o) { o = document.createElement("div"); o.id = "nvf"; o.className = "nvf"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "నామార్చన"); document.body.appendChild(o); }
+  o.hidden = false; document.body.classList.add("nvf-on"); wake(true); nvDraw();
+  requestAnimationFrame(() => o.classList.add("on"));
+}
+function nvDraw() {
+  const o = $("#nvf"); if (!o || o.hidden) return;
+  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = S.nvPace || 4, fin = i >= n;
+  o.innerHTML = `<div class="nvf-top"><button class="icbtn" data-a="nvclose" aria-label="మూసివేయి">${I.close}</button><b>${esc(NVF.title)}</b>
+      <span class="nvf-ring" style="--p:${i / n}"><span>${i}<small>/${n}</small></span></span></div>
+    <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${fin
+      ? `<div class="nvf-fin"><span class="nvf-om">🙏</span><b>నామార్చన సంపూర్ణం</b><small>${n} నామాలు సమర్పించారు</small><button class="btn pri" data-a="nvclose">సరే</button><button class="pill" data-a="nvagain">మళ్ళీ మొదటి నుండి</button></div>`
+      : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : "చివరి నామం"}</p>
+         <p class="nvf-hint">${NVF.auto ? "స్వయంచాలకంగా సాగుతోంది — ఆపడానికి ఎక్కడైనా తాకండి" : "తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి"}</p>`}</div>
+    <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="వెనుకటి నామం">↶ వెనుకకు</button>
+      <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? "⏸ ఆపు" : "▶ స్వయంచాలకం"}</button>
+      <span class="nvf-pace" role="group" aria-label="వేగం">${[3, 4, 5, 6].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}సె</button>`).join("")}</span></div>`;
+}
+function nvStep(d) {
+  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, j = Math.max(0, Math.min(n, i + d));
+  if (j === i) return;
+  NVPOS[NVF.key] = j;
+  if (d > 0) { buzz(12); const st = $(".nvf-stage"); if (st && !RM) petals(st); }
+  if (j >= n) { nvAuto(false); ring(); }
+  nvDraw();
+}
+function nvAuto(on) {
+  clearInterval(NVF.timer); NVF.auto = !!on;
+  if (on) NVF.timer = setInterval(() => nvStep(1), (S.nvPace || 4) * 1000);
+  nvDraw();
+}
+function nvClose() {
+  nvAuto(false); const o = $("#nvf"); if (!o) return;
+  o.classList.remove("on"); document.body.classList.remove("nvf-on");
+  setTimeout(() => { o.hidden = true; }, 300);
+  render({ keep: 1 });                               // list shows what was offered and the "కొనసాగించు" button
+}
 
 /* ================= Install as an app (Android/desktop prompt, iPhone instructions) ================= */
 let INSTALL_EVT = null;
@@ -1060,7 +1112,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.6", note: "చిన్న మెరుగుదలలు" };
+const RELEASE = { v: "2026.12.04.7", note: "నామావళి చదవడం సులభం · నామార్చన సహాయకం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, later: false, asked: false };
