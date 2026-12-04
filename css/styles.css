@@ -268,7 +268,7 @@ button:disabled{opacity:.35;cursor:default}
 .shrine:active .frame{filter:brightness(1.06) drop-shadow(0 10px 18px rgba(80,30,0,.22))}
 @keyframes prabha{50%{opacity:.55}}
 
-.spetal{position:absolute;top:10%;width:9px;height:12px;border-radius:60% 10% 60% 10%;pointer-events:none;opacity:0;animation:pfall 2.6s ease-in forwards}
+.spetal{position:absolute;top:10%;width:var(--s,20px);height:var(--s,20px);pointer-events:none;opacity:0;animation:pfall 2.6s ease-in forwards}
 @keyframes pfall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),300px) rotate(var(--r))}}
 .moon{display:none;position:absolute;pointer-events:none}
 [data-theme=shiva] .moon{display:block;top:6px;right:-6px;width:44px;height:44px;border-radius:50%;box-shadow:-10px 7px 0 0 #E8EEF2;transform:rotate(-18deg);filter:drop-shadow(0 0 10px rgba(220,235,245,.6))}

@@ -1002,10 +1002,9 @@ const A = {
   shrine: el => {                                   // bell + a shower of flowers over the sanctum
     ring();
     if (RM) return;
-    const C = ["#F2A33A", "#E8582A", "#FFD166", "#D94C6A", "#FFF3D6"];
     for (let i = 0; i < 16; i++) {
-      const p = document.createElement("i"); p.className = "spetal";
-      p.style.cssText = `left:${18 + Math.random() * 64}%;background:${C[i % C.length]};animation-delay:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 60}px;--r:${Math.random() * 540}deg`;
+      const p = document.createElement("i"); p.className = "spetal fl-" + FLW[i % 4];
+      p.style.cssText = `left:${18 + Math.random() * 64}%;--s:${16 + Math.random() * 10 | 0}px;animation-delay:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 60}px;--r:${Math.random() * 540}deg`;
       el.appendChild(p); setTimeout(() => p.remove(), 3400);
     }
   },
