@@ -216,13 +216,13 @@ function verseHtml(text) {
 }
 function names(text) {
   return text.split(/\s*\|+\s*|\n+/).map(x => x.trim()).filter(x => x && !/^\(\d+\)$/.test(x))
-    .map(x => /:$/.test(x) ? { h: x } : { n: x });
+    .map(x => /:$/.test(x) ? { h: x } : { n: x.replace(/^\d+\.\s*/, "") });   // "1. …" numbering: the list numbers itself
 }
 function isNamavali(id, type, text) {
   if (type !== "mantra" && type !== "stotra") return false;
   if (id === "ayyappa-saranu-ghosha" && type === "stotra") return true;
   const p = names(text).filter(x => x.n);
-  return p.length >= 12 && p.filter(x => /నమః$/.test(x.n)).length / p.length >= 0.7;
+  return p.length >= 12 && p.filter(x => /(నమః|పూజయామి)$/.test(x.n)).length / p.length >= 0.7;   // అంగ పూజ lines end in పూజయామి
 }
 // Namavali: a clean numbered list to read; counting happens in the full-screen archana helper (NVF below).
 const NVPOS = {};                                   // names offered so far, per namavali (kept while the app is open)
@@ -1213,7 +1213,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.42", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
+const RELEASE = { v: "2026.12.04.43", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
@@ -1262,8 +1262,12 @@ function migrate() {                              // keep users' saved data vali
     S.seen = [...(S.seen || []), "ashtottara-pathanam"]; save();
   }
   if (ay && !(S.seen || []).includes("ayyappa-namavali-cut")) {  // one-time: shodasha namavali & anga pooja no longer part of the Ayyappa pooja
-    ay.steps = ay.steps.filter(x => x !== "ayyappa-shodasha-namavali" && x !== "ayyappa-anga-pooja");
+    ay.steps = ay.steps.filter(x => x !== "ayyappa-shodasha-namavali");
     S.seen = [...(S.seen || []), "ayyappa-namavali-cut"]; save();
+  }
+  if (ay && !(S.seen || []).includes("ayyappa-anga-back") && !ay.steps.includes("ayyappa-anga-pooja")) {  // one-time: అంగ పూజ restored after పుష్పం
+    const k = ay.steps.indexOf("ayyappa-pushpam"); ay.steps.splice(k < 0 ? ay.steps.length : k + 1, 0, "ayyappa-anga-pooja");
+    S.seen = [...(S.seen || []), "ayyappa-anga-back"]; save();
   }
   if (ay && !(S.seen || []).includes("pancharatnam-merged")) {   // one-time: Pancharatnam now lives inside the మంత్రపుష్పం step
     ay.steps = ay.steps.filter(x => x !== "ayyappa-pancharatnam");
