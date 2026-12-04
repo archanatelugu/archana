@@ -101,7 +101,9 @@ function applyPrefs() {
 const GROUP = {}, BASE = {};
 SECTIONS.forEach(g => { GROUP[g.id] = g; g.subs.forEach(s => BASE[s.id] = { ...s, g: g.id }); });
 GROUP.custom = { id: "custom", t: "సొంత విభాగాలు", subs: [] };
-const grpT = g => g === "custom" ? L(GROUP.custom.t, "My own sections") : GROUP[g].t;
+const GROUP_EN = { custom: "My own sections", purvanga: "Purvanga Pooja", pradhana: "Pradhana Pooja & Shodashopacharas", ashtottara: "Ashtottara Shatanamavalis",
+  "stotra-parayanam": "Stotra Parayanam", uttaranga: "Uttaranga Pooja, Harati & Kshamaprarthana", dhanurmasa: "Dhanurmasa Vratam & Goda Kalyanam" };
+const grpT = g => L(GROUP[g].t, GROUP_EN[g] || GROUP[g].t);
 // Saved edits that now match the built-in text are dropped; a custom section whose text became built-in is swapped for it.
 function prune() {
   const J = JSON.stringify, byBody = {};
@@ -779,10 +781,10 @@ function setDeity(k, img = "") {
   $("#sheet").close(); toast(`🙏 ${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
 }
 function settingsBody() {
-  return `<p class="lab" style="margin-top:4px">${L("భాష", "Language")}</p><div class="seg"><button class="opt${S.lang === "te" ? " on" : ""}" data-a="lang" data-v="te" aria-pressed="${S.lang === "te"}" lang="te"><b>తెలుగు</b><small>Telugu</small></button><button class="opt${S.lang === "en" ? " on" : ""}" data-a="lang" data-v="en" aria-pressed="${S.lang === "en"}" lang="en"><b>English</b><small>${L("మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Slokas stay in Telugu")}</small></button></div>
-  <p class="lab">${L("వర్ణ శైలి", "Colour theme")}</p><div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
+  return `<p class="lab" style="margin-top:4px">${L("వర్ణ శైలి", "Colour theme")}</p><div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
   <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
     <span class="gcur-t"><b>${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}</b><small>${L("మీ గర్భగుడిలో కొలువుదీరిన దైవం", "The deity in your sanctum")}</small></span><span class="gcur-c">${L("మార్చండి ›", "Change ›")}</span></button>
+  <p class="lab">${L("భాష", "Language")}</p><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
   <p class="lab">${L("పఠన లిపి", "Reading font")}</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${L(n, FONTS_EN[k])}</small></button>`).join("")}</div>
   <p class="lab">${L("అక్షర పరిమాణం", "Text size")} <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="${L("అక్షర పరిమాణం", "Text size")}">
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
@@ -880,7 +882,7 @@ function onScroll() {
     const h = document.documentElement.scrollHeight - innerHeight;
     p.style.width = (h > 0 ? Math.min(1, scrollY / h) * 100 : 0) + "%";
     const gl = $("#grpLbl"), pr = prof(R.p);
-    if (gl && pr) { const s = sec(pr.steps[currentReadIndex()]); if (s) gl.textContent = GROUP[s.g].t; }
+    if (gl && pr) { const s = sec(pr.steps[currentReadIndex()]); if (s) gl.textContent = grpT(s.g); }
   });
 }
 /* Scroll-told motion: blur-to-sharp reveals, lamp-lit verse lines, centre-focus shelves */
@@ -1027,7 +1029,7 @@ const A = {
     save(); ED = null; back();
   },
   settings: () => sheet(L("అమరికలు", "Settings"), settingsBody()),
-  lang: el => { S.lang = el.dataset.v === "en" ? "en" : "te"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;

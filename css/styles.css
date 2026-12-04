@@ -710,3 +710,10 @@ body.nvf-on{overflow:hidden}
 .hs-a.l{left:-8px}.hs-a.r{right:-8px}
 .hs-a.off{opacity:0;pointer-events:none;transform:scale(.8)}
 @media(hover:hover){.hs-a:hover{background:var(--acc);color:var(--on-acc)}}
+/* On/off switch row (settings: English labels) */
+.tgl{width:100%;display:flex;align-items:center;gap:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:left}
+.tgl-t{flex:1;display:grid;gap:2px;line-height:1.4}.tgl-t b{font-weight:600}.tgl-t small{font-size:12.5px;color:var(--ink3)}
+.tgl-s{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:color-mix(in srgb,var(--ink3) 35%,transparent);transition:background .25s}
+.tgl-s i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s}
+.tgl[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.tgl[aria-checked=true] .tgl-s{background:var(--acc)}.tgl[aria-checked=true] .tgl-s i{transform:translateX(20px)}
