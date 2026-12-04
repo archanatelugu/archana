@@ -1213,7 +1213,7 @@ async function installApp() {
 
 /* ================= App updates (web & installed app) ================= */
 // What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
-const RELEASE = { v: "2026.12.04.41", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
+const RELEASE = { v: "2026.12.04.42", note: "అయ్యప్ప పూజలో అష్టోత్తర పఠనం" };
 // Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
 const RENAMED = {};
 const UPD = { worker: null, reg: null, later: false, asked: false };
@@ -1260,6 +1260,10 @@ function migrate() {                              // keep users' saved data vali
   if (ay && !(S.seen || []).includes("ashtottara-pathanam")) {
     if (!ay.steps.includes("ashtottara-pathanam")) { const k = ay.steps.indexOf("ayyappa-dhyanam"); ay.steps.splice(k < 0 ? ay.steps.length : k, 0, "ashtottara-pathanam"); }
     S.seen = [...(S.seen || []), "ashtottara-pathanam"]; save();
+  }
+  if (ay && !(S.seen || []).includes("ayyappa-namavali-cut")) {  // one-time: shodasha namavali & anga pooja no longer part of the Ayyappa pooja
+    ay.steps = ay.steps.filter(x => x !== "ayyappa-shodasha-namavali" && x !== "ayyappa-anga-pooja");
+    S.seen = [...(S.seen || []), "ayyappa-namavali-cut"]; save();
   }
   if (ay && !(S.seen || []).includes("pancharatnam-merged")) {   // one-time: Pancharatnam now lives inside the మంత్రపుష్పం step
     ay.steps = ay.steps.filter(x => x !== "ayyappa-pancharatnam");
