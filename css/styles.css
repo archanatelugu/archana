@@ -558,3 +558,13 @@ body:has(#asc:not([hidden])) .mp{bottom:calc(78px + env(safe-area-inset-bottom))
 .tile .meta .why{color:#F7D08A}
 .tile .meta{max-width:calc(100% - 92px);flex-wrap:wrap;row-gap:2px}
 .tile .meta .why{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* app update banner */
+.upd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:150;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 20px 50px -18px rgba(0,0,0,.55);transform:translate(-50%,140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.upd.on{transform:translate(-50%,0)}
+body:has(#mp:not([hidden])) .upd{bottom:calc(96px + env(safe-area-inset-bottom))}
+.upd-ic{font-size:26px;line-height:1}
+.upd-t{flex:1;min-width:180px}.upd-t b{display:block;font-size:15px;color:var(--ink)}.upd-t small{font-size:12.5px;color:var(--ink3)}
+.upd-b{display:flex;gap:8px;margin-left:auto}.upd-b .btn{min-height:40px;padding:0 16px;font-size:14px}
+.upd.busy .upd-b{opacity:.5;pointer-events:none}
+.appver{margin:18px 0 0;text-align:center;font-size:12.5px;color:var(--ink3)}

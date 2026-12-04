@@ -54,6 +54,7 @@ const AARTI = `<div class="aarti" aria-hidden="true"><div class="om">ఓం</div
 
 /* ================= State ================= */
 const KEY = "archana.v10";
+const HAD_DATA = (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } })();   // existing user (before this load)?
 const FONTS = {
   mandali: ["మండలి", "'Mandali',sans-serif"],
   ramabhadra: ["రామభద్ర", "'Ramabhadra','Mandali',sans-serif"],
@@ -663,6 +664,7 @@ function render(o = {}) {
   motion(v);
   mpRender(); singIdx = -2; sing(true);
   onScroll();
+  offerUpdate();
 }
 function go(r, replace) { R = r; if (replace) history.replaceState(R, ""); else { history.pushState(R, ""); depth++; } render(); }
 function back() { if (depth > 0) history.back(); else go({ v: "home" }, true); }
@@ -697,7 +699,7 @@ function ask({ t, m = "", input = null, ok = "సరే", danger = false }) {
     if (input !== null) setTimeout(() => d.querySelector("input").focus(), 50);
   });
 }
-function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2300); }
+function toast(m, ms = 2300) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), ms); }
 
 function settingsBody() {
   return `<p class="lab" style="margin-top:4px">వర్ణ శైలి</p><div class="seg three">${Object.entries(THEMES).map(([k, n]) => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}"><span class="spr" style="--bp:${sprPos(k)}"></span></span><b>${n}</b></button>`).join("")}</div>
@@ -708,7 +710,8 @@ function settingsBody() {
   <label class="fld"><span>గోత్రం</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="ఉదా: భారద్వాజ" maxlength="40"></label>
   <label class="fld"><span>పేరు</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="ఉదా: రామకృష్ణ" maxlength="60"></label>
   <p class="lab">బ్యాకప్</p><div class="seg"><button class="opt" data-a="export"><b>ఎగుమతి</b><small>మీ పూజలను ఫైల్‌గా దాచుకోండి</small></button><button class="opt" data-a="import"><b>దిగుమతి</b><small>బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి</small></button></div>
-  <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>`;
+  <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">అన్ని మార్పులు తుడిచివేయి</button></div>
+  <p class="appver">అర్చన · వెర్షన్ ${RELEASE.v}</p>`;
 }
 function results(q) {
   q = q.trim().toLowerCase();
@@ -854,6 +857,8 @@ function petals(el) {
 const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 
 const A = {
+  updnow: () => applyUpdate(),
+  updlater: () => { UPD.later = true; hideUpdate(); toast("సరే — తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", 3200); },
   pin: el => {                                      // pin / unpin a pooja tile to the top of "మీ పూజలు"
     const id = el.dataset.id, on = S.pinned.includes(id);
     S.pinned = on ? S.pinned.filter(x => x !== id) : [id, ...S.pinned]; save();
@@ -1021,6 +1026,51 @@ addEventListener("keydown", e => {
   else if (R.v === "rit" && (e.key === "b" || e.key === "B")) ring();
 });
 
+/* ================= App updates (web & installed app) ================= */
+// What users see after an update. Change `v` and `note` together with VERSION in sw.js whenever you publish.
+const RELEASE = { v: "2026.12.04", note: "నవీకరణలు ఇక స్వయంగా వస్తాయి — మీ మార్పులు అన్నీ భద్రం" };
+// Built-in section ids that were renamed in a release: { oldId: newId }. Users' edits, pins and pooja orders follow automatically.
+const RENAMED = {};
+const UPD = { worker: null, later: false, asked: false };
+const updBusy = () => R.v === "rit" || R.v === "edit" || (SONG && !AU.paused) || $("#sheet").open || $("#ask").open;
+function offerUpdate(w) {                         // show the banner when a new version is ready and the user isn't mid-pooja / mid-song
+  if (w) UPD.worker = w;
+  if (!UPD.worker || UPD.later || updBusy()) return;
+  const b = $("#upd"); if (!b.hidden) return;
+  b.hidden = false; requestAnimationFrame(() => b.classList.add("on"));
+}
+function hideUpdate() { const b = $("#upd"); b.classList.remove("on"); setTimeout(() => { b.hidden = true; }, 350); }
+function applyUpdate() {
+  if (!UPD.worker) return;
+  UPD.asked = true; save();                       // user data lives in localStorage and is never touched by an update
+  $("#upd").classList.add("busy"); UPD.worker.postMessage("SKIP_WAITING");
+  setTimeout(() => location.reload(), 4000);      // fallback if the switch event never arrives
+}
+function registerSW() {
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    const track = w => w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offerUpdate(w); });
+    if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+    reg.addEventListener("updatefound", () => track(reg.installing));
+    const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });   // app brought back to the foreground
+    setInterval(check, 36e5);                                                                    // and every hour while open
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.asked) location.reload(); });
+}
+function migrate() {                              // keep users' saved data valid across releases
+  const ren = id => RENAMED[id] || id;
+  if (!Object.keys(RENAMED).length) return;
+  for (const k of Object.keys(S.sec)) if (RENAMED[k] && !S.sec[RENAMED[k]]) { S.sec[RENAMED[k]] = S.sec[k]; delete S.sec[k]; }
+  for (const k in S.prof) S.prof[k].steps = S.prof[k].steps.map(ren);
+  S.recent = S.recent.map(ren); save();
+}
+function showWhatsNew() {
+  const first = !HAD_DATA; if (S.rel === RELEASE.v) return;
+  S.rel = RELEASE.v; save();
+  if (!first) setTimeout(() => toast("✓ అర్చన నవీకరించబడింది — " + RELEASE.note, 5200), 900);
+}
+migrate();
+
 /* ================= Boot ================= */
 applyPrefs();
 history.replaceState(R, "");
@@ -1028,7 +1078,8 @@ render();
 // header turns into a frosted bar once the page scrolls
 addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scrollY > 8), { passive: true });
 // Offline install support (works when served over https or localhost; opening the file directly still works, just without install).
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", registerSW);
+showWhatsNew();
 // First visit: ask once for location. Later visits: refresh quietly only if permission is already granted (e.g. travelling).
 if (!S.locAsked) setTimeout(() => askLoc(true), 1500);
 else if (S.loc && navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(q => { if (q.state === "granted") askLoc(true); else if (q.state === "denied") { S.loc = null; save(); render({ keep: 1 }); } }).catch(() => {});

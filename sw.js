@@ -1,5 +1,7 @@
-// Archana offline cache. Bump VERSION whenever any file below changes so phones pick up the update.
-const VERSION = "archana-v29";
+// Archana offline cache.
+// To publish an update: change files → bump VERSION here (and RELEASE in js/app.js) → push.
+// Installed apps download the new version in the background, then ask the user before switching (their own data is never touched).
+const VERSION = "archana-v30";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/data.js", "./js/panchang.js", "./js/app.js",
@@ -11,7 +13,10 @@ const FILES = [
   "./audio/Harivarasanam.m4a"
 ];
 
-self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+// fetch every file fresh from the network (not the browser's HTTP cache) so a new version never mixes in old files
+self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))));
+// the page sends this when the user taps "ఇప్పుడే నవీకరించు"
+self.addEventListener("message", e => { if (e.data === "SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
