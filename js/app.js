@@ -883,23 +883,33 @@ function setDeity(k, img = "") {
   $("#sheet").close(); toast(`🙏 ${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
 }
 function settingsBody() {
-  return `<p class="lab" style="margin-top:4px">${L("వర్ణ శైలి", "Colour theme")}</p><div class="look">
+  return `<section class="sg"><h4 class="sg-h">${L("రూపం", "Look")}</h4><div class="sg-b">
+  <p class="lab">${L("వర్ణ శైలి", "Colour theme")}</p><div class="look">
     <div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}" data-mode="${modeOf()}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
     <div class="apseg" role="radiogroup" aria-label="${L("రూపం", "Appearance")}">${Object.keys(APPEAR).map(k => `<button class="${S.appear === k ? "on" : ""}" data-a="appear" data-v="${k}" role="radio" aria-checked="${S.appear === k}">${AP_ICON[k]}<b>${L(APPEAR[k][0], APPEAR[k][1])}</b></button>`).join("")}</div>
     <p class="aphint" aria-live="polite">${L(APPEAR[S.appear][2], APPEAR[S.appear][3])}</p></div>
   <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
     <span class="gcur-t"><b>${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}</b><small>${L("మీ గర్భగుడిలో కొలువుదీరిన దైవం", "The deity in your sanctum")}</small></span><span class="gcur-c">${L("మార్చండి ›", "Change ›")}</span></button>
+  </div></section>
+  <section class="sg"><h4 class="sg-h">${L("పఠనం", "Reading")}</h4><div class="sg-b">
   <p class="lab">${L("భాష", "Language")}</p><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
   <p class="lab">${L("పఠన లిపి", "Reading font")}</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${L(n, FONTS_EN[k])}</small></button>`).join("")}</div>
-  <p class="lab">${L("అక్షర పరిమాణం", "Text size")} <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="${L("అక్షర పరిమాణం", "Text size")}">
+  <p class="lab">${L("అక్షర పరిమాణం", "Text size")}</p><div class="fsz" role="group" aria-label="${L("అక్షర పరిమాణం", "Text size")}"><button data-a="fsz" data-d="-1" aria-label="${L("చిన్నది", "Smaller")}" ${S.size <= 16 ? "disabled" : ""}><span style="font-size:15px">అ</span>−</button><output id="fsv" aria-live="polite">${S.size}</output><button data-a="fsz" data-d="1" aria-label="${L("పెద్దది", "Larger")}" ${S.size >= 34 ? "disabled" : ""}><span style="font-size:21px">అ</span>+</button></div>
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
-  <p class="lab">${L("సంకల్ప వివరాలు", "Sankalpam details")}</p><p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
+  </div></section>
+  <section class="sg"><h4 class="sg-h">${L("సంకల్పం", "Sankalpam")}</h4><div class="sg-b">
+  <p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
   ${gotraFields("")}
+  </div></section>
+  <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
-  <div class="cta" style="margin-top:22px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
-  ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:12px">📲 ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
+  <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
+  </div></section>
+  <section class="sg"><h4 class="sg-h">${L("యాప్", "App")}</h4><div class="sg-b">
+  ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">📲 ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
   <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
   <button class="btn block" data-a="tour" style="margin-top:12px">📖 ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
+  </div></section>
   <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
 }
 // Gotram & name inputs (settings and the tour's last card)
@@ -1162,6 +1172,10 @@ const A = {
   goto: el => nav(() => { const id = prof(R.p).steps[+el.dataset.i]; document.getElementById("s-" + id)?.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }),
   xsheet: () => $("#sheet").close(),
   theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  fsz: el => {                                        // settings text size: buttons, not a slider, so scrolling the sheet never changes it
+    S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames();
+    $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
+  },
   appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
@@ -1220,7 +1234,6 @@ document.addEventListener("input", e => {
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
-  else if (ds.s === "size") { S.size = +el.value; applyPrefs(); fitNames(); $("#fsv").textContent = S.size + "px"; save(); }
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
 });
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
