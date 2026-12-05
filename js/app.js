@@ -64,8 +64,8 @@ const AP_ICON = { light: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v
   dark: svg('<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>'),
   auto: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" style="fill:currentColor"/>') };
 const DARKQ = matchMedia("(prefers-color-scheme: dark)");
-// Bell choice (Settings). "temple" is made in the app; "brass" is a real Indian brass ghanta recording:
-// audio/bell-brass.m4a, cut from Wikimedia Commons "274316 the-very-real-horst ghanta-leather-mallet" (CC0, public domain).
+// Bell choice (Settings). "brass" (default) is a real Indian brass ghanta recording; "temple" is made in the app.
+// The recording: audio/bell-brass.m4a, cut from Wikimedia Commons "274316 the-very-real-horst ghanta-leather-mallet" (CC0, public domain).
 const BELLS = { temple: [["గుడి గంట", "Temple bell"], ["మృదువైన గుడి గంట నాదం", "A soft temple bell"]],
   brass: [["ఇత్తడి ఘంట", "Brass ghanta"], ["నిజమైన ఇత్తడి ఘంట నాదం", "A real brass ghanta"]] };
 const modeOf = () => S.appear === "auto" ? (DARKQ.matches ? "dark" : "light") : S.appear;
@@ -75,7 +75,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {}, bell: "temple" };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {}, bell: "brass" };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -84,7 +84,7 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
-  if (!BELLS[s.bell]) s.bell = "temple";
+  if (!BELLS[s.bell]) s.bell = "brass";
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
@@ -1550,6 +1550,9 @@ function migrate() {                              // keep users' saved data vali
   if (ay && !(S.seen || []).includes("prarthana-ayyappa")) {     // one-time: Ayyappa pooja has its own ప్రార్థన (adds the Sri Rama sloka)
     ay.steps = ay.steps.map(x => x === "prarthana-guru" ? "prarthana-guru-ayyappa" : x);
     S.seen = [...(S.seen || []), "prarthana-ayyappa"]; save();
+  }
+  if (!(S.seen || []).includes("bell-brass")) {                   // one-time: the brass ghanta becomes everyone's bell (choosable in Settings)
+    S.bell = "brass"; S.seen = [...(S.seen || []), "bell-brass"]; save();
   }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
