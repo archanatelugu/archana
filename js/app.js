@@ -187,9 +187,9 @@ const STARTER = ["prarthana-guru", "deeparadhana", "achamanam", "sankalpam-nitya
 // Sections offered only during certain hours [from, to) — Harivarasanam is the night song (6 PM – midnight).
 const HOURS = { harivarasanam: [18, 24] };
 const isOpen = id => { const w = HOURS[id], h = new Date().getHours(); return !w || h >= w[0] && h < w[1]; };
-// Panchopachara: of the 16 numbered upacharas keep only gandham, pushpam, dhupam, deepam, naivedyam (9-13) and the mangala harati (15);
+// Panchopachara: of the 16 numbered upacharas keep only gandham, pushpam, dhupam, deepam, naivedyam (9-13), mangala harati (15) and mantrapushpam (16);
 // every other step (purvangam, dhyanam, namarchana, stotras, kshamaprarthana) stays. Chosen per pooja on its page.
-const PANCHO = [9, 10, 11, 12, 13, 15];
+const PANCHO = [9, 10, 11, 12, 13, 15, 16];
 const upaN = id => +((/^(\d+)\.\s/.exec(sec(id)?.t || "") || [])[1] || 0);
 const panchoCut = steps => steps.filter(x => upaN(x) && !PANCHO.includes(upaN(x)));
 function profiles(all) {
@@ -281,7 +281,11 @@ function namavali(text, key) {
 }
 // "… (ఉదయం)" / "… (సాయంత్రం)" line pairs (naivedyam parishechanam): show only the one for now - morning until 3 pm.
 const dayLine = t => t.replace(/(.+?)\s*\(ఉదయం\)\s*(?:\/|\n)\s*(.+?)\s*\(సాయంత్రం\)([ \t|]*)/g, (m, am, pm, end) => (new Date().getHours() < 15 ? am : pm) + end);
-function blocks(s, bare) {                        // bare: this pooja hides its procedure & notes
+// Panchopachara wording for the sankalpam ("… షోడశోపచార పూజాం కరిష్యే") and the group heading.
+const panchoText = t => t.replace(/ధ్యాన\s*ఆవాహనాది\s*షోడశోపచార\s*పూజాం/g, "ధ్యానాది పంచోపచార పూజాం");
+const panchoGrp = (t, on) => on ? t.replace("షోడశోపచారాలు", "పంచోపచారాలు").replace("Shodashopacharas", "Panchopacharas") : t;
+const isPancho = p => !!(p && p.canPancho && S.pancho[p.id]);
+function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
@@ -293,7 +297,7 @@ function blocks(s, bare) {                        // bare: this pooja hides its 
     }
     if (bare && (type === "vidhi" || type === "note")) return "";
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>`;
-    text = dayLine(text);
+    text = dayLine(text); if (pancho) text = panchoText(text);
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
       const p = panchToday(), ln = text.split("\n"), head = /^పూర్వోక్త/.test(ln[0]) ? ln.shift() : "";
@@ -460,7 +464,7 @@ function article(s, i, bare, p) {
   const d = secTitle(s);
   return `<article class="step" id="s-${esc(s.id)}" data-i="${i ?? ""}">
     <div class="step-k">${i != null ? `<span class="no">${String(i + 1).padStart(2, "0")}</span>` : ""}${upaBadge(p, d.n) ? `<span class="badge">${upaBadge(p, d.n)}</span>` : ""}<span>${s.m} ${L("నిమి.", "min")}</span><button class="pill" data-a="edit" data-id="${esc(s.id)}" aria-label="${L("ఈ విభాగాన్ని సవరించు", "Edit this section")}">${I.edit} ${L("సవరించు", "Edit")}</button></div>
-    <div class="step-hd">${art(s.id)}<h2>${esc(d.title)}</h2></div>${blocks(s, bare)}</article>`;
+    <div class="step-hd">${art(s.id)}<h2>${esc(d.title)}</h2></div>${blocks(s, bare, isPancho(p))}</article>`;
 }
 
 const V = {};
@@ -687,13 +691,13 @@ V.rit = dir => {
   S.session.i = i; save();
   const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam";
   return `<div class="rit" id="pooja-steps"><header class="rit-top${RITT ? " tools" : ""}" id="step-header"><div class="rit-row"><button class="icbtn" data-a="back" aria-label="${L("పూజ నుండి బయటకు", "Leave the pooja")}">${I.close}</button>
-    <div class="rit-meta"><b>${esc(pName(p))}</b>${i + 1} / ${n} · ${esc(grpT(s.g))}</div><button class="icbtn aa" data-a="ritaa" aria-expanded="${RITT}" aria-label="${L("అక్షర పరిమాణం, సవరణ", "Text size & edit")}">Aa</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
+    <div class="rit-meta"><b>${esc(pName(p))}</b>${i + 1} / ${n} · ${esc(panchoGrp(grpT(s.g), isPancho(p)))}</div><button class="icbtn aa" data-a="ritaa" aria-expanded="${RITT}" aria-label="${L("అక్షర పరిమాణం, సవరణ", "Text size & edit")}">Aa</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
     <div class="rit-tools">${fsBtns()}<span class="fsn" id="fsn">${S.size}</span><span class="grow"></span><button class="pill" data-a="edit" data-id="${esc(s.id)}">${I.edit} ${L("ఈ అడుగు సవరించు", "Edit this step")}</button></div>
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
   <main class="rit-body${dir ? " in-" + dir : ""}" id="step-content" aria-label="${esc(d.title)}">
     <div class="sh1">${aarti ? AARTI(GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${upaBadge(p, d.n, 1) ? `<span class="badge">${upaBadge(p, d.n, 1)}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
     ${bell || aarti ? `<button class="bigbell" data-a="bell">${I.bell}<span>${bell ? L("ఘంట మోగించండి", "Ring the bell") : L("హారతి ఘంటానాదం", "Harati bell")}</span></button>` : ""}
-    ${blocks(s, !!S.noVidhi[p.id])}
+    ${blocks(s, !!S.noVidhi[p.id], isPancho(p))}
   </main>
   <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button><button class="bellbtn" data-a="bell" aria-label="${L("ఘంట మోగించు", "Ring the bell")}">${I.bell}</button><button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
 };
@@ -703,7 +707,7 @@ V.read = () => {
   let last = "";
   return `${bar(pName(p), `${fsBtns()}<button class="icbtn" data-a="as" aria-label="${L("స్వయంగా స్క్రోల్ చేయి", "Auto-scroll")}">${I.play}</button><button class="icbtn" data-a="toc" aria-label="${L("విషయ సూచిక", "Contents")}">${I.list}</button>`, '<i class="prog" id="prog"></i>', '<small><span id="grpLbl"></span></small>')}
   <main class="read" id="pooja-reading" aria-label="${esc(pName(p))}"><div class="read-hero" id="reading-title"><p class="inv">${esc(p.inv)}</p><h1>${esc(pName(p))}</h1><p>${esc(pSub(p) || "")}</p>${ORN}</div>
-    ${p.steps.map((id, i) => { const s = sec(id), gh = s.g !== last ? (last = s.g, `<div class="grp">${ORN}<b>${esc(grpT(s.g))}</b></div>`) : ""; return gh + article(s, i, !!S.noVidhi[p.id], p); }).join("")}
+    ${p.steps.map((id, i) => { const s = sec(id), gh = s.g !== last ? (last = s.g, `<div class="grp">${ORN}<b>${esc(panchoGrp(grpT(s.g), isPancho(p)))}</b></div>`) : ""; return gh + article(s, i, !!S.noVidhi[p.id], p); }).join("")}
     <div class="closing">${ORN}<p>${L("సర్వం శ్రీ పరమేశ్వరార్పణమస్తు", "Sarvam Sri Parameshvararpanamastu")}</p><button class="btn pri" data-a="finish" data-id="${esc(p.id)}">${I.check} ${L("పూజ సంపూర్ణం", "Pooja complete")}</button></div></main>
   <div class="asc" id="asc" hidden><button class="icbtn" data-a="asd" data-d="-1" aria-label="${L("నెమ్మది", "Slower")}">−</button><span id="asv"></span><button class="icbtn" data-a="asd" data-d="1" aria-label="${L("వేగం", "Faster")}">+</button><button class="icbtn" data-a="as" aria-label="${L("ఆపు", "Stop")}">${I.pause}</button></div>`;
 };
