@@ -11,7 +11,8 @@ const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).
 const svg = (p, extra = "") => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${p}</svg>`;
 const I = {
   back: svg('<path d="M15 18l-6-6 6-6"/>'), next: svg('<path d="M9 6l6 6-6 6"/>'),
-  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), stairs: svg('<path d="M3 20h5v-4.5h5V11h5V6.5h3"/><circle cx="18.5" cy="3.6" r="1.2"/>'),
+  scroll: svg('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 7.5h6M9 10.5h6"/><path d="M12 13.5v4.5M9.8 16l2.2 2.2 2.2-2.2"/>'), search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
   sliders: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   bell: svg('<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3V2"/>'),
   play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>'), pause: svg('<path d="M8 5v14M16 5v14" stroke-width="3"/>'),
@@ -669,7 +670,8 @@ V.prof = () => {
   const sam = samState(p.id), ready = SAMAGRI.filter(x => sam[x.key]).length;
   return `${bar(pName(p), `<button class="icbtn" data-a="cust" data-id="${esc(p.id)}" aria-label="${L("పూజను సవరించు", "Edit Pooja")}">${I.edit}</button>`)}
   <main class="wrap narrow" id="pooja-overview" aria-label="${esc(pName(p))}">${tile(p, 0, 1)}
-    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.list}<b>${L("దశలవారీగా", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా చదవండి", "One step at a time")}</small></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play}<b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("ఆటో-స్క్రోల్‌తో ఒకే పేజీలో", "Full page with auto-scroll")}</small></button></div>
+    <p class="mode-q">${L("పూజ ఎలా చేస్తారు?", "How Would You Like to Do the Pooja?")}</p>
+    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా చదవండి", "One step at a time")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("ఆటో-స్క్రోల్‌తో ఒకే పేజీలో", "Full page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
     <div class="pset" id="pooja-settings">
       ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
         return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
