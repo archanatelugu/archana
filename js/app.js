@@ -614,7 +614,7 @@ V.home = () => {
     <section class="hero" id="hero" aria-label="${L("స్వాగతం", "Welcome")}"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>${L("భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.", "Light the lamp with devotion and begin your pooja.")}</p>
       ${ts ? `<button class="today" id="todays-stotram" data-a="sec" data-id="${ts.id}">${art(ts.id)}<span><small>${L("నేటి స్తోత్రం", "Today's stotram")} · ${L(wd[1], wd[3])}</small><b>${esc(secTitle(ts).title)}</b></span>${I.next}</button>` : ""}
       ${week()}</div>${SHRINE()}</section>
-    <button class="cue" id="scroll-cue" data-a="cue" aria-label="${L("క్రిందికి వెళ్ళండి", "Scroll down")}"><i>${I.down}</i>${L("క్రిందికి స్క్రోల్ చేయండి", "Scroll down")}</button>
+    <button class="cue" id="scroll-cue" data-a="cue" aria-label="${L("పూజలకు వెళ్ళండి", "Go to poojas")}"><i>${I.down}</i>${L("పూజలకు వెళ్ళండి", "Go to poojas")}</button>
     ${resume}
     ${installCard()}
     ${LSEP}
@@ -741,13 +741,31 @@ V.edit = () => {
 /* ================= Router ================= */
 let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
 // Today's Gita sloka: day 0 is 2026-12-05 and the 365 slokas run in a loop, so none repeats within a year.
-const GITA_T = [["ధైర్యం", "Courage"], ["కర్తవ్యం", "Duty"], ["శాంతి", "Peace"], ["భక్తి", "Devotion"], ["ఆత్మనిగ్రహం", "Self-control"]];
+const GITA_T = [["ధైర్యం", "Courage", "🏹", "#D9480F"], ["కర్తవ్యం", "Duty", "🛞", "#B26A00"], ["శాంతి", "Peace", "🕊️", "#0B8A7D"], ["భక్తి", "Devotion", "🪷", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "🧘", "#6741D9"]];
+const GITA_CH = ["అర్జున విషాద యోగం", "సాంఖ్య యోగం", "కర్మ యోగం", "జ్ఞాన కర్మ సన్న్యాస యోగం", "కర్మ సన్న్యాస యోగం", "ఆత్మ సంయమ యోగం", "జ్ఞాన విజ్ఞాన యోగం", "అక్షర పరబ్రహ్మ యోగం", "రాజవిద్యా రాజగుహ్య యోగం", "విభూతి యోగం", "విశ్వరూప సందర్శన యోగం", "భక్తి యోగం", "క్షేత్ర క్షేత్రజ్ఞ విభాగ యోగం", "గుణత్రయ విభాగ యోగం", "పురుషోత్తమ ప్రాప్తి యోగం", "దైవాసుర సంపద్విభాగ యోగం", "శ్రద్ధాత్రయ విభాగ యోగం", "మోక్ష సన్న్యాస యోగం"];
+function gitaToday() {
+  const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
+  const i = ((day % GITA.length) + GITA.length) % GITA.length, [ref, th, sloka, meaning] = GITA[i], [ch, v] = ref.split(".");
+  return { i, ch, v, th: GITA_T[th], sloka, meaning };
+}
 function gitaCard() {
   if (typeof GITA === "undefined") return "";
-  const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
-  const [ref, th, sloka, meaning] = GITA[((day % GITA.length) + GITA.length) % GITA.length], [ch, v] = ref.split(".");
-  return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${L(GITA_T[th][0], GITA_T[th][1])}</small></div>
-    <div class="gita"><p class="gita-ref">${L(`శ్రీమద్భగవద్గీత · అధ్యాయం ${ch} · శ్లోకం ${v}`, `Bhagavad Gita · Chapter ${ch} · Verse ${v}`)}</p><div class="verse">${verseHtml(sloka)}</div><p class="gita-m">${esc(meaning)}</p></div></section>`;
+  const g = gitaToday();
+  return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${g.i + 1} / ${GITA.length}</small></div>
+    <article class="gita" style="--gc:${g.th[3]}">
+      <figure class="gita-art"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
+        <span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span>
+        <figcaption class="gita-cap"><small>${L("శ్రీమద్భగవద్గీత", "Srimad Bhagavad Gita")} · ${GITA_CH[g.ch - 1]}</small><b>${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</b></figcaption></figure>
+      <div class="gita-body"><div class="verse gita-v">${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
+        <div class="gita-msg"><small>☀️ ${L("నేటి సందేశం", "Today's message")}</small><p>${esc(g.meaning)}</p></div>
+        <div class="gita-f"><span>${L("రేపు మరో కొత్త శ్లోకం", "A new sloka tomorrow")}</span><button class="pill" data-a="gshare">${L("📤 పంచుకోండి", "📤 Share")}</button></div></div>
+    </article></section>`;
+}
+async function shareGita() {
+  const g = gitaToday(), text = `📖 ${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")} - ${L(`అధ్యాయం ${g.ch}, శ్లోకం ${g.v}`, `Chapter ${g.ch}, Verse ${g.v}`)}\n\n${g.sloka.replace(/\|\|/g, "॥").replace(/\|/g, "।")}\n\n${g.meaning}\n\n- ${L("అర్చన", "Archana")}`;
+  try { if (navigator.share) { await navigator.share({ title: L("నేటి గీతా శ్లోకం", "Today's Gita sloka"), text }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast(L("శ్లోకం కాపీ అయింది - ఎక్కడైనా పేస్ట్ చేయండి", "Sloka copied - paste it anywhere")); }
+  catch (e) { ask({ t: L("నేటి గీతా శ్లోకం", "Today's Gita sloka"), m: L("కాపీ చేసి పంచుకోండి", "Copy and share"), input: text, ok: L("సరే", "OK") }); }
 }
 function render(o = {}) {
   const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
@@ -1022,6 +1040,7 @@ const A = {
   pasu: () => $("#pasu-today")?.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }),
   pday: el => showPanchDay(+el.dataset.d),
   pshare: () => sharePanch(),
+  gshare: () => shareGita(),
   loc: () => askLoc(),
   back, home: () => go({ v: "home" }),
   prof: el => nav(() => go({ v: "prof", p: el.dataset.id })),
@@ -1098,7 +1117,7 @@ const A = {
   mpopen: () => $("#mp").classList.toggle("open"),
   mpskip: el => { AU.currentTime = Math.max(0, AU.currentTime + +el.dataset.d); },
   mploop: () => { S.songLoop = !S.songLoop; AU.loop = S.songLoop; save(); mpRender(); },
-  cue: () => document.getElementById("panchangam")?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }),
+  cue: () => document.getElementById("poojas")?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }),
   finish: el => finish(el.dataset.id),
 
   as: () => AS ? stopAS() : startAS(),
