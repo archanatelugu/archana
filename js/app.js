@@ -742,7 +742,6 @@ V.edit = () => {
 let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
 // Today's Gita sloka: day 0 is 2026-12-05 and the 365 slokas run in a loop, so none repeats within a year.
 const GITA_T = [["ధైర్యం", "Courage", "🏹", "#D9480F"], ["కర్తవ్యం", "Duty", "🛞", "#B26A00"], ["శాంతి", "Peace", "🕊️", "#0B8A7D"], ["భక్తి", "Devotion", "🪷", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "🧘", "#6741D9"]];
-const GITA_CH = ["అర్జున విషాద యోగం", "సాంఖ్య యోగం", "కర్మ యోగం", "జ్ఞాన కర్మ సన్న్యాస యోగం", "కర్మ సన్న్యాస యోగం", "ఆత్మ సంయమ యోగం", "జ్ఞాన విజ్ఞాన యోగం", "అక్షర పరబ్రహ్మ యోగం", "రాజవిద్యా రాజగుహ్య యోగం", "విభూతి యోగం", "విశ్వరూప సందర్శన యోగం", "భక్తి యోగం", "క్షేత్ర క్షేత్రజ్ఞ విభాగ యోగం", "గుణత్రయ విభాగ యోగం", "పురుషోత్తమ ప్రాప్తి యోగం", "దైవాసుర సంపద్విభాగ యోగం", "శ్రద్ధాత్రయ విభాగ యోగం", "మోక్ష సన్న్యాస యోగం"];
 function gitaToday() {
   const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
   const i = ((day % GITA.length) + GITA.length) % GITA.length, [ref, th, sloka, meaning] = GITA[i], [ch, v] = ref.split(".");
@@ -753,11 +752,10 @@ function gitaCard() {
   const g = gitaToday();
   return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${g.i + 1} / ${GITA.length}</small></div>
     <article class="gita" style="--gc:${g.th[3]}">
-      <figure class="gita-art"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
-        <span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span>
-        <figcaption class="gita-cap"><small>${L("శ్రీమద్భగవద్గీత", "Srimad Bhagavad Gita")} · ${GITA_CH[g.ch - 1]}</small><b>${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</b></figcaption></figure>
-      <div class="gita-body"><div class="verse gita-v">${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
-        <p class="gita-msg">${esc(g.meaning)}</p></div>
+      <div class="gita-hero"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
+        <div class="gita-top"><span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span><span class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</span></div>
+        <div class="gita-v">${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div></div>
+      <p class="gita-msg">${esc(g.meaning)}</p>
     </article></section>`;
 }
 function render(o = {}) {
@@ -923,6 +921,7 @@ function onScroll() {
     scrollQueued = false;
     if (R.v === "home") {
       document.body.style.setProperty("--hp", Math.min(1, scrollY / (innerHeight * .8)).toFixed(3));
+      document.body.classList.toggle("past-hero", scrollY > innerHeight * .15);
     }
     const p = $("#prog"); if (!p) return;
     const h = document.documentElement.scrollHeight - innerHeight;
@@ -935,7 +934,7 @@ function onScroll() {
 let IO = null, IOL = null;
 function motion(v) {
   IO && IO.disconnect(); IOL && IOL.disconnect();
-  document.body.style.setProperty("--hp", 0);
+  document.body.style.setProperty("--hp", 0); document.body.classList.toggle("past-hero", scrollY > innerHeight * .15);
   if (RM || !("IntersectionObserver" in window)) return;
   IO = new IntersectionObserver(es => {
     es.filter(e => e.isIntersecting).forEach((e, k) => { e.target.style.setProperty("--i", k); e.target.classList.add("in"); IO.unobserve(e.target); });
