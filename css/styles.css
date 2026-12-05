@@ -788,3 +788,4 @@ html{touch-action:pan-x pan-y}
   .gita-v{grid-area:3/1;padding:0 28px;text-align:left;font-size:21px}
   .gita-msg{grid-area:4/1;margin:18px 28px 0;padding:2px 0 2px 16px;background:none;border-top:0;border-left:3px solid var(--gc);color:rgba(255,255,255,.94);font-size:17.5px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 }
+.nvf-sl{max-width:640px;display:flex;flex-direction:column;align-items:center;gap:10px}.nvf-sl small{color:var(--ink3)}.nvf-sl .verse{font-size:clamp(17px,4.4vw,24px);line-height:1.8}

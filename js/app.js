@@ -294,7 +294,8 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
       const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
       if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
       const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
-      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}">${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">🌸</span></button>`;
+      const sl = nvSloka(id), ns = sl && s.b.some(([t, x]) => t === "mantra" && x.includes(sl.split("\n")[0]));   // this page already shows the prayer
+      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}"${ns ? ' data-ns="1"' : ""}>${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">🌸</span></button>`;
     }
     if (bare && (type === "vidhi" || type === "note")) return "";
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>`;
@@ -1045,9 +1046,9 @@ const A = {
   tourtheme: el => { S.theme = el.dataset.v; save(); applyPrefs(); document.querySelectorAll(".tour-th").forEach(b => { const on = b.dataset.v === S.theme; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); },
   tour: () => { $("#sheet").close(); tourOpen(); },
   nvstart: el => nvOpen(el.dataset.k),
-  nvread: el => nvRead(el.dataset.id),
+  nvread: el => nvRead(el.dataset.id, el.dataset.ns),
   brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
-  nvtap: () => NVF.auto ? nvAuto(false) : nvStep(1),
+  nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : NVF.auto ? nvAuto(false) : nvStep(1),
   nvundo: () => nvStep(-1),
   nvauto: () => nvAuto(!NVF.auto),
   nvpace: el => { S.nvPace = +el.dataset.s; save(); nvDraw(); if (NVF.auto) nvAuto(true); },
@@ -1302,13 +1303,15 @@ const wdLong = i => L(WD_LONG[i], WD_LONG_EN[i]);
 const dayAsht = () => DAYASH[new Date().getDay()];
 const nvBlock = id => { const r = sec(id); return r ? r.b.findIndex(([t, x]) => isNamavali(r.id, t, x)) : -1; };
 const nvKey = id => id + ":" + nvBlock(id);
+const nvSloka = id => { const r = sec(id), i = nvBlock(id); return i > 0 ? (r.b.slice(0, i).find(([t]) => t === "mantra") || [])[1] || "" : ""; };   // prayer said before the names
 const nvList = id => { const i = nvBlock(id); return i < 0 ? [] : names(sec(id).b[i][1]).filter(x => x.n).map(x => x.n); };
-function nvRead(id) { const r = sec(id), list = nvList(id); if (r && list.length) nvOpen(nvKey(id), list, secTitle(r).title); }
-function nvOpen(key, list, title) {
+function nvRead(id, ns) { const r = sec(id), list = nvList(id); if (r && list.length) nvOpen(nvKey(id), list, secTitle(r).title, ns ? "" : nvSloka(id)); }
+function nvOpen(key, list, title, sloka) {
   if (!list) { const blk = [...document.querySelectorAll(".nv")].find(n => n.dataset.k === key); if (!blk) return; list = [...blk.querySelectorAll(".nv-list li:not(.nv-h) .nv-t")].map(x => x.textContent); }
   NVF.key = key; NVF.list = list;
   NVF.title = title || $(".sh1 h1,.step-hd h2,#reading-title h1")?.textContent || L("నామార్చన", "Namarchana");
   if ((NVPOS[key] || 0) >= NVF.list.length) NVPOS[key] = 0;
+  NVF.sloka = NVPOS[key] ? "" : sloka || "";
   let o = $("#nvf"); if (!o) { o = document.createElement("div"); o.id = "nvf"; o.className = "nvf"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", L("నామార్చన", "Namarchana")); document.body.appendChild(o); }
   o.hidden = false; document.body.classList.add("nvf-on"); wake(true); nvDraw();
   requestAnimationFrame(() => o.classList.add("on"));
@@ -1318,7 +1321,9 @@ function nvDraw() {
   const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = Math.min(5, S.nvPace || 3), fin = i >= n;
   o.innerHTML = `<div class="nvf-top"><button class="icbtn" data-a="nvclose" aria-label="${L("మూసివేయి", "Close")}">${I.close}</button><b>${esc(NVF.title)}</b>
       <span class="nvf-ring" style="--p:${i / n}"><span>${i}<small>/${n}</small></span></span></div>
-    <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${fin
+    <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${NVF.sloka && !fin
+      ? `<div class="nvf-sl"><small>${L("ప్రార్థన", "Prayer")}</small><div class="verse mantra">${verseHtml(NVF.sloka)}</div></div><p class="nvf-hint">${L("ప్రార్థన చదివి, నామార్చన ప్రారంభించడానికి స్క్రీన్‌పై తాకండి", "Recite the prayer, then tap the screen to begin")}</p>`
+      : fin
       ? `<div class="nvf-fin">${LOTUS}<b>${L("నామార్చన సంపూర్ణం", "Namarchana complete")}</b><small>${L(`${n} నామాలు సమర్పించారు`, `${n} names offered`)}</small><button class="btn pri" data-a="nvclose">${L("సరే", "OK")}</button><button class="pill" data-a="nvagain">${L("మళ్ళీ మొదటి నుండి", "Start again")}</button></div>`
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : L("చివరి నామం", "Last name")}</p>
          <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
@@ -1349,7 +1354,7 @@ function nvStep(d) {
   if (j >= n || i >= n) nvDraw(); else nvShow(j, d);
 }
 function nvAuto(on) {
-  clearInterval(NVF.timer); NVF.auto = !!on;
+  clearInterval(NVF.timer); NVF.auto = !!on; if (on) NVF.sloka = "";
   if (on) NVF.timer = setInterval(() => nvStep(1), Math.min(5, S.nvPace || 3) * 1000);
   nvDraw();
 }
