@@ -816,15 +816,17 @@ function render(o = {}) {
   offerUpdate();
   if (PANCH_OPEN) centerDay();
 }
-function go(r, replace) { R = r; if (replace) history.replaceState(R, ""); else { history.pushState(R, ""); depth++; } render(); }
+// Scroll is ours, not the browser's: its restore on history.back() (closing a sheet) landed after render and threw a freshly opened page to the old spot.
+history.scrollRestoration = "manual";
+function go(r, replace) { R = r; if (replace) history.replaceState(R, ""); else { history.replaceState({ ...history.state, y: scrollY }, ""); history.pushState(R, ""); depth++; } render(); }
 function back() { if (depth > 0) history.back(); else go({ v: "home" }, true); }
 addEventListener("popstate", e => {
   const d = $("#sheet");
   if (sheetPop) { sheetPop = false; const f = afterPop; afterPop = null; f && f(); return; }
   if (d.open) { d.close(); return; }
   depth = Math.max(0, depth - 1);
-  R = e.state || { v: "home" };
-  render();
+  const { y = 0, ...r } = e.state || { v: "home" };   // back returns to where this page was left
+  R = r; render(); scrollTo(0, y);
 });
 function nav(fn) { const d = $("#sheet"); if (d.open) { afterPop = fn; d.close(); } else fn(); }
 
