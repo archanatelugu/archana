@@ -1087,8 +1087,9 @@ const A = {
   read: el => { const id = el.dataset.id; go({ v: "read", p: id }); setTimeout(() => { if (R.v === "read" && R.p === id && !AS) startAS(); }, 3000); },   // Read Along: auto-scroll begins after 3 s
   rq: el => { const q = $("#q"); q.value = el.dataset.q; $("#res").innerHTML = results(q.value); },
   rqclear: () => { S.rq = []; save(); $("#res").innerHTML = results(""); },
-  sec: el => nav(() => { const id = el.dataset.id, q = $("#sheet").open && $("#q")?.value.trim();   // a search that led somewhere is kept
-    if (q) S.rq = [q, ...S.rq.filter(x => x !== q)].slice(0, 8); S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }),
+  sec: el => { const q = $("#sheet").open && $("#q")?.value.trim();   // a search that led somewhere is kept (read before the sheet closes)
+    if (q) S.rq = [q, ...S.rq.filter(x => x !== q)].slice(0, 4);
+    nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }); },
   edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
   cust: el => go({ v: "cust", p: el.dataset.id }),
   async newprof() {
