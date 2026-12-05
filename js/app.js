@@ -618,6 +618,8 @@ V.home = () => {
     ${resume}
     ${installCard()}
     ${LSEP}
+    ${gitaCard()}
+    ${LSEP}
     <section id="panchangam" aria-label="${L("నేటి పంచాంగం", "Today's Panchangam")}">
     <div class="sh"><h2>${L("నేటి పంచాంగం", "Today's Panchangam")}</h2></div>
     ${panchCard()}
@@ -738,6 +740,15 @@ V.edit = () => {
 
 /* ================= Router ================= */
 let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
+// Today's Gita sloka: day 0 is 2026-12-05 and the 365 slokas run in a loop, so none repeats within a year.
+const GITA_T = [["ధైర్యం", "Courage"], ["కర్తవ్యం", "Duty"], ["శాంతి", "Peace"], ["భక్తి", "Devotion"], ["ఆత్మనిగ్రహం", "Self-control"]];
+function gitaCard() {
+  if (typeof GITA === "undefined") return "";
+  const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
+  const [ref, th, sloka, meaning] = GITA[((day % GITA.length) + GITA.length) % GITA.length], [ch, v] = ref.split(".");
+  return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${L(GITA_T[th][0], GITA_T[th][1])}</small></div>
+    <div class="gita"><p class="gita-ref">${L(`శ్రీమద్భగవద్గీత · అధ్యాయం ${ch} · శ్లోకం ${v}`, `Bhagavad Gita · Chapter ${ch} · Verse ${v}`)}</p><div class="verse">${verseHtml(sloka)}</div><p class="gita-m">${esc(meaning)}</p></div></section>`;
+}
 function render(o = {}) {
   const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
   stopAS();
