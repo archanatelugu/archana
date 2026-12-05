@@ -667,17 +667,18 @@ V.home = () => {
 V.prof = () => {
   const p = prof(R.p); if (!p) return V.home();
   const sam = samState(p.id), ready = SAMAGRI.filter(x => sam[x.key]).length;
-  return `${bar(pName(p), `<button class="pill" data-a="cust" data-id="${esc(p.id)}" style="margin-right:6px">${I.edit} ${L("సవరించు", "Edit")}</button>`)}
+  return `${bar(pName(p), `<button class="icbtn" data-a="cust" data-id="${esc(p.id)}" aria-label="${L("పూజను సవరించు", "Edit Pooja")}">${I.edit}</button>`)}
   <main class="wrap narrow" id="pooja-overview" aria-label="${esc(pName(p))}">${tile(p, 0, 1)}
-    <div class="cta" id="pooja-actions"><button class="btn pri block" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play} ${L("పూజ ప్రారంభించు", "Start pooja")}</button><button class="btn block" data-a="read" data-id="${esc(p.id)}">${I.book} ${L("పూర్తి పాఠం", "Full text")}</button></div>
-    ${p.canPancho ? `<div class="seg pseg" role="group" aria-label="${L("పూజా విధం", "Pooja style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
-      return `<button class="opt${on ? " on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" aria-pressed="${on}"><b>${v ? L("పంచోపచార పూజ", "Panchopachara") : L("షోడశోపచార పూజ", "Shodashopachara")}</b><small>${v ? L("5 ఉపచారాలు", "5 upacharas") : L("16 ఉపచారాలు", "16 upacharas")} · ${mins({ steps: st })} ${L("ని.", "min")}</small></button>`; }).join("")}</div>` : ""}
-    <button class="tgl vtgl" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span class="tgl-t"><b>${L("విధానం, సూచనలు దాచు", "Hide procedure & notes")}</b><small>${L("రోజూ చేసేవారికి - మంత్రాలు మాత్రమే చూపిస్తుంది", "For daily practice - shows only the mantras")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
-    <p class="hint">${L("అడుగు అడుగుగా మార్గదర్శనం · ఘంటానాదం · నామార్చన లెక్కింపు · పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు", "Step-by-step guidance · bell · namarchana counter · the screen stays on during the pooja")}</p>
-    <section id="samagri" aria-label="${L("పూజా సామగ్రి", "Pooja items")}"><div class="sh"><h2>${L("పూజా సామగ్రి", "Pooja items")}</h2><small>${ready}/${SAMAGRI.length} ${L("సిద్ధం", "ready")}</small></div>
+    <div class="cta" id="pooja-actions"><button class="btn pri block" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play} ${L("పూజ ప్రారంభించు", "Start Pooja")}</button><button class="btn fullp" data-a="read" data-id="${esc(p.id)}">${I.book}<span>${L("పూర్తి పాఠం", "Full Pooja")}</span></button></div>
+    <div class="pset" id="pooja-settings">
+      ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
+        return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
+      <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
+    </div>
+    <section id="samagri" aria-label="${L("పూజా సామగ్రి", "Pooja items")}"><div class="sh"><h2>${L("పూజా సామగ్రి", "Pooja Items")}</h2><small>${ready}/${SAMAGRI.length} ${L("సిద్ధం", "Ready")}</small></div>
     <div class="sam">${SAMAGRI.map(x => `<button class="si${sam[x.key] ? " on" : ""}" data-a="sam" data-p="${esc(p.id)}" data-k="${x.key}" aria-pressed="${!!sam[x.key]}">${pic(SAM_IMG[x.key] || x.key)}<span>${esc(L(x.labelTe, SAM_EN[x.key] || x.labelTe))}</span></button>`).join("")}</div>
     </section>
-    <section id="pooja-order" aria-label="${L("పూజా క్రమం", "Pooja order")}"><div class="sh"><h2>${L("పూజా క్రమం", "Pooja order")}</h2><button class="pill" data-a="cust" data-id="${esc(p.id)}">${I.edit} ${p.builtIn ? L("విభాగం జోడించు", "Add section") : L("క్రమం మార్చు", "Change order")}</button></div>
+    <section id="pooja-order" aria-label="${L("పూజా క్రమం", "Pooja Order")}"><div class="sh"><h2>${L("పూజా క్రమం", "Pooja Order")}</h2><button class="pill" data-a="cust" data-id="${esc(p.id)}">${I.edit} ${p.builtIn ? L("విభాగం జోడించు", "Add Section") : L("క్రమం మార్చు", "Change Order")}</button></div>
     ${p.steps.length ? timeline(p) : `<p class="empty">${L("ఈ పూజలో విభాగాలు లేవు. పైన ✎ నొక్కి జోడించండి.", "This pooja has no sections yet. Tap ✎ above to add some.")}</p>`}</section>
     <div style="height:60px"></div></main>`;
 };
