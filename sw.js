@@ -12,7 +12,7 @@ const FILES = [
   "./fonts/Mandali-latin.woff2", "./fonts/Mandali-telugu.woff2",
   "./fonts/Ramabhadra-latin.woff2", "./fonts/Ramabhadra-telugu.woff2",
   "./fonts/SreeKrushnadevaraya-latin.woff2", "./fonts/SreeKrushnadevaraya-telugu.woff2",
-  "./audio/Harivarasanam.m4a"
+  "./audio/Harivarasanam.m4a", "./audio/bell-brass.m4a"
 ];
 
 // fetch every file fresh from the network (not the browser's HTTP cache) so a new version never mixes in old files

@@ -64,6 +64,10 @@ const AP_ICON = { light: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v
   dark: svg('<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>'),
   auto: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" style="fill:currentColor"/>') };
 const DARKQ = matchMedia("(prefers-color-scheme: dark)");
+// Bell choice (Settings). "temple" is made in the app; "brass" is a real Indian brass ghanta recording:
+// audio/bell-brass.m4a, cut from Wikimedia Commons "274316 the-very-real-horst ghanta-leather-mallet" (CC0, public domain).
+const BELLS = { temple: [["గుడి గంట", "Temple bell"], ["మృదువైన గుడి గంట నాదం", "A soft temple bell"]],
+  brass: [["ఇత్తడి ఘంట", "Brass ghanta"], ["నిజమైన ఇత్తడి ఘంట నాదం", "A real brass ghanta"]] };
 const modeOf = () => S.appear === "auto" ? (DARKQ.matches ? "dark" : "light") : S.appear;
 // గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
 const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", narasimha: "శ్రీ నరసింహ స్వామి", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", varahi: "వారాహీ దేవి", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
@@ -71,7 +75,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {}, bell: "temple" };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -80,6 +84,7 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
+  if (!BELLS[s.bell]) s.bell = "temple";
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
@@ -906,6 +911,7 @@ function settingsBody() {
   <p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
   ${gotraFields("")}
   </div></section>
+  <section class="sg"><h4 class="sg-h">${L("ఘంటానాదం", "Bell")}</h4><div class="apseg bellseg" role="radiogroup" aria-label="${L("ఘంటానాదం", "Bell")}">${Object.entries(BELLS).map(([k, b]) => `<button class="${S.bell === k ? "on" : ""}" data-a="bellpick" data-v="${k}" role="radio" aria-checked="${S.bell === k}">${I.bell}<b>${L(...b[0])}</b></button>`).join("")}</div></section>
   <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
   <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
@@ -951,10 +957,22 @@ function bellTone() {
 }
 // iPhone pauses web audio when the screen locks or the app is left, and reports "interrupted" (not only "suspended"):
 // if it is not running, replace it with a fresh one right inside the tap, so the bell rings mid-pooja too.
-function ring() {
+// the brass ghanta: fetched and decoded once, then played from memory (mixes with the song player).
+// Where fetching is not allowed (the app opened straight from a file), it falls back to a plain audio element.
+let BRASS = null, brassLoad = null, BRASS_EL = null;
+const loadBrass = () => brassLoad || (brassLoad = fetch("audio/bell-brass.m4a").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => BRASS = buf));
+function brassEl() { BRASS_EL = BRASS_EL || new Audio("audio/bell-brass.m4a"); BRASS_EL.currentTime = 0; BRASS_EL.play().catch(() => {}); }
+function brassTone() {
+  const play = () => { const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = BRASS; g.gain.value = .9; src.connect(g); g.connect(AC.destination); src.start(); };
+  if (BRASS) return play();
+  if (location.protocol === "file:") return brassEl();
+  loadBrass().then(play, () => { brassLoad = null; brassEl(); });
+}
+function ring(kind = S.bell) {
   try {
     if (!AC || AC.state !== "running") { try { AC && AC.close(); } catch (e) {} AC = newAC(); AC.resume(); }   // inside the tap, so iOS allows it
-    bellTone();
+    kind === "brass" ? brassTone() : bellTone();
   } catch (e) {}
   buzz(20);
   document.querySelectorAll(".bellbtn,.bigbell").forEach(b => { b.classList.remove("ringing"); void b.offsetWidth; b.classList.add("ringing"); });
@@ -1187,6 +1205,10 @@ const A = {
     $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
   },
   alt: el => { S.alt[el.dataset.id] = +el.dataset.v; save(); render({ keep: 1 }); },
+  bellpick: el => {                                    // choose the bell and hear it at once (no redraw, so the sheet keeps its scroll)
+    S.bell = el.dataset.v; save(); ring();
+    document.querySelectorAll('[data-a="bellpick"]').forEach(b => { const on = b.dataset.v === S.bell; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  },
   appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
