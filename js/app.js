@@ -1467,6 +1467,10 @@ function migrate() {                              // keep users' saved data vali
     if (ay.steps.includes("ashtottara-pathanam")) ay.steps = ay.steps.filter(x => x !== "ganapati-kumara-pooja");
     S.seen = [...(S.seen || []), "ganapati-merged"]; save();
   }
+  if (ay && !(S.seen || []).includes("kalasha-ayyappa")) {       // one-time: Ayyappa pooja has its own కలశారాధన (ends with the Ganapati pooja sankalpam)
+    ay.steps = ay.steps.map(x => x === "kalasha-pooja" ? "kalasha-pooja-ayyappa" : x);
+    S.seen = [...(S.seen || []), "kalasha-ayyappa"]; save();
+  }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
   for (const k of Object.keys(S.sec)) if (RENAMED[k] && !S.sec[RENAMED[k]]) { S.sec[RENAMED[k]] = S.sec[k]; delete S.sec[k]; }
