@@ -733,15 +733,23 @@ body.nvf-on{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.nvf-heap i.new{animation:none}}
 /* No zoom anywhere: pinch and double-tap zoom off (text size is set in Settings / A− A+) */
 html{touch-action:pan-x pan-y}
-.gita{--gc:#D9480F;display:grid;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--gc) 30%,var(--line));box-shadow:0 22px 46px -28px color-mix(in srgb,var(--gc) 75%,transparent),var(--shadow)}
-.gita-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:56px;min-height:250px;padding:12px 12px 14px;color:#fff;background:#2a1a10}
-.gita-hero img{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 2%}
-.gita-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,6,2,.38),transparent 22%,transparent 36%,rgba(14,6,2,.74) 64%,rgba(14,6,2,.93));pointer-events:none}
-.gita-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gita-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--gc);color:#fff;font-family:var(--f-disp);font-size:16px;line-height:1.2;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 10px 24px -8px var(--gc)}
+/* Today's Gita sloka: the wide sunrise picture (Krishna & Arjuna on the right, open sky on the left) is the card itself.
+   Phone: banner with the sloka over its lower edge, meaning in a strip below. Wide: sloka and meaning on the sky. */
+.gita{--gc:#D9480F;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(96px,1fr) auto auto;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid color-mix(in srgb,var(--gc) 30%,var(--line));box-shadow:0 22px 46px -28px color-mix(in srgb,var(--gc) 75%,transparent),var(--shadow);isolation:isolate}
+.gita>img{grid-area:1/1/4/2;position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:72% 18%;background:#E8A04A}
+.gita::before{content:"";grid-area:1/1/4/2;position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,8,0,.3),transparent 24%,transparent 46%,rgba(20,8,0,.72) 72%,rgba(20,8,0,.9));pointer-events:none}
+.gita-top{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0}
+.gita-tag{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--gc);color:#fff;font-family:var(--f-disp);font-size:16px;line-height:1.2;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 10px 24px -8px var(--gc)}
 .gita-tag i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;font-style:normal;font-size:16px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.gita-ref{padding:6px 11px;border-radius:999px;background:rgba(12,5,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22);font-size:12.5px;white-space:nowrap}
-.gita-v{font-family:var(--f-read);font-size:clamp(15px,4.3vw,21px);line-height:1.7;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.65);overflow-wrap:anywhere}
+.gita-ref{display:block;margin-bottom:2px;font-family:var(--f-ui);font-size:12.5px;letter-spacing:.04em;color:#FFD27A}
+.gita-v{grid-area:3/1;padding:0 14px 14px;color:#fff;font-family:var(--f-read);font-size:clamp(15px,4.3vw,21px);line-height:1.7;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.7);overflow-wrap:anywhere}
 .gita-v .vl{display:block}.gita-v .gap{display:block;height:.4em}.gita-v .dd{color:#FFD27A;font-weight:400}
-.gita-msg{margin:0;padding:13px 18px 15px;font-size:16px;line-height:1.75;color:var(--ink);border-top:3px solid var(--gc);background:color-mix(in srgb,var(--gc) 8%,var(--card))}
-@media (min-width:760px){.gita{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.gita-hero{min-height:360px}.gita-hero img{object-position:50% 6%}.gita-msg{display:flex;align-items:center;padding:24px 28px;font-size:18px;border-top:0;border-left:3px solid var(--gc)}}
+.gita-msg{grid-area:4/1;margin:0;padding:13px 18px 15px;font-size:16px;line-height:1.75;color:var(--ink);border-top:3px solid var(--gc);background:color-mix(in srgb,var(--gc) 8%,var(--card))}
+@media (min-width:760px){
+  .gita{grid-template-columns:minmax(0,11fr) minmax(0,9fr);grid-template-rows:auto 1fr auto auto 1fr;min-height:400px}
+  .gita>img{grid-area:1/1/6/3;object-position:70% 12%}
+  .gita::before{grid-area:1/1/6/3;background:linear-gradient(90deg,rgba(20,8,0,.86),rgba(20,8,0,.66) 34%,rgba(20,8,0,.18) 56%,transparent 66%),linear-gradient(180deg,rgba(20,8,0,.25),transparent 30%)}
+  .gita-top{grid-area:1/1/2/3;padding:16px 18px 0}
+  .gita-v{grid-area:3/1;padding:0 28px;text-align:left;font-size:21px}
+  .gita-msg{grid-area:4/1;margin:18px 28px 0;padding:2px 0 2px 16px;background:none;border-top:0;border-left:3px solid var(--gc);color:rgba(255,255,255,.94);font-size:17.5px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+}

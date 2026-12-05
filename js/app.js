@@ -751,10 +751,9 @@ function gitaCard() {
   if (typeof GITA === "undefined") return "";
   const g = gitaToday();
   return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${g.i + 1} / ${GITA.length}</small></div>
-    <article class="gita" style="--gc:${g.th[3]}">
-      <div class="gita-hero"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
-        <div class="gita-top"><span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span><span class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</span></div>
-        <div class="gita-v">${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div></div>
+    <article class="gita" style="--gc:${g.th[3]}"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
+      <div class="gita-top"><span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span></div>
+      <div class="gita-v"><small class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</small>${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
       <p class="gita-msg">${esc(g.meaning)}</p>
     </article></section>`;
 }
