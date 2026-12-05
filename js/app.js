@@ -757,15 +757,8 @@ function gitaCard() {
         <span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span>
         <figcaption class="gita-cap"><small>${L("శ్రీమద్భగవద్గీత", "Srimad Bhagavad Gita")} · ${GITA_CH[g.ch - 1]}</small><b>${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</b></figcaption></figure>
       <div class="gita-body"><div class="verse gita-v">${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
-        <div class="gita-msg"><small>☀️ ${L("నేటి సందేశం", "Today's message")}</small><p>${esc(g.meaning)}</p></div>
-        <div class="gita-f"><span>${L("రేపు మరో కొత్త శ్లోకం", "A new sloka tomorrow")}</span><button class="pill" data-a="gshare">${L("📤 పంచుకోండి", "📤 Share")}</button></div></div>
+        <p class="gita-msg">${esc(g.meaning)}</p></div>
     </article></section>`;
-}
-async function shareGita() {
-  const g = gitaToday(), text = `📖 ${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")} - ${L(`అధ్యాయం ${g.ch}, శ్లోకం ${g.v}`, `Chapter ${g.ch}, Verse ${g.v}`)}\n\n${g.sloka.replace(/\|\|/g, "॥").replace(/\|/g, "।")}\n\n${g.meaning}\n\n- ${L("అర్చన", "Archana")}`;
-  try { if (navigator.share) { await navigator.share({ title: L("నేటి గీతా శ్లోకం", "Today's Gita sloka"), text }); return; } } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(text); toast(L("శ్లోకం కాపీ అయింది - ఎక్కడైనా పేస్ట్ చేయండి", "Sloka copied - paste it anywhere")); }
-  catch (e) { ask({ t: L("నేటి గీతా శ్లోకం", "Today's Gita sloka"), m: L("కాపీ చేసి పంచుకోండి", "Copy and share"), input: text, ok: L("సరే", "OK") }); }
 }
 function render(o = {}) {
   const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
@@ -1040,7 +1033,6 @@ const A = {
   pasu: () => $("#pasu-today")?.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }),
   pday: el => showPanchDay(+el.dataset.d),
   pshare: () => sharePanch(),
-  gshare: () => shareGita(),
   loc: () => askLoc(),
   back, home: () => go({ v: "home" }),
   prof: el => nav(() => go({ v: "prof", p: el.dataset.id })),
