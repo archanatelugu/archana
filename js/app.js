@@ -59,7 +59,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0 };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, hideVidhi: false };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -98,8 +98,11 @@ function applyPrefs() {
 }
 
 /* ================= Content model ================= */
+// Time for a step, from its own text: ~15 s for the action + recitation at ~8 letters a second; a namarchana link counts 4 min.
+const recSec = bl => 15 + bl.reduce((a, [t, x]) => a + (t === "read" ? 240 : t === "vidhi" || t === "note" ? 0 : String(x).replace(/\s+/g, "").length / 8), 0);
+const withTime = o => { const sx = recSec(o.b); return { ...o, sx, m: Math.max(1, Math.round(sx / 60)) }; };
 const GROUP = {}, BASE = {};
-SECTIONS.forEach(g => { GROUP[g.id] = g; g.subs.forEach(s => BASE[s.id] = { ...s, g: g.id }); });
+SECTIONS.forEach(g => { GROUP[g.id] = g; g.subs.forEach(s => BASE[s.id] = withTime({ ...s, g: g.id })); });
 GROUP.custom = { id: "custom", t: "సొంత విభాగాలు", subs: [] };
 const GROUP_EN = { custom: "My own sections", purvanga: "Purvanga Pooja", pradhana: "Pradhana Pooja & Shodashopacharas", ashtottara: "Ashtottara Shatanamavalis",
   "stotra-parayanam": "Stotra Parayanam", uttaranga: "Uttaranga Pooja, Harati & Kshamaprarthana", dhanurmasa: "Dhanurmasa Vratam & Goda Kalyanam" };
@@ -119,8 +122,8 @@ function prune() {
 prune();
 function sec(id) {
   const b = BASE[id], o = S.sec[id];
-  if (b) return o ? { ...b, t: o.t, b: o.b, edited: 1 } : b;
-  if (o) return { id, t: o.t, en: "", m: o.m || 3, b: o.b, g: "custom", custom: 1 };
+  if (b) return o ? withTime({ ...b, t: o.t, b: o.b, edited: 1 }) : b;
+  if (o) return withTime({ id, t: o.t, en: "", b: o.b, g: "custom", custom: 1 });
   return null;
 }
 const allSecs = () => [...Object.keys(BASE), ...Object.keys(S.sec).filter(id => !BASE[id])].filter(isOpen).map(sec);
@@ -191,7 +194,7 @@ function profiles(all) {
 }
 const prof = (id, all) => profiles(all).find(p => p.id === id);
 function setProf(p) { const { builtIn, ...r } = p; S.prof[p.id] = r; save(); }
-const mins = p => p.steps.reduce((a, id) => a + (sec(id).m || 2), 0);
+const mins = p => Math.max(1, Math.round(p.steps.reduce((a, id) => a + sec(id).sx, 0) / 60));
 
 // English mode: built-in section titles and pooja names from TITLES_EN / PROFILES_EN (data.js). Anything the user edited keeps their own text.
 const secTitle = s => dispTitle(S.lang === "en" && !s.edited && !s.custom && TITLES_EN[s.id] || s.t);
@@ -268,6 +271,8 @@ function namavali(text, key) {
       const i = k++; return `<li class="${i < done ? "on" : ""}${(i + 1) % 10 ? "" : " ten"}" data-i="${i}"><span class="nv-n">${i + 1}</span><span class="nv-t">${esc(x.n)}</span></li>`;
     }).join("")}</ol></div>`;
 }
+// "… (ఉదయం)" / "… (సాయంత్రం)" line pairs (naivedyam parishechanam): show only the one for now - morning until 3 pm.
+const dayLine = t => t.replace(/(.+?)\s*\(ఉదయం\)\s*(?:\/|\n)\s*(.+?)\s*\(సాయంత్రం\)([ \t|]*)/g, (m, am, pm, end) => (new Date().getHours() < 15 ? am : pm) + end);
 function blocks(s) {
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
@@ -278,8 +283,13 @@ function blocks(s) {
       const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
       return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}">${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">🌸</span></button>`;
     }
-    if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>`;
-    if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
+    if (type === "vidhi") return S.hideVidhi
+      ? `<details class="vidhi mini"><summary><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${L("చూడండి", "Show")}</summary>${esc(text)}</details>`
+      : `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>`;
+    text = dayLine(text);
+    if (type === "note") return S.hideVidhi
+      ? `<details class="note mini"><summary><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${L("చూడండి", "Show")}</summary>${esc(text)}</details>`
+      : `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
       const p = panchToday(), ln = text.split("\n"), head = /^పూర్వోక్త/.test(ln[0]) ? ln.shift() : "";
       const me = S.gotra || S.nama
@@ -665,7 +675,7 @@ V.rit = dir => {
   S.session.i = i; save();
   const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam";
   return `<div class="rit" id="pooja-steps"><header class="rit-top" id="step-header"><div class="rit-row"><button class="icbtn" data-a="back" aria-label="${L("పూజ నుండి బయటకు", "Leave the pooja")}">${I.close}</button>
-    <div class="rit-meta"><b>${esc(pName(p))}</b>${esc(grpT(s.g))} · ${i + 1} / ${n}</div><button class="icbtn" data-a="edit" data-id="${esc(s.id)}" aria-label="${L("ఈ అడుగును సవరించు", "Edit this step")}">${I.edit}</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
+    <div class="rit-meta"><b>${esc(pName(p))}</b>${esc(grpT(s.g))} · ${i + 1} / ${n}</div>${fsBtns()}<button class="icbtn" data-a="edit" data-id="${esc(s.id)}" aria-label="${L("ఈ అడుగును సవరించు", "Edit this step")}">${I.edit}</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
   <main class="rit-body${dir ? " in-" + dir : ""}" id="step-content" aria-label="${esc(d.title)}">
     <div class="sh1">${aarti ? AARTI(GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${d.n ? `<span class="badge">${L("షోడశోపచారం", "Shodashopachara")} · ${d.n}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
@@ -750,7 +760,7 @@ function gitaToday() {
 function gitaCard() {
   if (typeof GITA === "undefined") return "";
   const g = gitaToday();
-  return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2><small>${g.i + 1} / ${GITA.length}</small></div>
+  return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2></div>
     <article class="gita" style="--gc:${g.th[3]}"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
       <div class="gita-top"><span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span></div>
       <div class="gita-v"><small class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</small>${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
@@ -828,6 +838,7 @@ function settingsBody() {
   <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
     <span class="gcur-t"><b>${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}</b><small>${L("మీ గర్భగుడిలో కొలువుదీరిన దైవం", "The deity in your sanctum")}</small></span><span class="gcur-c">${L("మార్చండి ›", "Change ›")}</span></button>
   <p class="lab">${L("భాష", "Language")}</p><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
+  <p class="lab">${L("పూజా విధానం", "Pooja procedure")}</p><button class="tgl" data-a="vidhi" role="switch" aria-checked="${!!S.hideVidhi}"><span class="tgl-t"><b>${L("విధానం దాచు", "Hide procedure")}</b><small>${L("రోజూ చేసేవారికి - మంత్రాలు మాత్రమే; విధానం, సూచనలు తాకితే కనిపిస్తాయి", "For daily practice - only the mantras; tap to see the procedure and notes")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
   <p class="lab">${L("పఠన లిపి", "Reading font")}</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${L(n, FONTS_EN[k])}</small></button>`).join("")}</div>
   <p class="lab">${L("అక్షర పరిమాణం", "Text size")} <span id="fsv">${S.size}</span></p><input type="range" min="16" max="34" value="${S.size}" data-s="size" aria-label="${L("అక్షర పరిమాణం", "Text size")}">
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
@@ -913,6 +924,8 @@ function stopAS() { if (!AS) return; cancelAnimationFrame(AS.raf); AS = null; up
 const holdAS = () => { if (!AS) return; AS.hold = true; clearTimeout(holdAS.t); holdAS.t = setTimeout(() => { if (AS) AS.hold = false; }, 1500); };
 addEventListener("wheel", holdAS, { passive: true });
 
+// Phone "go to poojas" pill: shows after a little scroll, hides once the poojas section is on screen.
+function cueSync() { const pj = document.getElementById("poojas"); document.body.classList.toggle("cue-on", R.v === "home" && scrollY > 40 && !!pj && pj.getBoundingClientRect().top > innerHeight * .7); }
 let scrollQueued = false;
 function onScroll() {
   if (scrollQueued) return; scrollQueued = true;
@@ -920,7 +933,7 @@ function onScroll() {
     scrollQueued = false;
     if (R.v === "home") {
       document.body.style.setProperty("--hp", Math.min(1, scrollY / (innerHeight * .8)).toFixed(3));
-      document.body.classList.toggle("past-hero", scrollY > innerHeight * .15);
+      cueSync();
     }
     const p = $("#prog"); if (!p) return;
     const h = document.documentElement.scrollHeight - innerHeight;
@@ -933,7 +946,7 @@ function onScroll() {
 let IO = null, IOL = null;
 function motion(v) {
   IO && IO.disconnect(); IOL && IOL.disconnect();
-  document.body.style.setProperty("--hp", 0); document.body.classList.toggle("past-hero", scrollY > innerHeight * .15);
+  document.body.style.setProperty("--hp", 0); cueSync();
   if (RM || !("IntersectionObserver" in window)) return;
   IO = new IntersectionObserver(es => {
     es.filter(e => e.isIntersecting).forEach((e, k) => { e.target.style.setProperty("--i", k); e.target.classList.add("in"); IO.unobserve(e.target); });
@@ -1080,6 +1093,7 @@ const A = {
     save(); ED = null; back();
   },
   settings: () => sheet(L("అమరికలు", "Settings"), settingsBody()),
+  vidhi: () => { S.hideVidhi = !S.hideVidhi; save(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
