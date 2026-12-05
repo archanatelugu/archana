@@ -147,7 +147,7 @@ const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
   [/^dhanur-krishna/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
   [/ganesha|ganapati/, "ganesha"], [/prarthana-guru/, "saraswati"],
-  [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|saranalu|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
+  [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|saranalu|mala|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
   [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"],
   [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
