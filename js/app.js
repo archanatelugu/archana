@@ -767,12 +767,25 @@ function gitaCard() {
       <p class="gita-msg">${esc(g.meaning)}</p>
     </article></section>`;
 }
+// Long compound names (ఓం శైలేంద్రతనుజోత్సంగఖేలనోత్సుకమానసాయ నమః): shrink the text until its longest word fits a line,
+// so words never break in the middle; only below the minimum size does it fall back to wrapping anywhere.
+function fitWords(el, min) {
+  el.style.fontSize = ""; el.style.overflowWrap = "normal";
+  let f = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && f > min) el.style.fontSize = (f -= 1) + "px";
+  el.style.overflowWrap = "";
+}
+function fitNames() {
+  document.querySelectorAll(".nv-t,.nvf-next").forEach(e => fitWords(e, 12));
+  document.querySelectorAll(".nvf-name").forEach(e => fitWords(e, 18));
+}
 function render(o = {}) {
   const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
   stopAS();
   const v = V[R.v] ? R.v : "home";
   document.body.dataset.view = v;
   $("#app").innerHTML = V[v](o.dir);
+  fitNames();
   if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); }
   else scrollTo(0, 0);
   wake(v === "rit" || v === "read" || v === "sec");
@@ -1106,7 +1119,7 @@ const A = {
   xsheet: () => $("#sheet").close(),
   theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
-  fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
+  fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
   sam: el => {
     const st = samState(el.dataset.p), k = el.dataset.k; st[k] = !st[k]; save(); buzz(8);
     el.classList.toggle("on", st[k]); el.setAttribute("aria-pressed", st[k]);
@@ -1162,7 +1175,7 @@ document.addEventListener("input", e => {
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
-  else if (ds.s === "size") { S.size = +el.value; applyPrefs(); $("#fsv").textContent = S.size + "px"; save(); }
+  else if (ds.s === "size") { S.size = +el.value; applyPrefs(); fitNames(); $("#fsv").textContent = S.size + "px"; save(); }
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
 });
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
@@ -1292,6 +1305,7 @@ function nvDraw() {
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
       <span class="nvf-pace" role="group" aria-label="${L("వేగం", "Speed")}">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}${L("సె", "s")}</button>`).join("")}</span></div>`;
+  fitNames();
 }
 // Moving between names updates just the number, name, next name, ring and heap (no full redraw), with a soft cross-fade.
 function nvShow(i, d) {
@@ -1300,7 +1314,7 @@ function nvShow(i, d) {
   $(".nvf-no").textContent = i + 1;
   $(".nvf-ring").style.setProperty("--p", i / n); $(".nvf-ring>span").innerHTML = `${i}<small>/${n}</small>`;
   $('#nvf [data-a="nvundo"]').disabled = !i;
-  nm.textContent = NVF.list[i]; nx.textContent = i + 1 < n ? NVF.list[i + 1] : L("చివరి నామం", "Last name");
+  nm.textContent = NVF.list[i]; nx.textContent = i + 1 < n ? NVF.list[i + 1] : L("చివరి నామం", "Last name"); fitNames();
   if (!RM) { nm.animate([{ opacity: 0, transform: `translateY(${d > 0 ? 10 : -10}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
     nx.animate([{ opacity: 0 }, { opacity: .7 }], { duration: 300 }); }
   if (d > 0 && i <= 80) hp.insertAdjacentHTML("beforeend", heap(i, i - 1));
