@@ -1,3 +1,3 @@
 // The one place to bump for a release: year.month.day.NN (NN = that day's release count, two digits).
 // The app shows it (footer, settings, contact mail) and sw.js names its offline cache after it, so a new value = phones update.
-const RELEASE = { v: "2026.12.05.46", note: "Paintings step aside while doing a pooja or reading" };
+const RELEASE = { v: "2026.12.05.47", note: "Fix: bell rings on iPhone mid-pooja after the screen sleeps" };

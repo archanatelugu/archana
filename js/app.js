@@ -940,16 +940,21 @@ function results(q) {
 
 /* ================= Sound, wake-lock, auto-scroll ================= */
 let AC = null;
+const newAC = () => new (window.AudioContext || window.webkitAudioContext)();
+function bellTone() {
+  const t = AC.currentTime, out = AC.createGain(); out.gain.value = 0.22; out.connect(AC.destination);
+  [[1, 1, 3.6], [2.76, .45, 2.2], [5.4, .22, 1.4], [8.93, .1, .9], [.5, .28, 4]].forEach(([r, a, dur]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = 540 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
+  });
+}
+// iPhone pauses web audio when the screen locks or the app is left, and reports "interrupted" (not only "suspended"):
+// if it is not running, replace it with a fresh one right inside the tap, so the bell rings mid-pooja too.
 function ring() {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
-    const t = AC.currentTime, out = AC.createGain(); out.gain.value = 0.22; out.connect(AC.destination);
-    [[1, 1, 3.6], [2.76, .45, 2.2], [5.4, .22, 1.4], [8.93, .1, .9], [.5, .28, 4]].forEach(([r, a, dur]) => {
-      const o = AC.createOscillator(), g = AC.createGain();
-      o.frequency.value = 540 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
-    });
+    if (!AC || AC.state !== "running") { try { AC && AC.close(); } catch (e) {} AC = newAC(); AC.resume(); }   // inside the tap, so iOS allows it
+    bellTone();
   } catch (e) {}
   buzz(20);
   document.querySelectorAll(".bellbtn,.bigbell").forEach(b => { b.classList.remove("ringing"); void b.offsetWidth; b.classList.add("ringing"); });
