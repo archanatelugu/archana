@@ -669,7 +669,7 @@ V.prof = () => {
   const sam = samState(p.id), ready = SAMAGRI.filter(x => sam[x.key]).length;
   return `${bar(pName(p), `<button class="icbtn" data-a="cust" data-id="${esc(p.id)}" aria-label="${L("పూజను సవరించు", "Edit Pooja")}">${I.edit}</button>`)}
   <main class="wrap narrow" id="pooja-overview" aria-label="${esc(pName(p))}">${tile(p, 0, 1)}
-    <div class="cta" id="pooja-actions"><button class="btn pri block" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play} ${L("పూజ ప్రారంభించు", "Start Pooja")}</button><button class="btn fullp" data-a="read" data-id="${esc(p.id)}">${I.book}<span>${L("పూర్తి పాఠం", "Full Pooja")}</span></button></div>
+    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.list}<b>${L("దశలవారీగా", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా చదవండి", "One step at a time")}</small></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}>${I.play}<b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("ఆటో-స్క్రోల్‌తో ఒకే పేజీలో", "Full page with auto-scroll")}</small></button></div>
     <div class="pset" id="pooja-settings">
       ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
         return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
@@ -1079,7 +1079,7 @@ const A = {
   prof: el => nav(() => go({ v: "prof", p: el.dataset.id })),
   start: el => nav(() => { const pid = el.dataset.id, i = +(el.dataset.i || 0); if (!S.session || S.session.pid !== pid) S.session = { pid, i, start: Date.now() }; go({ v: "rit", p: pid, i }); }),
   resume: () => go({ v: "rit", p: S.session.pid, i: S.session.i }),
-  read: el => go({ v: "read", p: el.dataset.id }),
+  read: el => { const id = el.dataset.id; go({ v: "read", p: id }); setTimeout(() => { if (R.v === "read" && R.p === id && !AS) startAS(); }, 3000); },   // Read Along: auto-scroll begins after 3 s
   sec: el => nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }),
   edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
   cust: el => go({ v: "cust", p: el.dataset.id }),
