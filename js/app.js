@@ -60,7 +60,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, noVidhi: {}, pancho: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, noVidhi: {}, pancho: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -73,6 +73,7 @@ function sanitize(x) {
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
   if (!Array.isArray(s.done)) s.done = [];
   if (!Array.isArray(s.recent)) s.recent = [];
+  if (!Array.isArray(s.rq)) s.rq = [];
   if (!Array.isArray(s.pinned)) s.pinned = [];
   if (!(GODS[s.deity] || (s.deity === "own" && /^data:image\//.test(s.deityImg)))) s.deity = "venkateswara";
   if (s.deity !== "own") s.deityImg = "";
@@ -898,7 +899,7 @@ function results(q) {
     }
     return `<button class="res" data-a="sec" data-id="${esc(s.id)}">${art(s.id)}<span class="res-t"><small>${esc(grpT(s.g))}</small><b>${esc(secTitle(s).title)}</b>${snip ? `<p>${snip}</p>` : ""}</span></button>`;
   };
-  if (!q) return Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(grpT(g.id))}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
+  if (!q) return (S.rq.length ? `<p class="lab">${L("ఇటీవలి వెతుకులు", "Recent searches")}<button data-a="rqclear">${L("తొలగించు", "Clear")}</button></p><div class="rq">${S.rq.map(x => `<button class="pill" data-a="rq" data-q="${esc(x)}">${I.search} ${esc(x)}</button>`).join("")}</div>` : "") + Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(grpT(g.id))}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
   const words = q.split(/\s+/);
   const hits = list.map(s => ({ s, title: (s.t + " " + (s.en || "")).toLowerCase(), body: s.b.map(b => b[1]).join(" ").toLowerCase() }))
     .filter(x => words.every(w => x.title.includes(w) || x.body.includes(w)))
@@ -1084,7 +1085,10 @@ const A = {
   start: el => nav(() => { const pid = el.dataset.id, i = +(el.dataset.i || 0); if (!S.session || S.session.pid !== pid) S.session = { pid, i, start: Date.now() }; go({ v: "rit", p: pid, i }); }),
   resume: () => go({ v: "rit", p: S.session.pid, i: S.session.i }),
   read: el => { const id = el.dataset.id; go({ v: "read", p: id }); setTimeout(() => { if (R.v === "read" && R.p === id && !AS) startAS(); }, 3000); },   // Read Along: auto-scroll begins after 3 s
-  sec: el => nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }),
+  rq: el => { const q = $("#q"); q.value = el.dataset.q; $("#res").innerHTML = results(q.value); },
+  rqclear: () => { S.rq = []; save(); $("#res").innerHTML = results(""); },
+  sec: el => nav(() => { const id = el.dataset.id, q = $("#sheet").open && $("#q")?.value.trim();   // a search that led somewhere is kept
+    if (q) S.rq = [q, ...S.rq.filter(x => x !== q)].slice(0, 8); S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }),
   edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
   cust: el => go({ v: "cust", p: el.dataset.id }),
   async newprof() {
