@@ -71,7 +71,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -82,7 +82,7 @@ function sanitize(x) {
   if (s.lang !== "en") s.lang = "te";
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
-  for (const k of ["prof", "sec", "sam", "noVidhi", "pancho"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
+  for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
   if (!Array.isArray(s.done)) s.done = [];
   if (!Array.isArray(s.recent)) s.recent = [];
   if (!Array.isArray(s.rq)) s.rq = [];
@@ -300,9 +300,14 @@ const dayLine = t => t.replace(/(.+?)\s*\(ఉదయం\)\s*(?:\/|\n)\s*(.+?)\s*\
 const panchoText = t => t.replace(/ధ్యాన\s*ఆవాహనాది\s*షోడశోపచార\s*పూజాం/g, "ధ్యానాది పంచోపచార పూజాం");
 const panchoGrp = (t, on) => on ? t.replace("షోడశోపచారాలు", "పంచోపచారాలు").replace("Shodashopacharas", "Panchopacharas") : t;
 const isPancho = p => !!(p && p.canPancho && S.pancho[p.id]);
+// Steps that offer a choice of songs: the user picks one and only that stotra block shows (remembered per step).
+const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Jaya Shabareesha Hare"], ["శంకరాయ మంగళం", "Shankaraya Mangalam"]] };
 function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
-  return (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
+  const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0; let si = -1;
+  const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("పాట ఎంచుకోండి", "Choose the song")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}"><b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
+  return altBar + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
+    if (alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
       const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
@@ -1176,6 +1181,7 @@ const A = {
     S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames();
     $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
   },
+  alt: el => { S.alt[el.dataset.id] = +el.dataset.v; save(); render({ keep: 1 }); },
   appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },

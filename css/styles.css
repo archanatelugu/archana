@@ -886,3 +886,4 @@ html{touch-action:pan-x pan-y}
 .fsz button{min-height:44px;border-radius:999px;background:var(--card);color:var(--acc);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:var(--shadow)}
 .fsz button:disabled{opacity:.4;box-shadow:none}
 .fsz output{min-width:64px;text-align:center;font-family:var(--f-lat);font-size:18px;font-weight:600;color:var(--ink)}
+.altseg{grid-template-columns:repeat(2,1fr);margin:6px 0 14px}.altseg b{font-size:14.5px}
