@@ -147,7 +147,7 @@ const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
   [/^dhanur-krishna/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
   [/ganesha|ganapati/, "ganesha"], [/prarthana-guru/, "saraswati"],
-  [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
+  [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|saranalu|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
   [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"],
   [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
@@ -1470,6 +1470,10 @@ function migrate() {                              // keep users' saved data vali
   if (ay && !(S.seen || []).includes("kalasha-ayyappa")) {       // one-time: Ayyappa pooja has its own కలశారాధన (ends with the Ganapati pooja sankalpam)
     ay.steps = ay.steps.map(x => x === "kalasha-pooja" ? "kalasha-pooja-ayyappa" : x);
     S.seen = [...(S.seen || []), "kalasha-ayyappa"]; save();
+  }
+  if (ay && !(S.seen || []).includes("saranalu-split")) {        // one-time: శరణాలు now a step of their own, right after శరణుఘోష
+    const k = ay.steps.indexOf("ayyappa-saranu-ghosha"); if (k >= 0 && !ay.steps.includes("ayyappa-saranalu")) ay.steps.splice(k + 1, 0, "ayyappa-saranalu");
+    S.seen = [...(S.seen || []), "saranalu-split"]; save();
   }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
