@@ -54,13 +54,24 @@ const FONTS = {
 const THEMES = { brahma: "బ్రహ్మ", vishnu: "విష్ణు", shiva: "శివ" };
 const THEMES_EN = { brahma: "Brahma", vishnu: "Vishnu", shiva: "Shiva" };
 const thName = k => L(THEMES[k], THEMES_EN[k]);
+// Appearance: every theme has a light and a dark version. Auto follows the device's dark mode (phones and desktop browsers alike).
+// New users start on Auto; users from before this setting keep the look their theme had (Vishnu dark, Brahma and Shiva light).
+const THEME_MODE = { brahma: "light", vishnu: "dark", shiva: "light" };
+const APPEAR = { light: ["లేత", "Light", "ఎప్పుడూ లేత రంగులు, పగటి వెలుగులో స్పష్టంగా", "Always light, clear in daylight"],
+  dark: ["ముదురు", "Dark", "ఎప్పుడూ ముదురు రంగులు, రాత్రి పూజకు కళ్ళకు హాయిగా", "Always dark, easy on the eyes at night"],
+  auto: ["ఆటో", "Auto", "మీ పరికరం లేత / ముదురు సెట్టింగ్‌ను బట్టి తానే మారుతుంది", "Follows your device's light or dark setting"] };
+const AP_ICON = { light: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+  dark: svg('<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>'),
+  auto: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" style="fill:currentColor"/>') };
+const DARKQ = matchMedia("(prefers-color-scheme: dark)");
+const modeOf = () => S.appear === "auto" ? (DARKQ.matches ? "dark" : "light") : S.appear;
 // గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
 const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", narasimha: "శ్రీ నరసింహ స్వామి", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", varahi: "వారాహీ దేవి", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
 const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayaka: "Mooshika Vahana Ganapati", shiva: "Shiva", vishnu: "Sri Maha Vishnu", narasimha: "Sri Narasimha Swamy", lakshmi: "Mahalakshmi", rama: "Sri Rama", krishna: "Sri Krishna", hanuman: "Hanuman", durga: "Durga Devi", saraswati: "Saraswati Devi", gayatri: "Gayatri Devi", ayyappa: "Ayyappa", subrahmanya: "Subrahmanya Swamy", surya: "Surya Bhagavan", brahma: "Brahma", dattatreya: "Dattatreya", goda: "Goda Devi", saibaba: "Sai Baba", varahi: "Varahi Devi", shankara: "Adi Shankaracharya", ramanuja: "Ramanujacharya", madhva: "Madhvacharya", vyasa: "Veda Vyasa", valmiki: "Valmiki Maharshi", chaitanya: "Chaitanya Mahaprabhu", ramakrishna: "Ramakrishna Paramahamsa" };
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, noVidhi: {}, pancho: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -69,6 +80,7 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
+  if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
   if (!Array.isArray(s.done)) s.done = [];
@@ -92,6 +104,7 @@ const L = (te, en) => S.lang === "en" ? en : te;
 function applyPrefs() {
   const root = document.documentElement;
   root.dataset.theme = THEMES[S.theme] ? S.theme : "brahma";
+  root.dataset.mode = modeOf();
   root.lang = S.lang;
   staticLabels();
   root.style.setProperty("--fs", S.size + "px");
@@ -870,7 +883,10 @@ function setDeity(k, img = "") {
   $("#sheet").close(); toast(`🙏 ${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
 }
 function settingsBody() {
-  return `<p class="lab" style="margin-top:4px">${L("వర్ణ శైలి", "Colour theme")}</p><div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
+  return `<p class="lab" style="margin-top:4px">${L("వర్ణ శైలి", "Colour theme")}</p><div class="look">
+    <div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}" data-mode="${modeOf()}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
+    <div class="apseg" role="radiogroup" aria-label="${L("రూపం", "Appearance")}">${Object.keys(APPEAR).map(k => `<button class="${S.appear === k ? "on" : ""}" data-a="appear" data-v="${k}" role="radio" aria-checked="${S.appear === k}">${AP_ICON[k]}<b>${L(APPEAR[k][0], APPEAR[k][1])}</b></button>`).join("")}</div>
+    <p class="aphint" aria-live="polite">${L(APPEAR[S.appear][2], APPEAR[S.appear][3])}</p></div>
   <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
     <span class="gcur-t"><b>${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}</b><small>${L("మీ గర్భగుడిలో కొలువుదీరిన దైవం", "The deity in your sanctum")}</small></span><span class="gcur-c">${L("మార్చండి ›", "Change ›")}</span></button>
   <p class="lab">${L("భాష", "Language")}</p><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
@@ -1146,6 +1162,7 @@ const A = {
   goto: el => nav(() => { const id = prof(R.p).steps[+el.dataset.i]; document.getElementById("s-" + id)?.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }),
   xsheet: () => $("#sheet").close(),
   theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
   sam: el => {
@@ -1286,9 +1303,11 @@ function tourSync() {
   const b = $("#tour-next"); if (b) { b.textContent = last ? L("ప్రారంభిద్దాం 🙏", "Let's begin 🙏") : L("తదుపరి", "Next"); b.dataset.a = last ? "tourdone" : "tournext"; }
 }
 // Lotus splash: the completion lotus blooms briefly while the app opens.
+// Splash deepam: the logo's diya (maroon bowl, gold rim, orange flame) lit in front of the lotus.
+const SP_DIYA = `<svg class="sp-dp sp-ld" viewBox="10 8 44 44" aria-hidden="true"><defs><linearGradient id="spfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25A"/><stop offset="1" stop-color="#F08A1C"/></linearGradient><linearGradient id="spbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3202F"/><stop offset="1" stop-color="#7A1020"/></linearGradient></defs><g class="fl"><path d="M32 10c-6 8-8 13-8 17.5a8 8 0 0 0 16 0C40 23 38 18 32 10z" fill="url(#spfl)"/><path d="M32 19c-2.6 3.8-3.6 6.4-3.6 8.6a3.6 3.6 0 0 0 7.2 0c0-2.2-1-4.8-3.6-8.6z" fill="#FFF3C4"/></g><path d="M13 35c7 3 31 3 38 0c-1.5 10-9 15-19 15S14.5 45 13 35z" fill="url(#spbw)"/><path d="M13 35c7 3 31 3 38 0" fill="none" stroke="#F2A33A" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 function splash(ms = 1500) {
   let o = $("#splash"); if (!o) { o = document.createElement("div"); o.id = "splash"; o.className = "splash"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); }
-  o.innerHTML = `${LOTUS}<b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vedic Pooja Guide")}</small>`;
+  o.innerHTML = `<div class="sp-l">${LOTUS}${SP_DIYA}</div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vedic Pooja Guide")}</small>`;
   o.hidden = false; o.classList.remove("out");
   setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, RM ? 500 : ms);
 }
@@ -1506,6 +1525,7 @@ applyPrefs();
 history.replaceState(R, "");
 render();
 // header turns into a frosted bar once the page scrolls
+DARKQ.addEventListener("change", () => { if (S.appear === "auto") applyPrefs(); });
 addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scrollY > 8), { passive: true });
 // Offline install support (works when served over https or localhost; opening the file directly still works, just without install).
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", registerSW);

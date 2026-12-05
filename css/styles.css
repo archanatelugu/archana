@@ -42,18 +42,59 @@
   --shadow:0 1px 2px rgba(0,0,0,.35),0 14px 32px -14px rgba(0,0,20,.8);
   color-scheme:dark;
 }
-/* Shiva — Kailasa night: vibhuti ash, crescent moonlight, Ganga, rudraksha */
+/* Shiva: Karpura Gauram (camphor-white), Rajatagiri silver, vibhuti ash; Neelakantha blue, Rudra tamra copper; painted Kailasa over Manasarovar at the bottom */
 [data-theme=shiva]{
-  --bg:#121316;--bg2:#18191D;--card:#1C1E22;--panel:#24262B;
-  --ink:#EDEBE6;--ink2:#BDBAB3;--ink3:#A7A49C;
-  --acc:#9FD0DF;--on-acc:#0D191D;--gold:#C9925F;--brand:#F1EDE6;--brand-sub:#D8B993;
+  --bg:#E4ECF1;--bg2:#D7E2E9;--card:#FAFCFD;--panel:#DCE6EC;
+  --ink:#17212B;--ink2:#3E4B57;--ink3:#56636F;
+  --acc:#1B5268;--on-acc:#F4F8F9;--gold:#A0602F;--brand:#16455A;--brand-sub:#8A5427;
+  --gold-s:rgba(160,96,47,.14);--acc-s:rgba(27,82,104,.08);
+  --line:rgba(30,60,80,.15);--halo:rgba(130,185,215,.6);--grain:.2;
+  --arch:linear-gradient(180deg,#F7F9FA 0%,#DCE5EA 55%,#BFCDD5 100%);
+  --sky:radial-gradient(85% 55% at 80% -10%,rgba(140,190,222,.6),rgba(180,210,232,.24) 45%,transparent 72%);
+  --motif:none;
+  --shadow:0 1px 2px rgba(20,40,55,.06),0 10px 28px -12px rgba(20,45,65,.22);
+  color-scheme:light;
+}
+
+/* ---------- Light / dark versions (Appearance setting): html[data-mode] is set by applyPrefs ---------- */
+/* Brahma dark: evening deepa aradhana; maroon-brown night, lamp gold, kumkum rose */
+[data-theme=brahma][data-mode=dark]{
+  --bg:#1A0F0C;--bg2:#21140F;--card:#271711;--panel:#311D15;
+  --ink:#F6EBDD;--ink2:#D9C6B1;--ink3:#BFA88F;
+  --acc:#EC7383;--on-acc:#1A0F0C;--gold:#E0A84A;--brand:#F2939A;--brand-sub:#D9B98A;
+  --gold-s:rgba(224,168,74,.14);--acc-s:rgba(236,115,131,.12);
+  --line:rgba(240,200,170,.13);--halo:rgba(240,150,80,.32);--grain:.08;
+  --arch:linear-gradient(180deg,#4A2418 0%,#331810 55%,#22100B 100%);
+  --sky:radial-gradient(100% 55% at 50% -10%,rgba(232,120,60,.3),rgba(160,50,40,.12) 50%,transparent 75%);
+  --motif:none;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 32px -14px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+/* Shiva dark: Kailasa under moonlight; charcoal night, moonlit silver, ice blue, copper */
+[data-theme=shiva][data-mode=dark]{
+  --bg:#10141A;--bg2:#151A21;--card:#1A2029;--panel:#222A34;
+  --ink:#EDEFF2;--ink2:#BAC3CC;--ink3:#9EA9B4;
+  --acc:#9FD0DF;--on-acc:#0D191D;--gold:#C9925F;--brand:#E8EEF2;--brand-sub:#D8B993;
   --gold-s:rgba(201,146,95,.15);--acc-s:rgba(159,208,223,.1);
-  --line:rgba(230,230,225,.11);--halo:rgba(159,208,223,.22);--grain:.06;
+  --line:rgba(225,232,240,.11);--halo:rgba(159,208,223,.22);--grain:.06;
   --arch:linear-gradient(180deg,#2E3640 0%,#1F242B 60%,#16191D 100%);
   --sky:radial-gradient(70% 45% at 85% -8%,rgba(200,225,240,.2),transparent 70%);
   --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23EDEBE6'%3E%3Ccircle cx='20' cy='30' r='.8' opacity='.5'/%3E%3Ccircle cx='140' cy='18' r='1' opacity='.35'/%3E%3Ccircle cx='90' cy='90' r='.7' opacity='.45'/%3E%3Ccircle cx='190' cy='120' r='.9' opacity='.3'/%3E%3Ccircle cx='50' cy='170' r='.8' opacity='.4'/%3E%3Ccircle cx='160' cy='200' r='.6' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
   --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 32px -14px rgba(0,0,0,.8);
   color-scheme:dark;
+}
+/* Vishnu light: milk ocean at daybreak; milky white, Neelamegha sapphire, Peetambara gold headings */
+[data-theme=vishnu][data-mode=light]{
+  --bg:#F2F5FA;--bg2:#E6ECF6;--card:#FFFFFF;--panel:#E8EEF8;
+  --ink:#0E1B3A;--ink2:#33456E;--ink3:#4E5F84;
+  --acc:#2347A6;--on-acc:#FFFFFF;--gold:#C08A12;--brand:#94650A;--brand-sub:#2F4A8C;
+  --gold-s:rgba(192,138,18,.14);--acc-s:rgba(35,71,166,.08);
+  --line:rgba(30,50,110,.13);--halo:rgba(244,197,52,.4);--grain:.18;
+  --arch:linear-gradient(180deg,#FFFFFF 0%,#E3EAF7 55%,#C9D6EE 100%);
+  --sky:radial-gradient(100% 55% at 50% -10%,rgba(244,197,52,.22),rgba(120,160,235,.18) 50%,transparent 75%);
+  --motif:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20q15-12 30 0t30 0 30 0 30 0' fill='none' stroke='%233D5A99' stroke-opacity='.08' stroke-width='1.2'/%3E%3C/svg%3E");
+  --shadow:0 1px 2px rgba(20,35,80,.05),0 10px 28px -12px rgba(20,35,80,.2);
+  color-scheme:light;
 }
 
 /* ---------- Base ---------- */
@@ -79,7 +120,7 @@ button:disabled{opacity:.35;cursor:default}
 .btn:active{transform:scale(.98)}
 .btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent;box-shadow:0 12px 24px -12px var(--acc)}
 .btn.warn{color:#B3261E;border-color:rgba(179,38,30,.35)}
-[data-theme=shiva] .btn.warn,[data-theme=vishnu] .btn.warn{color:#FF9A8F}
+[data-mode=dark] .btn.warn{color:#FF9A8F}
 .btn.block{flex:1;width:100%}
 .lab{font-size:13px;letter-spacing:.04em;color:var(--ink3);margin:22px 0 10px;display:flex;justify-content:space-between}
 .hint{font-size:13.5px;color:var(--ink3);line-height:1.6;margin:8px 0}
@@ -271,7 +312,8 @@ button:disabled{opacity:.35;cursor:default}
 .spetal{position:absolute;top:10%;width:var(--s,20px);height:var(--s,20px);pointer-events:none;opacity:0;animation:pfall 2.6s ease-in forwards}
 @keyframes pfall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),300px) rotate(var(--r))}}
 .moon{display:none;position:absolute;pointer-events:none}
-[data-theme=shiva] .moon{display:block;top:6px;right:-6px;width:44px;height:44px;border-radius:50%;box-shadow:-10px 7px 0 0 #E8EEF2;transform:rotate(-18deg);filter:drop-shadow(0 0 10px rgba(220,235,245,.6))}
+[data-theme=shiva] .moon{display:block;top:6px;right:-6px;width:44px;height:44px;border-radius:50%;box-shadow:-10px 7px 0 0 #A9BDCA;transform:rotate(-18deg);filter:drop-shadow(0 0 8px rgba(120,165,190,.55))}
+[data-theme=shiva][data-mode=dark] .moon{box-shadow:-10px 7px 0 0 #E8EEF2;filter:drop-shadow(0 0 10px rgba(220,235,245,.6))}
 .mandala{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--gold);stroke-width:.6;opacity:.4;animation:spin 200s linear infinite}
 .halo{position:absolute;left:50%;bottom:44px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:radial-gradient(circle,var(--halo) 0,transparent 62%);animation:breathe 4.5s ease-in-out infinite}
 .flame{--fw:30px;position:absolute;left:50%;bottom:80px;width:var(--fw);height:calc(var(--fw)*1.25);margin-left:calc(var(--fw)/-2);transform-origin:50% 100%;animation:flick 2.8s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,170,60,.85)) drop-shadow(0 0 28px rgba(255,130,40,.45))}
@@ -790,3 +832,35 @@ html{touch-action:pan-x pan-y}
 }
 .nvf-sl{max-width:640px;display:flex;flex-direction:column;align-items:center;gap:10px}.nvf-sl small{color:var(--ink3)}.nvf-sl .verse{font-size:clamp(17px,4.4vw,24px);line-height:1.8}
 .rq{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.rq .pill svg{width:15px;height:15px;opacity:.6}.lab [data-a="rqclear"]{color:var(--acc);font-size:13px;padding:0 4px}
+/* splash deepam: a golden diya in front of the lotus, lit once the petals open */
+.sp-l{position:relative;width:230px;height:170px}
+.sp-dp{position:absolute;inset:0;animation:nvIn .6s .45s cubic-bezier(.2,.8,.2,1) backwards}
+.sp-ld{inset:auto;left:50%;top:92px;width:58px;height:58px;margin-left:-29px;overflow:visible;filter:drop-shadow(0 3px 5px rgba(90,10,20,.3))}
+.sp-ld .fl{transform-box:view-box;transform-origin:32px 35px;animation:flick2 2.6s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,170,60,.9))}
+/* Painted scene pinned to the bottom: Brahma's lotus pond at Brahma muhurta, Shiva's Kailasa over Manasarovar,
+   Vishnu's Kshira Sagara with Padmanabha's glowing lotus (its wave pattern stays on top).
+   Faded in from above so it stays a background; the grain and sky still lie over it. Pictures are 1.9:1. */
+:root[data-theme=brahma]::after,:root[data-theme=shiva]::after,:root[data-theme=vishnu]::after{content:"";position:fixed;left:50%;bottom:0;z-index:-1;width:max(100vw,80vh);height:calc(max(100vw,80vh)/1.9);transform:translateX(-50%);pointer-events:none;
+  background:center/100% 100% no-repeat;opacity:.62;-webkit-mask-image:linear-gradient(transparent,#000 42%);mask-image:linear-gradient(transparent,#000 42%)}
+:root[data-theme=brahma]::after{background-image:url(../images/brahma-bg.webp)}
+:root[data-theme=shiva]::after{background-image:url(../images/shiva-bg.webp)}
+:root[data-theme=vishnu]::after{background-image:url(../images/vishnu-bg.webp);opacity:.46}   /* bright lotus on a dark page: softer */
+/* the other mode of each theme: the same scene at another hour (night lamps, moonlight, daybreak) */
+:root[data-theme=brahma][data-mode=dark]::after{background-image:url(../images/brahma-dark-bg.webp);opacity:.5}
+:root[data-theme=shiva][data-mode=dark]::after{background-image:url(../images/shiva-dark-bg.webp);opacity:.55}
+:root[data-theme=vishnu][data-mode=light]::after{background-image:url(../images/vishnu-light-bg.webp);opacity:.62}
+/* Settings: colour theme and appearance in one panel; each card shows its painted scene for the current mode */
+.look{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:10px 10px 12px}
+.look .opt.th{background:var(--card)}
+.thimg[data-theme][data-mode]{background-position:50% 100%;background-size:auto 100%;background-repeat:no-repeat}
+.thimg[data-theme=brahma][data-mode=light]{background-image:url(../images/brahma-bg.webp)}
+.thimg[data-theme=brahma][data-mode=dark]{background-image:url(../images/brahma-dark-bg.webp)}
+.thimg[data-theme=vishnu][data-mode=light]{background-image:url(../images/vishnu-light-bg.webp)}
+.thimg[data-theme=vishnu][data-mode=dark]{background-image:url(../images/vishnu-bg.webp)}
+.thimg[data-theme=shiva][data-mode=light]{background-image:url(../images/shiva-bg.webp)}
+.thimg[data-theme=shiva][data-mode=dark]{background-image:url(../images/shiva-dark-bg.webp)}
+.apseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;padding:4px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.apseg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border-radius:999px;color:var(--ink2);font-size:14px;font-weight:600;transition:background-color .25s,color .25s,box-shadow .25s}
+.apseg button .ic{width:17px;height:17px;flex:none}
+.apseg button.on{background:var(--acc);color:var(--on-acc);box-shadow:0 3px 10px -3px color-mix(in srgb,var(--acc) 70%,transparent)}
+.aphint{font-size:12.5px;line-height:1.5;color:var(--ink3);text-align:center;margin-top:8px}
