@@ -852,6 +852,9 @@ html{touch-action:pan-x pan-y}
 [data-theme=vishnu]{--scene:url(../images/vishnu-bg.webp)}
 [data-theme=vishnu][data-mode=light]{--scene:url(../images/vishnu-light-bg.webp)}
 :root[data-theme]::after{background-image:var(--scene)}
+/* while doing a pooja or reading (step-by-step, read-along, a sloka page, the editor) the painting fades away so the words have full attention */
+:root[data-theme]::after{transition:opacity .5s ease}
+:root[data-view=rit]::after,:root[data-view=read]::after,:root[data-view=sec]::after,:root[data-view=edit]::after{opacity:0!important}
 :root[data-theme=vishnu][data-mode=dark]::after{opacity:.46}   /* bright lotus on a dark page: softer */
 :root[data-theme=brahma][data-mode=dark]::after{opacity:.5}
 :root[data-theme=shiva][data-mode=dark]::after{opacity:.55}

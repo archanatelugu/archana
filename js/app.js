@@ -822,7 +822,7 @@ function render(o = {}) {
   const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
   stopAS();
   const v = V[R.v] ? R.v : "home";
-  document.body.dataset.view = v;
+  document.body.dataset.view = document.documentElement.dataset.view = v;   // html[data-view] lets the painted scene step aside on reading screens
   $("#app").innerHTML = V[v](o.dir);
   fitNames();
   if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); }
