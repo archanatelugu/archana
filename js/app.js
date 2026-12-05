@@ -1475,6 +1475,10 @@ function migrate() {                              // keep users' saved data vali
     const k = ay.steps.indexOf("ayyappa-saranu-ghosha"); if (k >= 0 && !ay.steps.includes("ayyappa-saranalu")) ay.steps.splice(k + 1, 0, "ayyappa-saranalu");
     S.seen = [...(S.seen || []), "saranalu-split"]; save();
   }
+  if (ay && !(S.seen || []).includes("prarthana-ayyappa")) {     // one-time: Ayyappa pooja has its own ప్రార్థన (adds the Sri Rama sloka)
+    ay.steps = ay.steps.map(x => x === "prarthana-guru" ? "prarthana-guru-ayyappa" : x);
+    S.seen = [...(S.seen || []), "prarthana-ayyappa"]; save();
+  }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
   for (const k of Object.keys(S.sec)) if (RENAMED[k] && !S.sec[RENAMED[k]]) { S.sec[RENAMED[k]] = S.sec[k]; delete S.sec[k]; }
