@@ -57,17 +57,17 @@ const thName = k => L(THEMES[k], THEMES_EN[k]);
 // Appearance: every theme has a light and a dark version. Auto follows the device's dark mode (phones and desktop browsers alike).
 // New users start on Auto; users from before this setting keep the look their theme had (Vishnu dark, Brahma and Shiva light).
 const THEME_MODE = { brahma: "light", vishnu: "dark", shiva: "light" };
-const APPEAR = { light: ["లేత", "Light", "ఎప్పుడూ లేత రంగులు, పగటి వెలుగులో స్పష్టంగా", "Always light, clear in daylight"],
-  dark: ["ముదురు", "Dark", "ఎప్పుడూ ముదురు రంగులు, రాత్రి పూజకు కళ్ళకు హాయిగా", "Always dark, easy on the eyes at night"],
-  auto: ["ఆటో", "Auto", "మీ పరికరం లేత / ముదురు సెట్టింగ్‌ను బట్టి తానే మారుతుంది", "Follows your device's light or dark setting"] };
+const APPEAR = { light: ["లైట్", "Light", "ఎప్పుడూ లైట్ రూపం: వెలుగులో స్పష్టంగా, పగటి పూజకు", "Always light: bright and clear, for daytime pooja"],
+  dark: ["డార్క్", "Dark", "ఎప్పుడూ డార్క్ రూపం: దీపకాంతిలా, సాయంత్రం పూజకు కళ్ళకు హాయిగా", "Always dark: like lamplight, easy on the eyes for evening pooja"],
+  auto: ["ఆటో", "Auto", "మీ ఫోన్ / కంప్యూటర్ డార్క్ మోడ్‌ను బట్టి లైట్, డార్క్ రూపాలు తానే మారుతాయి", "Switches between light and dark with your device's dark mode"] };
 const AP_ICON = { light: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
   dark: svg('<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>'),
   auto: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" style="fill:currentColor"/>') };
 const DARKQ = matchMedia("(prefers-color-scheme: dark)");
 // Bell choice (Settings). "brass" (default) is a real Indian brass ghanta recording; "temple" is made in the app.
 // The recording: audio/bell-brass.m4a, cut from Wikimedia Commons "274316 the-very-real-horst ghanta-leather-mallet" (CC0, public domain).
-const BELLS = { temple: [["గుడి గంట", "Temple bell"], ["మృదువైన గుడి గంట నాదం", "A soft temple bell"]],
-  brass: [["ఇత్తడి ఘంట", "Brass ghanta"], ["నిజమైన ఇత్తడి ఘంట నాదం", "A real brass ghanta"]] };
+const BELLS = { brass: [["ఇత్తడి ఘంట", "Brass ghanta"], ["నిజమైన ఇత్తడి ఘంట నాదం", "A real brass ghanta"]],
+  temple: [["గుడి గంట", "Temple bell"], ["మృదువైన గుడి గంట నాదం", "A soft temple bell"]] };
 const modeOf = () => S.appear === "auto" ? (DARKQ.matches ? "dark" : "light") : S.appear;
 // గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
 const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", narasimha: "శ్రీ నరసింహ స్వామి", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", varahi: "వారాహీ దేవి", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
@@ -276,8 +276,13 @@ function verseHtml(text) {
   }).join("");
 }
 function names(text) {
-  return text.split(/\s*\|+\s*|\n+/).map(x => x.trim()).filter(x => x && !/^\(\d+\)$/.test(x))
+  const out = text.split(/\s*\|+\s*|\n+/).map(x => x.trim()).filter(x => x && !/^\(\d+\)$/.test(x))
     .map(x => /:$/.test(x) ? { h: x } : { n: x.replace(/^\d+\.\s*/, "") });   // "1. …" numbering: the list numbers itself
+  // closing line ("… సర్వాణ్యంగాని పూజయామి", "… పూజాం సమర్పయామి"): the last line, not starting with ఓం where the names do.
+  // It is shown at the end, unnumbered, but not counted and not offered as a name in the namarchana.
+  const ns = out.filter(x => x.n), last = out[out.length - 1];
+  if (ns.length > 2 && last && last.n && !/^ఓం/.test(last.n) && ns.filter(x => /^ఓం/.test(x.n)).length >= (ns.length - 1) * .9) { last.c = last.n; delete last.n; }
+  return out;
 }
 function isNamavali(id, type, text) {
   if (type !== "mantra" && type !== "stotra") return false;
@@ -296,6 +301,7 @@ function namavali(text, key) {
     <p class="nv-tip">${L("చదవడానికి క్రింది జాబితా · ప్రతి నామానికి పుష్పం సమర్పిస్తూ లెక్కించడానికి పై బటన్ - స్క్రీన్‌పై ఎక్కడైనా తాకితే తదుపరి నామం", "Read the list below · use the button above to count, offering a flower for each name - tap anywhere on the screen for the next name")}</p>
     <ol class="nv-list">${items.map(x => {
       if (x.h) return `<li class="nv-h">${esc(x.h)}</li>`;
+      if (x.c) return `<li class="nv-end">${esc(x.c)}</li>`;
       const i = k++; return `<li class="${i < done ? "on" : ""}${(i + 1) % 10 ? "" : " ten"}" data-i="${i}"><span class="nv-n">${i + 1}</span><span class="nv-t">${esc(x.n)}</span></li>`;
     }).join("")}</ol></div>`;
 }
@@ -833,6 +839,7 @@ function render(o = {}) {
   if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); }
   else scrollTo(0, 0);
   wake(v === "rit" || v === "read" || v === "sec");
+  if (v === "home") maybeGuide();
   motion(v);
   mpRender(); singIdx = -2; sing(true);
   document.querySelectorAll(".hs>:not(button)").forEach(sc => { sc.addEventListener("scroll", () => hsSync(sc), { passive: true }); hsSync(sc); });
@@ -862,6 +869,7 @@ function sheet(title, body, cls = "") {
   if (!d.open) { d.showModal(); history.pushState({ ...R, sheet: 1 }, ""); }
 }
 $("#sheet").addEventListener("close", () => {
+  setTimeout(maybeGuide, 400);
   if (history.state && history.state.sheet) { sheetPop = true; history.back(); }
   else if (afterPop) { const f = afterPop; afterPop = null; f(); }
 });
@@ -919,6 +927,7 @@ function settingsBody() {
   <section class="sg"><h4 class="sg-h">${L("యాప్", "App")}</h4><div class="sg-b">
   ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">📲 ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
   <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
+  <button class="btn block" data-a="guide" style="margin-top:12px">🧭 ${L("యాప్ మార్గదర్శి", "App guide")}</button>
   <button class="btn block" data-a="tour" style="margin-top:12px">📖 ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
   </div></section>
   <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
@@ -1100,8 +1109,14 @@ const ask2 = (t, ok, m = "") => ask({ t, m, ok, danger: true });
 const A = {
   tournext: () => { const tr = $("#tour-track"); tr.scrollTo({ left: (tourIdx() + 1) * tr.clientWidth, behavior: RM ? "auto" : "smooth" }); },
   tourdone: () => tourDone(),
+  tourappear: el => {                                  // intro: light / dark / auto, updated in place so the card stays put
+    S.appear = el.dataset.v; save(); applyPrefs();
+    document.querySelectorAll('[data-a="tourappear"]').forEach(b => { const on = b.dataset.v === S.appear; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    document.querySelectorAll(".tour-th .thimg").forEach(t => t.dataset.mode = modeOf());
+  },
   tourtheme: el => { S.theme = el.dataset.v; save(); applyPrefs(); document.querySelectorAll(".tour-th").forEach(b => { const on = b.dataset.v === S.theme; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); },
   tour: () => { $("#sheet").close(); tourOpen(); },
+  guide: () => nav(() => { const start = () => setTimeout(guideStart, 500); if (R.v !== "home") { go({ v: "home" }); start(); } else start(); }),
   nvstart: el => nvOpen(el.dataset.k),
   nvread: el => nvRead(el.dataset.id, el.dataset.ns),
   brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
@@ -1300,6 +1315,7 @@ addEventListener("touchend", e => {
   if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1);
 }, { passive: true });
 addEventListener("keydown", e => {
+  if ($("#guide")) { if (e.key === "Escape") guideEnd(); else if (e.key === "ArrowRight" || e.key === "Enter") guideGo(1); else if (e.key === "ArrowLeft") guideGo(-1); e.preventDefault(); return; }
   if ($("#nvf") && !$("#nvf").hidden) {             // archana helper: space/enter/→ next, ← undo, esc close
     if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); A.nvtap(); }
     else if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); nvStep(-1); }
@@ -1320,7 +1336,7 @@ const TOUR_EN = [
   { t: "Step-by-step pooja procedure", d: "The screen stays on during the pooja." },
   { t: "Namarchana guide", d: "Tap the screen as you offer a flower for each name - or let it advance on its own." },
   { t: "Today's Panchangam", d: "Tithi, nakshatra, festivals and sunrise - today's panchangam goes into the sankalpam on its own." },
-  { t: "Your pooja - your way", d: "Choose your deity's form. Add sections to a pooja, create a new pooja, keep your favourite pooja first." },
+  { t: "Your pooja - your way", d: "Brahma, Vishnu and Shiva themes, each with its own sacred scene, in light and dark. On Auto it follows your device. You can change all of this later in Settings." },
   { t: "Your sankalpam", d: "Give your gotram and name and they are added to every pooja's sankalpam. They stay only on this device - skip if you like, you can add them later in Settings." }
 ];
 const TOUR = [
@@ -1328,14 +1344,14 @@ const TOUR = [
   { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
   { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి - లేదా దానంతట అదే సాగనివ్వండి." },
   { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు - సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
-  { art: "theme", t: "మీ పూజ - మీకు నచ్చినట్లుగా", d: "మీ ఇష్టదైవ రూపాన్ని ఎంచుకోండి. పూజలో విభాగాలు జోడించుకోండి, కొత్త పూజను రూపొందించుకోండి, ఇష్టమైన పూజను మొదట ఉంచుకోండి." },
+  { art: "theme", t: "మీ పూజ - మీకు నచ్చినట్లుగా", d: "బ్రహ్మ, విష్ణు, శివ వర్ణ శైలులు, ఒక్కొక్కటి తన పవిత్ర దృశ్యంతో, లైట్, డార్క్ రూపాల్లో. ఆటోలో మీ పరికరాన్ని బట్టి తానే మారుతుంది. అన్నీ తర్వాత అమరికల్లో మార్చుకోవచ్చు." },
   { art: "sankalpa", t: "మీ సంకల్పం", d: "మీ గోత్రం, పేరు ఇస్తే ప్రతి పూజ సంకల్పంలో అవి దానంతట అవే చేరుతాయి. ఇవి మీ పరికరంలో మాత్రమే ఉంటాయి - అవసరం లేకపోతే దాటవేయండి, తర్వాత అమరికల్లో చేర్చవచ్చు." }
 ];
 function tourOpen() {
   let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", L("అర్చన పరిచయం", "Archana tour")); document.body.appendChild(o); }
   o.innerHTML = `<button class="tour-skip" data-a="tourdone">${L("దాటవేయి", "Skip")}</button>
     <div class="tour-track" id="tour-track">${TOUR.map((c, i) => { const tx = S.lang === "en" ? TOUR_EN[i] : c; return `<section class="tour-card" aria-label="${i + 1} / ${TOUR.length}">
-      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "sankalpa" ? `${pic("ishta", "sart tour-pic")}` : c.art === "theme" ? `<div class="tour-themes">${Object.keys(THEMES).map(k => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}">${pic(k, "")}<b>${thName(k)}</b></button>`).join("")}</div>` : pic(c.art, "sart tour-pic")}</div>
+      <div class="tour-art">${c.art === "logo" ? '<span class="tour-logo"></span>' : c.art === "sankalpa" ? `${pic("ishta", "sart tour-pic")}` : c.art === "theme" ? `<div class="tour-look"><div class="tour-themes">${Object.keys(THEMES).map(k => `<button class="tour-th${S.theme === k ? " on" : ""}" data-a="tourtheme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}" data-mode="${modeOf()}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div><div class="apseg" role="radiogroup" aria-label="${L("రూపం", "Appearance")}">${Object.keys(APPEAR).map(k => `<button class="${S.appear === k ? "on" : ""}" data-a="tourappear" data-v="${k}" role="radio" aria-checked="${S.appear === k}">${AP_ICON[k]}<b>${L(APPEAR[k][0], APPEAR[k][1])}</b></button>`).join("")}</div></div>` : pic(c.art, "sart tour-pic")}</div>
       <h2>${tx.t}</h2><p>${tx.d}</p>${c.art === "sankalpa" ? `<div class="tour-form">${gotraFields(1)}</div>` : ""}</section>`; }).join("")}</div>
     <div class="tour-foot"><div class="tour-dots">${TOUR.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="btn pri" id="tour-next" data-a="tournext">${L("తదుపరి", "Next")}</button></div>`;
   o.hidden = false; document.body.classList.add("nvf-on");
@@ -1357,6 +1373,112 @@ function splash(ms = 1500) {
   o.hidden = false; o.classList.remove("out");
   setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, RM ? 500 : ms);
 }
+/* ================= Guided tour: dims the app and lights up the real buttons, one at a time ================= */
+// Runs once by itself on the home screen (S.guided), and again from Settings › App. A step may open a sample pooja page.
+const GUIDE = [
+  { sel: "#shrine", t: ["గర్భగుడి", "Your sanctum"], d: ["మీ ఇష్టదైవం ఇక్కడ కొలువై ఉంటారు. దైవాన్ని తాకితే గంట మోగి, పూలు కురుస్తాయి. దైవాన్ని అమరికల్లో మార్చుకోవచ్చు.", "Your chosen deity lives here. Tap the deity to ring the bell and shower flowers. You can change the deity in Settings."] },
+  { opt: 1, sel: "#todays-stotram", t: ["నేటి స్తోత్రం", "Today's stotram"], d: ["ప్రతి రోజూ ఆ వారపు దైవం అష్టోత్తరం ఇక్కడ సిద్ధంగా ఉంటుంది: ఆదివారం సూర్యుడు, సోమవారం శివుడు, ఇలా. ఒక్క తాకుతో నేటి నామార్చన.", "Each day the ashtottaram of that weekday's deity is ready here: Sunday Surya, Monday Shiva, and so on. One tap to today's namarchana."] },
+  { sel: ".wk", t: ["ఈ వారం పూజలు", "This week's poojas"], d: ["పూజ పూర్తి చేసిన రోజున ఆ రోజు దీపం ఇక్కడ వెలుగుతుంది. వారమంతా దీపాలు వెలిగేలా రోజూ పూజ అలవాటు చేసుకోండి.", "A lamp lights here on each day you complete a pooja. Keep all seven lit with a daily pooja."] },
+  { opt: 1, sel: "#gita", t: ["నేటి గీతా శ్లోకం", "Today's Gita sloka"], d: ["రోజుకో భగవద్గీత శ్లోకం, సరళమైన తెలుగు అర్థంతో. ఏడాది పొడవునా ఏ శ్లోకమూ పునరావృతం కాదు.", "A Bhagavad Gita sloka each day with a simple Telugu meaning. None repeats within a year."] },
+  { sel: "#panchangam", t: ["నేటి పంచాంగం", "Today's panchangam"], d: ["తిథి, నక్షత్రం, సూర్యోదయ, సూర్యాస్తమయ సమయాలు, రాబోయే పండుగలు, మీ ప్రాంతానికి తగినట్లు. సంకల్పంలో నేటి పంచాంగం తానే చేరుతుంది.", "Tithi, nakshatram, sunrise and sunset times and coming festivals, for your location. Today's panchangam goes into the sankalpam by itself."] },
+  { sel: "#pooja-tiles .tile.new", t: ["మీ సొంత పూజ", "Your own pooja"], d: ["మీకు కావలసిన విభాగాలతో కొత్త పూజను రూపొందించుకోండి. ఉన్న పూజలో విభాగాలు జోడించుకోవచ్చు, ఇష్టమైన పూజను మొదట ఉంచుకోవచ్చు.", "Create a new pooja with the sections you want. You can also add sections to a pooja and keep your favourite first."] },
+  { sel: "#library", t: ["గ్రంథాలయం", "Library"], d: ["అన్ని మంత్రాలు, స్తోత్రాలు, అష్టోత్తరాలు విభాగాలుగా ఇక్కడ. పూర్తి జాబితా కోసం క్రింది 'అన్ని విభాగాలు చూడండి' తాకండి.", "Every mantra, stotram and ashtottaram, grouped here. Tap 'View all sections' below for the full list."] },
+  { sel: "#pooja-tiles .tile[data-a=prof]", t: ["మీ పూజలు", "Your poojas"], d: ["మీ పూజలన్నీ ఇక్కడ. ఏదైనా పూజను తాకితే దాని పేజీ తెరుచుకుంటుంది. ఒకటి తెరిచి చూపిస్తాను.", "All your poojas are here. Tap any pooja to open its page. Let me open one for you."] },
+  { prof: 1, sel: "#pooja-start", t: ["పూజ ఎలా ప్రారంభించాలి", "How to start the pooja"], d: ["ప్రతి పూజ పేజీలో ఇది ఉంటుంది. కొన్ని పూజలకు షోడశోపచార (16) లేదా పంచోపచార (5) విధం ఎంచుకోవచ్చు. విధానం, సూచనలు దాచుకోవచ్చు. ఆపై క్రింది రెండు విధాలలో ప్రారంభించండి.", "Every pooja page has this. Some poojas let you pick 16 or 5 upacharas, and you can hide the procedure notes. Then start in one of the two ways below."] },
+  { prof: 1, sel: "#pooja-actions [data-a=start]", t: ["దశలవారీగా", "Step-by-step"], d: ["ఒక్కొక్క దశ ఒక పేజీలో: మంత్రం, ఏం చేయాలో. మీ వీలును బట్టి తదుపరి దశకు వెళ్ళండి. మధ్యలో ఆపినా, తర్వాత హోమ్‌లో అక్కడి నుండే కొనసాగించవచ్చు.", "One step per page: the mantra and what to do. Move on at your pace. If you stop midway, continue from the home screen later."] },
+  { prof: 1, sel: "#pooja-actions [data-a=read]", t: ["చదువుతూ పూజించండి", "Read Along"], d: ["పూర్తి పూజ ఒకే పేజీలో. ఆటో-స్క్రోల్ ఆన్ చేస్తే మీరు చదివే వేగంలో పేజీ తానే జరుగుతుంది.", "The whole pooja on one page. Turn on auto-scroll and the page moves by itself at your reading pace."] },
+  { nv: "ashtottara-ganesha", sel: ".nv-go", t: ["నామార్చన", "Namarchana"], d: ["పూజలో అష్టోత్తర నామావళి వచ్చినప్పుడు ఈ బటన్ ఉంటుంది (గ్రంథాలయంలోని అష్టోత్తరాల్లోనూ). తాకితే ఒక్కొక్క నామం పెద్దగా కనిపిస్తుంది. ప్రతి నామానికి పుష్పం సమర్పిస్తూ స్క్రీన్ తాకండి, లేదా ఆటో ఆన్ చేయండి. నామాల లెక్క తానే చూసుకుంటుంది.", "When an ashtottaram comes during the pooja (and in every ashtottaram in the library), this button is there. Tap it for one name at a time, in large letters. Tap the screen as you offer a flower for each name, or turn on Auto. It keeps count for you."] },
+  { sel: "#header-actions [data-a=search]", t: ["వెతకండి", "Search"], d: ["ఏ మంత్రం, స్తోత్రం, దేవత పేరైనా ఇక్కడ వెతకండి. ఇటీవల వెతికినవి కూడా గుర్తుంటాయి.", "Search for any mantra, stotram or deity. Your recent searches are remembered too."] },
+  { show: 1, sel: "#header-actions [data-a=settings]", t: ["అమరికలు", "Settings"], d: ["ఈ బటన్‌తో అమరికలు తెరుచుకుంటాయి: వర్ణ శైలి, లైట్ / డార్క్ రూపం, అక్షర పరిమాణం, ఘంటానాదం, మీ గోత్రం, పేరు. తెరిచి చూపిస్తాను.", "This opens Settings: colour theme, light or dark, text size, bell, and your gotram and name. Let me show you."] },
+];
+const GD = { i: 0, at: "home", scrollId: 0 };   // at: which page the guide has opened ("home", "prof" or a namavali page id)
+const gdIdle = () => R.v === "home" && !$("#sheet").open && !$("#ask")?.open && !document.querySelector("#tour:not([hidden])") && !$("#nvf:not([hidden])");
+function maybeGuide() { if (!S.guided && (S.toured || HAD_DATA) && gdIdle()) setTimeout(() => { if (!S.guided && gdIdle() && !$("#guide")) guideStart(); }, 1200); }
+function guideStart() {
+  GD.i = 0; GD.at = "home"; S.guided = 1; save();
+  const o = document.createElement("div"); o.id = "guide"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", L("యాప్ మార్గదర్శి", "App guide"));
+  o.innerHTML = '<div class="gd-hole"></div><svg class="gd-arrow" aria-hidden="true"><defs><marker id="gdh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path class="ln" marker-end="url(#gdh)"/></svg><div class="gd-tip" aria-live="polite"></div>'; document.body.appendChild(o);
+  requestAnimationFrame(() => o.classList.add("on")); guideShow();
+  clearInterval(GD.timer); GD.timer = setInterval(() => GD.place && GD.place(), 250);   // keeps the spotlight on its button while pages slide in or the layout shifts
+}
+function gdTop() {                                                 // guide over: glide back to the top of home
+  const y0 = scrollY, t0 = performance.now(), dur = RM ? 0 : Math.min(1200, 400 + y0 * .3);
+  const f = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; scrollTo(0, y0 * (1 - (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2))); if (k < 1) requestAnimationFrame(f); };
+  if (y0 > 0) requestAnimationFrame(f);
+}
+const gdAt = st => st.prof ? "prof" : st.nv || "home";
+function guideGo(d) {
+  const j = GD.i + d; if (j < 0) return; if (j >= GUIDE.length) return guideEnd();
+  GD.i = j; const want = gdAt(GUIDE[j]); if (want === GD.at) return guideShow();
+  let wait = 0;
+  if (GD.at !== "home") { history.back(); wait = 420; }                    // back to home first
+  setTimeout(() => {
+    if (want === "prof") { const t = $("#pooja-tiles .tile[data-a=prof]"); if (!t) { GD.at = "home"; return guideGo(1); } go({ v: "prof", p: t.dataset.id }); }
+    else if (want !== "home") go({ v: "sec", id: want });
+    GD.at = want; setTimeout(guideShow, want === "home" ? 0 : 400);
+  }, wait);
+}
+function guideShow() {
+  const o = $("#guide"); if (!o) return;
+  const st = GUIDE[GD.i], el = $(st.sel), tip = o.querySelector(".gd-tip"), hole = o.querySelector(".gd-hole"), n = GUIDE.length, last = GD.i === n - 1;
+  tip.innerHTML = `<small>${GD.i + 1} / ${n}</small><b>${L(...st.t)}</b><p>${L(...st.d)}</p><div class="gd-bar"><button class="gd-skip" data-g="end">${last ? "" : L("దాటవేయి", "Skip")}</button><span>${GD.i ? `<button class="pill" data-g="back">‹ ${L("వెనుకకు", "Back")}</button>` : ""}<button class="btn pri" data-g="next">${st.show ? L("చూపించు ›", "Show me ›") : last ? L("పూర్తి 🙏", "Done 🙏") : L("తదుపరి ›", "Next ›")}</button></span></div>`;
+  if (!el && st.opt) return guideGo(GD.i < GUIDE.length - 1 ? 1 : -1);   // optional step whose card is not on screen today: skip it
+  if (!el) { GD.place = null; hole.style.cssText = "opacity:0"; tip.style.top = "40%"; return; }
+  const tall = el.offsetHeight > innerHeight * .3, r0 = el.getBoundingClientRect();   // tall ones go to the top so the note fits below
+  const y0 = scrollY, y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y0 + r0.top - (tall ? 76 : (innerHeight - r0.height) / 2 - 60)));
+  const dist = Math.abs(y1 - y0), dur = RM || dist < 4 ? 0 : Math.min(1400, 600 + dist * .6), t0 = performance.now(), my = ++GD.scrollId;
+  const glide = now => {                                            // a calm, slow scroll; the spotlight follows every frame
+    if (my !== GD.scrollId) return;
+    const k = dur ? Math.min(1, (now - t0) / dur) : 1; scrollTo(0, y0 + (y1 - y0) * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
+    GD.place && GD.place(); if (k < 1) requestAnimationFrame(glide);
+  };
+  GD.place = () => {
+    const cur = el.isConnected ? el : $(st.sel); if (!cur) return;   // re-find it if the page was redrawn
+    const r = cur.getBoundingClientRect(), pad = 8, top = Math.max(6, r.top - pad), h = Math.min(innerHeight - 12, r.height + pad * 2);
+    hole.style.cssText = `top:${top}px;left:${Math.max(6, r.left - pad)}px;width:${Math.min(innerWidth - 12, r.width + pad * 2)}px;height:${h}px`;
+    const th = tip.offsetHeight, gap = 52, below = top + h + gap, above = top - th - gap;
+    const pos = below + th < innerHeight - 10 ? "below" : above > 8 ? "above" : "over";
+    tip.style.top = (pos === "below" ? below : pos === "above" ? above : Math.max(10, innerHeight - th - 16)) + "px";
+    // curved arrow from the note to the lit button, bending toward the button's side
+    const ar = o.querySelector(".gd-arrow .ln"), tr = tip.getBoundingClientRect();
+    if (pos === "over") { ar.setAttribute("d", ""); return; }
+    const tx = Math.min(tr.right - 34, Math.max(tr.left + 34, r.left + r.width / 2)), sx = (tx + tr.left + tr.width / 2) / 2;
+    const sy = pos === "below" ? tr.top - 4 : tr.bottom + 4, ex = Math.min(r.right - 10, Math.max(r.left + 10, r.left + r.width / 2)), ey = pos === "below" ? top + h + 8 : top - 8;
+    const bend = ex >= sx ? -26 : 26, d = `M${sx} ${sy}Q${(sx + ex) / 2 + bend} ${(sy + ey) / 2} ${ex} ${ey}`;
+    if (ar.getAttribute("d") !== d) { const fresh = !ar.getAttribute("d") || GD.drawn !== GD.i; ar.setAttribute("d", d);
+      if (fresh) { GD.drawn = GD.i; const L0 = ar.getTotalLength(); ar.style.transition = "none"; ar.style.strokeDasharray = L0; ar.style.strokeDashoffset = L0; ar.getBoundingClientRect(); ar.style.transition = "stroke-dashoffset .5s ease-out .15s"; ar.style.strokeDashoffset = 0; } }
+  };
+  requestAnimationFrame(glide);
+}
+function guideEnd(keep) {
+  const o = $("#guide"); if (!o) return;
+  if (!keep) setTimeout(gdTop, GD.at !== "home" ? 450 : 50);   // skip or done: back to the top of home
+  if (GD.at !== "home") { GD.at = "home"; history.back(); }
+  clearInterval(GD.timer); GD.place = null;
+  o.classList.remove("on"); setTimeout(() => o.remove(), 300);
+}
+document.addEventListener("click", e => { const b = e.target.closest("#guide [data-g]"); if (!b) return; e.stopPropagation(); const g = b.dataset.g; g === "next" ? (GUIDE[GD.i].show ? guideSettings() : guideGo(1)) : g === "back" ? guideGo(-1) : guideEnd(); }, true);
+// last step: open Settings, glide through it with a pinned note, then close it (a touch stops the glide and leaves it open)
+function guideSettings() {
+  guideEnd(true); A.settings();
+  setTimeout(() => {
+    const d = $("#sheet"), b = d && d.querySelector(".sh-b"); if (!b || !d.open) return;
+    d.addEventListener("close", () => setTimeout(gdTop, 250), { once: true });   // guide over: back to the top of home
+    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">🧭 ${L("రూపం, పఠనం, సంకల్పం, ఘంటానాదం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam, bell and backup: change them all here")}</div>`);
+    const end = b.scrollHeight - b.clientHeight, t0 = performance.now(), dur = Math.min(16000, Math.max(7000, end * 7));
+    let stop = false; const halt = () => { stop = true; b.querySelector(".gd-note")?.remove(); };
+    b.addEventListener("touchstart", halt, { once: true, passive: true }); b.addEventListener("wheel", halt, { once: true, passive: true });
+    const tick = now => {
+      if (stop || !d.open) return;
+      const k = Math.min(1, (now - t0) / dur); b.scrollTop = end * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);   // ease in and out
+      if (k < 1) return requestAnimationFrame(tick);
+      setTimeout(() => { if (!stop && d.open) { d.close(); toast(L("మార్గదర్శి పూర్తి 🙏 అమరికలు ఎప్పుడైనా ⚙ నుండి", "Guide complete 🙏 Settings are always under ⚙")); } }, 1400);
+    };
+    setTimeout(() => requestAnimationFrame(tick), 900);
+  }, 450);
+}
+addEventListener("resize", () => $("#guide") && guideShow());
+
 function tourDone() {
   const o = $("#tour"); if (!o) return;
   S.toured = 1; save(); o.classList.remove("on"); document.body.classList.remove("nvf-on");

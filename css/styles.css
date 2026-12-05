@@ -891,3 +891,18 @@ html{touch-action:pan-x pan-y}
 .fsz output{min-width:64px;text-align:center;font-family:var(--f-lat);font-size:18px;font-weight:600;color:var(--ink)}
 .altseg{grid-template-columns:repeat(2,1fr);margin:6px 0 14px}.altseg b{font-size:14.5px}
 .bellseg{grid-template-columns:repeat(2,1fr);margin-top:0}.bellseg .ic{width:17px;height:17px}
+/* guided tour: spotlight on a real button + a note beside it */
+#guide{position:fixed;inset:0;z-index:260;opacity:0;transition:opacity .3s}#guide.on{opacity:1}
+.gd-hole{position:fixed;border-radius:20px;box-shadow:0 0 0 3px var(--gold),0 0 0 200vmax rgba(8,5,3,.62);transition:top .4s cubic-bezier(.2,.8,.2,1),left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.gd-tip{position:fixed;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 28px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;box-shadow:0 20px 50px -18px rgba(0,0,0,.55);transition:top .4s cubic-bezier(.2,.8,.2,1)}
+.gd-tip small{font-family:var(--f-lat);font-size:12px;font-weight:600;color:var(--gold)}
+.gd-tip b{display:block;font-family:var(--f-disp);font-weight:400;font-size:20px;line-height:1.35;color:var(--brand);margin:2px 0 4px}
+.gd-tip p{font-size:14.5px;line-height:1.65;color:var(--ink2)}
+.gd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.gd-bar span{display:flex;gap:8px;align-items:center}
+.gd-bar .btn{min-height:40px;padding:0 16px}.gd-skip{color:var(--ink3);font-size:14px;padding:8px 4px}
+.gd-note{position:sticky;top:0;z-index:2;margin:0 -4px 6px;padding:10px 14px;border-radius:14px;background:var(--acc);color:var(--on-acc);font-size:13.5px;font-weight:600;line-height:1.5;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.gd-arrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--gold)}.gd-arrow .ln{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+/* intro theme card: the theme cards show their painted scene, with light / dark / auto under them */
+.tour-look{display:grid;gap:10px;justify-items:center;width:min(340px,90vw);padding:10px 10px 12px;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}.tour-look .tour-themes{width:100%;justify-content:space-between;gap:8px}.tour-look .tour-th{flex:1;width:auto;background:var(--card)}.tour-look .apseg{width:100%;margin-top:0}
+.tour-th .thimg{width:72px;height:92px}.tour-th .thimg .spr{width:90%;height:auto;aspect-ratio:1;border-radius:0}
+.nv-list .nv-end{display:block;text-align:center;padding:14px 8px 6px;font-family:var(--f-read);font-size:calc(var(--fs)*.82);line-height:1.6;color:var(--ink2);overflow-wrap:anywhere;border-top:1px dashed var(--line);border-bottom:0}
