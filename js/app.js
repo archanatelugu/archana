@@ -675,7 +675,7 @@ V.prof = () => {
       ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
         return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
       <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
-    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా, మీ వీలును బట్టి", "One step at a time, at your own pace")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("పూర్తి పూజ ఒకే పేజీలో, ఆటో-స్క్రోల్\u00a0తో", "Whole pooja on one page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
+    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా పూజించండి", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా, మీ వీలును బట్టి", "One step at a time, at your own pace")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("పూర్తి పూజ ఒకే పేజీలో, ఆటో-స్క్రోల్\u00a0తో", "Whole pooja on one page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
     </section>
     <section id="samagri" aria-label="${L("పూజా సామగ్రి", "Pooja items")}"><div class="sh"><h2>${L("పూజా సామగ్రి", "Pooja Items")}</h2><small>${ready}/${SAMAGRI.length} ${L("సిద్ధం", "Ready")}</small></div>
     <div class="sam">${SAMAGRI.map(x => `<button class="si${sam[x.key] ? " on" : ""}" data-a="sam" data-p="${esc(p.id)}" data-k="${x.key}" aria-pressed="${!!sam[x.key]}">${pic(SAM_IMG[x.key] || x.key)}<span>${esc(L(x.labelTe, SAM_EN[x.key] || x.labelTe))}</span></button>`).join("")}</div>
@@ -1462,6 +1462,10 @@ function migrate() {                              // keep users' saved data vali
   if (ay && !(S.seen || []).includes("pancharatnam-merged")) {   // one-time: Pancharatnam now lives inside the మంత్రపుష్పం step
     ay.steps = ay.steps.filter(x => x !== "ayyappa-pancharatnam");
     S.seen = [...(S.seen || []), "pancharatnam-merged"]; save();
+  }
+  if (ay && !(S.seen || []).includes("ganapati-merged")) {       // one-time: Ganapati & Kumaraswamy now live inside the అష్టోత్తర పఠనం step
+    if (ay.steps.includes("ashtottara-pathanam")) ay.steps = ay.steps.filter(x => x !== "ganapati-kumara-pooja");
+    S.seen = [...(S.seen || []), "ganapati-merged"]; save();
   }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
