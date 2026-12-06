@@ -115,8 +115,9 @@ function applyPrefs() {
 }
 
 /* ================= Content model ================= */
-// Time for a step, from its own text: ~15 s for the action + recitation at ~8 letters a second; a namarchana link counts 4 min.
-const recSec = bl => 15 + bl.reduce((a, [t, x]) => a + (t === "read" ? 240 : t === "vidhi" || t === "note" ? 0 : String(x).replace(/\s+/g, "").length / 8), 0);
+// Time for a step, from its own text: ~10 s for the action + recitation at ~6 aksharas a second (vowel signs are not counted);
+// a namarchana link counts 2.5 min; a folded reading ("fold") is optional and adds nothing.
+const recSec = bl => 10 + bl.reduce((a, [t, x]) => a + (t === "read" ? 150 : t === "vidhi" || t === "note" || t === "fold" ? 0 : (String(x).match(/[\p{L}\p{N}]/gu) || []).length / 6), 0);
 const withTime = o => { const sx = recSec(o.b); return { ...o, sx, m: Math.max(1, Math.round(sx / 60)) }; };
 const GROUP = {}, BASE = {};
 SECTIONS.forEach(g => { GROUP[g.id] = g; g.subs.forEach(s => BASE[s.id] = withTime({ ...s, g: g.id })); });
@@ -177,9 +178,9 @@ const ART_RULES = [
 const artFor = id => (ART_RULES.find(([r]) => r.test(id)) || [0, "deepam"])[1];
 // Deity pictures come from images/: <key>-p.webp is the head-and-shoulders crop for small circles, <key>.webp the full figure.
 // (absolute URL: a url() inside a CSS variable resolves against the stylesheet, not the page)
-// "ishta" = the deity the user placed in their sanctum. Everything else (deepam, kalasham, …) stays in the sprite.
+// "ishta" = the deity chosen for a nitya pooja (ISHTA), else the one in the sanctum. Everything else (deepam, kalasham, …) stays in the sprite.
 const SPRGOD = { ganapati: "ganesha" };
-const godOf = k => k === "ishta" ? S.deity : GODS[k] ? k : SPRGOD[k];
+const godOf = k => k === "ishta" ? (isIshta() ? ISHTA[ishta()][0] : S.deity) : GODS[k] ? k : SPRGOD[k];
 const godUrl = (g, full) => g === "own" ? S.deityImg : `images/${g}${full ? "" : "-p"}.webp`;
 const pic = (k, cls = "sart", full) => { const g = godOf(k);
   return g ? `<span class="${cls} spr gimg${g === "own" ? " own" : ""}" style="--gi:url('${esc(g === "own" ? S.deityImg : new URL(godUrl(g, full), document.baseURI).href)}')" aria-hidden="true"></span>` : `<span class="${cls} spr" style="--bp:${sprPos(k)}" aria-hidden="true"></span>`; };
@@ -213,7 +214,8 @@ function profiles(all) {
   const out = PROFILES.map(p => ({ ...p, builtIn: 1, ...S.prof[p.id] }));
   for (const k in S.prof) if (S.prof[k].custom) out.push({ ...S.prof[k] });
   return out.map(p => {
-    const steps = p.steps.filter(x => sec(x) && (all || isOpen(x))), cut = panchoCut(steps);
+    const ia = ISHTA_PROF.includes(p.id) && ishta() !== "ganesha" && "ashtottara-" + ishta();   // the chosen ishta deity's ashtottaram, beside Ganesha's
+    const steps = p.steps.flatMap(x => x === "ashtottara-ganesha" && ia && !p.steps.includes(ia) ? [x, ia] : [x]).filter(x => sec(x) && (all || isOpen(x))), cut = p.id === "varahi" ? [] : panchoCut(steps);   // Varahi is done only as shodashopachara
     return { ...p, steps: !all && cut.length && S.pancho[p.id] ? steps.filter(x => !cut.includes(x)) : steps, fullSteps: steps, canPancho: cut.length > 0 };
   });
 }
@@ -320,6 +322,10 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
   return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
     if (alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
+    if (type === "fold") {                          // another section, closed until tapped (e.g. Hanuman Chalisa in Ayyappa prarthana)
+      const r = sec(text); if (!r) return "";
+      return `<details class="nvx"><summary class="readx">${art(r.id)}<span class="readx-t"><b>${esc(secTitle(r).title)}</b><i>${L("తాకి చదవండి", "Tap to read")}</i></span><span class="readx-go" aria-hidden="true">▾</span></summary>${blocks(r, bare, pancho)}</details>`;
+    }
     if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
       const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
       if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
@@ -330,7 +336,9 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
     }
     if (bare && (type === "vidhi" || type === "note")) return bi === altAt ? altBar : "";
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>` + (bi === altAt ? altBar : "");
-    text = dayLine(text).replace(/\{దైవం\}/g, daivam()); if (pancho) text = panchoText(text);
+    text = dayLine(text).replace(/\{దైవం\}/g, daivam()).replace(/\{ఇష్టాయ\}/g, isIshta() ? ISHTA[ishta()][2] : "శ్రీ ఇష్టదేవతాభ్యో");
+    if (s.g === "ashtottara" && (R.v === "rit" || R.v === "read")) text = text.replace(/\n?[^\n]*షోడశోపచారాన్ మనసా సమర్పయామి[^\n]*/g, "");   // inside a pooja the upacharas are done for real
+    if (pancho) text = panchoText(text);
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
       const p = panchToday(), ln = text.split("\n"), head = /^పూర్వోక్త/.test(ln[0]) ? ln.shift() : "";
@@ -536,7 +544,15 @@ function placeLine() {
 }
 // "{దైవం}" in shared steps (తీర్థం): the deity of the pooja being done.
 const DAIVAM = { ayyappa: "శ్రీ అయ్యప్ప", varahi: "శ్రీ వారాహీ" };
-const daivam = () => { const p = R.p && prof(R.p); return (p && (DAIVAM[p.id] || (GODS[p.god] && (/^శ్రీ/.test(GODS[p.god]) ? GODS[p.god] : "శ్రీ " + GODS[p.god])))) || "శ్రీ పరమేశ్వర"; };
+// Ishta deity for the nitya poojas: only deities with an ashtottaram. key: [picture, name stem, dative for "... నమః"]
+const ISHTA = { venkateswara: ["venkateswara", "శ్రీ వేంకటేశ్వర స్వామి", "శ్రీ వేంకటేశ్వరాయ"], shiva: ["shiva", "శ్రీ పరమేశ్వర", "శ్రీ పరమేశ్వరాయ"],
+  vishnu: ["vishnu", "శ్రీ మహావిష్ణు", "శ్రీ మహావిష్ణవే"], lakshmi: ["lakshmi", "శ్రీ మహాలక్ష్మీ", "శ్రీ మహాలక్ష్మ్యై"], anjaneya: ["hanuman", "శ్రీ ఆంజనేయ స్వామి", "శ్రీ ఆంజనేయాయ"],
+  subrahmanya: ["subrahmanya", "శ్రీ సుబ్రహ్మణ్యేశ్వర స్వామి", "శ్రీ సుబ్రహ్మణ్యేశ్వరాయ"], surya: ["surya", "శ్రీ సూర్యనారాయణ స్వామి", "శ్రీ సూర్యనారాయణాయ"],
+  shirdisai: ["saibaba", "శ్రీ సాయినాథ", "శ్రీ సాయినాథాయ"], ayyappa: ["ayyappa", "శ్రీ ధర్మశాస్తా", "శ్రీ ధర్మశాస్త్రే"], ganesha: ["ganesha", "శ్రీ మహాగణపతి", "శ్రీ మహాగణాధిపతయే"] };
+const ISHTA_PROF = ["morning", "evening"];
+const ishta = () => ISHTA[S.ishta] ? S.ishta : Object.keys(ISHTA).find(k => ISHTA[k][0] === S.deity) || "venkateswara";   // default: the sanctum deity
+const isIshta = () => ISHTA_PROF.includes(R.p);
+const daivam = () => { const p = R.p && prof(R.p); return (isIshta() && ISHTA[ishta()][1]) || (p && (DAIVAM[p.id] || (GODS[p.god] && (/^శ్రీ/.test(GODS[p.god]) ? GODS[p.god] : "శ్రీ " + GODS[p.god])))) || "శ్రీ పరమేశ్వర"; };
 const teDate = d => { try { return new Intl.DateTimeFormat(L("te-IN", "en-IN"), { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e) { return d.toLocaleDateString(); } };
 const pTime = (d, base) => { const h = d.getHours(), t = ((h + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0");
   return (d.toDateString() === base.toDateString() ? "" : L("మరునాడు ", "next day ")) + (S.lang === "en" ? t + (h < 12 ? " AM" : " PM") : (h < 12 ? "ఉ. " : h < 16 ? "మ. " : h < 19 ? "సా. " : "రా. ") + t); };
@@ -727,6 +743,8 @@ V.prof = () => {
     <section class="pstart" id="pooja-start" aria-labelledby="pstart-q"><h2 class="pstart-q" id="pstart-q">${L("పూజ ఎలా ప్రారంభిస్తారు?", "How Would You Like to Start the Pooja?")}</h2>
       ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
         return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
+      ${ISHTA_PROF.includes(p.id) ? `<p class="lab">${L("మీ ఇష్టదైవం", "Your Ishta Deity")}</p>${hs(`<div class="gods strip">${Object.keys(ISHTA).map(k => { const on = ishta() === k;
+        return `<button class="god${on ? " on" : ""}" data-a="ishta" data-v="${k}" aria-pressed="${on}"><img src="images/${ISHTA[k][0]}.webp" alt="" loading="lazy"><b>${godName(ISHTA[k][0])}</b></button>`; }).join("")}</div>`)}` : ""}
       <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
     <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా పూజించండి", "Step-by-Step")}</b><small>${L("పుస్తకంలా, ఒక్కో పేజీలో ఒక దశ", "Like a book, one step per page")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("పూర్తి పూజ ఒకే పేజీలో, ఆటో-స్క్రోల్\u00a0తో", "Whole pooja on one page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
     </section>
@@ -751,7 +769,7 @@ V.rit = dir => {
     <div class="rit-tools">${fsBtns()}<span class="fsn" id="fsn">${S.size}</span><span class="grow"></span><button class="pill" data-a="edit" data-id="${esc(s.id)}">${I.edit} ${L("ఈ అడుగు సవరించు", "Edit this step")}</button></div>
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
   <div class="nb" id="nbook"><span class="spiral" aria-hidden="true"></span><main class="rit-body" id="step-content" aria-label="${esc(d.title)}">
-    <div class="sh1">${aarti ? AARTI(GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${upaBadge(p, d.n, 1) ? `<span class="badge">${upaBadge(p, d.n, 1)}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
+    <div class="sh1">${aarti ? AARTI(isIshta() ? ISHTA[ishta()][0] : GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${upaBadge(p, d.n, 1) ? `<span class="badge">${upaBadge(p, d.n, 1)}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
     ${blocks(s, !!S.noVidhi[p.id], isPancho(p))}
   </main></div>
   <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button>${bell || aarti ? `<button class="bigbell" data-a="bell" aria-label="${aarti ? L("హారతి ఘంటానాదం", "Harati bell") : L("ఘంటానాదం", "Ring the bell")}"><span class="bb-i">${I.bell}</span></button>` : ""}<button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
@@ -805,7 +823,7 @@ V.cust = () => {
 
 // Built-in pooja: its own steps can't be removed or reordered (sections the user added can be removed).
 const fixedSteps = p => new Set(p.builtIn ? (PROFILES.find(x => x.id === p.id) || { steps: [] }).steps : []);
-const BT = () => S.lang === "en" ? { vidhi: "Procedure (instructions)", mantra: "Mantram", stotra: "Stotram", note: "Note", read: "Ashtottara link (section id)" } : { vidhi: "విధానం (సూచనలు)", mantra: "మంత్రం", stotra: "స్తోత్రం", note: "గమనిక", read: "అష్టోత్తర లింక్ (విభాగం id)" };
+const BT = () => S.lang === "en" ? { vidhi: "Procedure (instructions)", mantra: "Mantram", stotra: "Stotram", note: "Note", read: "Ashtottara link (section id)", fold: "Closed reading (section id)" } : { vidhi: "విధానం (సూచనలు)", mantra: "మంత్రం", stotra: "స్తోత్రం", note: "గమనిక", read: "అష్టోత్తర లింక్ (విభాగం id)", fold: "మూసిన పఠనం (విభాగం id)" };
 V.edit = () => {
   if (!ED || ED.id !== R.id) {
     const s = sec(R.id);
@@ -1265,6 +1283,7 @@ const A = {
   mploop: () => { S.songLoop = !S.songLoop; AU.loop = S.songLoop; save(); mpRender(); },
   cue: () => document.getElementById("poojas")?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }),
   finish: el => finish(el.dataset.id),
+  ishta: el => { S.ishta = el.dataset.v; save(); render({ keep: 1 }); },
 
   as: () => AS ? stopAS() : startAS(),
   asd: el => { S.asp = Math.min(SPEEDS.length - 1, Math.max(0, S.asp + +el.dataset.d)); save(); updAS(); },
