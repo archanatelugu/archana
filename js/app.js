@@ -1496,6 +1496,7 @@ const GUIDE = [
   { sel: "#shrine", t: ["గర్భగుడి", "Your sanctum"], d: ["మీ ఇష్టదైవం ఇక్కడ కొలువై ఉంటారు. దైవాన్ని తాకితే గంట మోగి, పూలు కురుస్తాయి. దైవాన్ని అమరికల్లో మార్చుకోవచ్చు.", "Your chosen deity lives here. Tap the deity to ring the bell and shower flowers. You can change the deity in Settings."] },
   { opt: 1, sel: "#todays-stotram", t: ["నేటి స్తోత్రం", "Today's stotram"], d: ["ప్రతి రోజూ ఆ వారపు దైవం అష్టోత్తరం ఇక్కడ సిద్ధంగా ఉంటుంది: ఆదివారం సూర్యుడు, సోమవారం శివుడు, ఇలా. ఒక్క తాకుతో నేటి నామార్చన.", "Each day the ashtottaram of that weekday's deity is ready here: Sunday Surya, Monday Shiva, and so on. One tap to today's namarchana."] },
   { sel: ".wk", t: ["ఈ వారం పూజలు", "This week's poojas"], d: ["పూజ పూర్తి చేసిన రోజున ఆ రోజు దీపం ఇక్కడ వెలుగుతుంది. వారమంతా దీపాలు వెలిగేలా రోజూ పూజ అలవాటు చేసుకోండి.", "A lamp lights here on each day you complete a pooja. Keep all seven lit with a daily pooja."] },
+  { opt: 1, sel: "#install-app", t: ["యాప్‌గా జోడించండి", "Add as an app"], d: ["'జోడించు' తాకితే అర్చన మీ ఫోన్ హోమ్ స్క్రీన్‌పై యాప్‌లా చేరుతుంది. వేగంగా తెరుచుకుంటుంది, ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది.", "Tap 'Add' and Archana joins your home screen like an app. It opens faster and works even without the internet."] },
   { opt: 1, sel: "#gita", t: ["నేటి గీతా శ్లోకం", "Today's Gita sloka"], d: ["రోజుకో భగవద్గీత శ్లోకం, సరళమైన తెలుగు అర్థంతో. ఏడాది పొడవునా ఏ శ్లోకమూ పునరావృతం కాదు.", "A Bhagavad Gita sloka each day with a simple Telugu meaning. None repeats within a year."] },
   { sel: "#panchangam", t: ["నేటి పంచాంగం", "Today's panchangam"], d: ["తిథి, నక్షత్రం, సూర్యోదయ, సూర్యాస్తమయ సమయాలు, రాబోయే పండుగలు, మీ ప్రాంతానికి తగినట్లు. సంకల్పంలో నేటి పంచాంగం తానే చేరుతుంది.", "Tithi, nakshatram, sunrise and sunset times and coming festivals, for your location. Today's panchangam goes into the sankalpam by itself."] },
   { sel: "#pooja-tiles .tile.new", t: ["మీ సొంత పూజ", "Your own pooja"], d: ["మీకు కావలసిన విభాగాలతో కొత్త పూజను రూపొందించుకోండి. ఉన్న పూజలో విభాగాలు జోడించుకోవచ్చు, ఇష్టమైన పూజను మొదట ఉంచుకోవచ్చు.", "Create a new pooja with the sections you want. You can also add sections to a pooja and keep your favourite first."] },
@@ -1512,7 +1513,8 @@ const GD = { i: 0, at: "home", scrollId: 0 };   // at: which page the guide has 
 const gdIdle = () => R.v === "home" && !$("#sheet").open && !$("#ask")?.open && !document.querySelector("#tour:not([hidden])") && !$("#nvf:not([hidden])");
 function maybeGuide() { if (!S.guided && (S.toured || HAD_DATA) && gdIdle()) setTimeout(() => { if (!S.guided && gdIdle() && !$("#guide")) guideStart(); }, 1200); }
 function guideStart() {
-  GD.i = 0; GD.at = "home"; S.guided = 1; save();
+  GD.i = 0; GD.dir = 1; GD.at = "home"; S.guided = 1; save();
+  GD.skip = GUIDE.map(st => st.opt && !$(st.sel));            // optional cards not on home today (all optional steps live on home)
   const o = document.createElement("div"); o.id = "guide"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", L("యాప్ మార్గదర్శి", "App guide"));
   o.innerHTML = '<div class="gd-hole"></div><svg class="gd-arrow" aria-hidden="true"><defs><marker id="gdh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path class="ln" marker-end="url(#gdh)"/></svg><div class="gd-tip" aria-live="polite"></div>'; document.body.appendChild(o);
   requestAnimationFrame(() => o.classList.add("on")); guideShow();
@@ -1526,7 +1528,7 @@ function gdTop() {                                                 // guide over
 const gdAt = st => st.prof ? "prof" : st.nv || "home";
 function guideGo(d) {
   const j = GD.i + d; if (j < 0) return; if (j >= GUIDE.length) return guideEnd();
-  GD.i = j; const want = gdAt(GUIDE[j]); if (want === GD.at) return guideShow();
+  GD.i = j; GD.dir = d; const want = gdAt(GUIDE[j]); if (want === GD.at) return guideShow();
   let wait = 0;
   if (GD.at !== "home") { history.back(); wait = 420; }                    // back to home first
   setTimeout(() => {
@@ -1537,9 +1539,9 @@ function guideGo(d) {
 }
 function guideShow() {
   const o = $("#guide"); if (!o) return;
-  const st = GUIDE[GD.i], el = $(st.sel), tip = o.querySelector(".gd-tip"), hole = o.querySelector(".gd-hole"), n = GUIDE.length, last = GD.i === n - 1;
-  tip.innerHTML = `<small>${GD.i + 1} / ${n}</small><b>${L(...st.t)}</b><p>${L(...st.d)}</p><div class="gd-bar"><button class="gd-skip" data-g="end">${last ? "" : L("దాటవేయి", "Skip")}</button><span>${GD.i ? `<button class="pill" data-g="back">‹ ${L("వెనుకకు", "Back")}</button>` : ""}<button class="btn pri" data-g="next">${st.show ? L("చూపించు ›", "Show me ›") : last ? L("పూర్తి 🙏", "Done 🙏") : L("తదుపరి ›", "Next ›")}</button></span></div>`;
-  if (!el && st.opt) return guideGo(GD.i < GUIDE.length - 1 ? 1 : -1);   // optional step whose card is not on screen today: skip it
+  const st = GUIDE[GD.i], el = $(st.sel), tip = o.querySelector(".gd-tip"), hole = o.querySelector(".gd-hole"), n = GUIDE.length - GD.skip.filter(Boolean).length, num = GD.i + 1 - GD.skip.slice(0, GD.i).filter(Boolean).length, last = GD.i === GUIDE.length - 1;
+  tip.innerHTML = `<small>${num} / ${n}</small><b>${L(...st.t)}</b><p>${L(...st.d)}</p><div class="gd-bar"><button class="gd-skip" data-g="end">${last ? "" : L("దాటవేయి", "Skip")}</button><span>${GD.i ? `<button class="pill" data-g="back">‹ ${L("వెనుకకు", "Back")}</button>` : ""}<button class="btn pri" data-g="next">${st.show ? L("చూపించు ›", "Show me ›") : last ? L("పూర్తి 🙏", "Done 🙏") : L("తదుపరి ›", "Next ›")}</button></span></div>`;
+  if (GD.skip[GD.i] || (!el && st.opt)) return guideGo(GD.i && (GD.dir < 0 || GD.i === GUIDE.length - 1) ? -1 : 1);   // optional step whose card is not on screen today: skip it
   if (!el) { GD.place = null; hole.style.cssText = "opacity:0"; tip.style.top = "40%"; return; }
   const tall = el.offsetHeight > innerHeight * .3, r0 = el.getBoundingClientRect();   // tall ones go to the top so the note fits below
   const y0 = scrollY, y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y0 + r0.top - (tall ? 76 : (innerHeight - r0.height) / 2 - 60)));
