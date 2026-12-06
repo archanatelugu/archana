@@ -689,6 +689,7 @@ V.home = () => {
   if (dd) season.push(["dhanurmasa", L(`ధనుర్మాసం · నేడు ${dd}వ పాశురం`, `Dhanurmasam · pasuram ${dd} today`)]);
   if (pt && (pt.sunRasi === 7 || pt.sunRasi === 8)) season.push(["ayyappa", L("మండల కాలం · స్వామియే శరణం", "Mandala kalam · Swamiye Saranam")]);
   if (pt && pt.masaIdx === 3 && !pt.adhika && pt.t <= 8) season.push(["varahi", L("ఆషాఢ వారాహీ నవరాత్రులు", "Ashadha Varahi Navaratri")]);
+  for (const id of ["varahi"]) if (!season.some(x => x[0] === id)) { const i = ps.findIndex(p => p.id === id); if (i >= 0) ps.splice(i, 1); }   // seasonal poojas show only in their season (search still finds them)
   for (const [id] of [...season].reverse()) { const i = ps.findIndex(p => p.id === id); if (i > 0) ps.unshift(ps.splice(i, 1)[0]); }
   const seasonOf = id => (season.find(s => s[0] === id) || [])[1];
   for (const id of [...S.pinned].reverse()) { const i = ps.findIndex(p => p.id === id); if (i > 0) ps.unshift(ps.splice(i, 1)[0]); }
@@ -995,10 +996,12 @@ function results(q) {
   };
   if (!q) return (S.rq.length ? `<p class="lab">${L("ఇటీవలి వెతుకులు", "Recent searches")}<button data-a="rqclear">${L("తొలగించు", "Clear")}</button></p><div class="rq">${S.rq.map(x => `<button class="pill" data-a="rq" data-q="${esc(x)}">${I.search} ${esc(x)}</button>`).join("")}</div>` : "") + Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(grpT(g.id))}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
   const words = q.split(/\s+/);
+  const pjs = profiles().filter(p => { const t = [p.name, p.sub, ...(PROFILES_EN[p.id] || [])].join(" ").toLowerCase(); return words.every(w => t.includes(w)); })   // whole poojas first
+    .map(p => `<button class="res" data-a="prof" data-id="${esc(p.id)}">${pic(GODS[lookOf(p)[0]] ? lookOf(p)[0] : "ishta")}<span class="res-t"><small>${L("పూజ", "Pooja")}</small><b>${esc(pName(p))}</b>${pSub(p) ? `<p>${esc(pSub(p))}</p>` : ""}</span></button>`).join("");
   const hits = list.map(s => ({ s, title: (s.t + " " + (s.en || "")).toLowerCase(), body: s.b.map(b => b[1]).join(" ").toLowerCase() }))
     .filter(x => words.every(w => x.title.includes(w) || x.body.includes(w)))
     .sort((a, b) => b.title.includes(words[0]) - a.title.includes(words[0]));
-  return hits.length ? hits.slice(0, 60).map(x => res(x.s, x.title.includes(words[0]) ? "" : words[0])).join("") : `<p class="empty">${L("ఫలితాలు లేవు - వేరే పదంతో ప్రయత్నించండి", "No results - try another word")}</p>`;
+  return pjs || hits.length ? pjs + hits.slice(0, 60).map(x => res(x.s, x.title.includes(words[0]) ? "" : words[0])).join("") : `<p class="empty">${L("ఫలితాలు లేవు - వేరే పదంతో ప్రయత్నించండి", "No results - try another word")}</p>`;
 }
 
 /* ================= Sound, wake-lock, auto-scroll ================= */
@@ -1249,7 +1252,7 @@ const A = {
   novidhi: el => { const id = el.dataset.id; if (S.noVidhi[id]) delete S.noVidhi[id]; else S.noVidhi[id] = 1; save(); render({ keep: 1 }); },
   ritaa: el => { RITT = !RITT; $("#step-header")?.classList.toggle("tools", RITT); el.setAttribute("aria-expanded", RITT); },
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
-  search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
+  search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("పూజ, మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Pooja, mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;
     sheet(L("పూజా క్రమం", "Pooja order"), timeline(p, R.v === "rit" ? R.i : currentReadIndex(), R.v === "rit" ? "jump" : "goto"), "tall");

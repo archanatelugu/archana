@@ -15,6 +15,11 @@
 <link rel="icon" href="icons/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/styles.css">
+<script>/* saved theme + light/dark before the first paint, so the opening screen is already in the chosen colours (app.js re-applies it) */
+try { var s = JSON.parse(localStorage.getItem("archana.v10")) || {}, r = document.documentElement, a = s.appear || "auto";
+  if (/^(brahma|vishnu|shiva)$/.test(s.theme)) r.dataset.theme = s.theme;
+  r.dataset.mode = a === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : a;
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(r).getPropertyValue("--bg").trim() || "#F5EEE1"; } catch (e) {}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gF" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".35" stop-color="#FFD24D"/><stop offset=".7" stop-color="#FF9A1F"/><stop offset="1" stop-color="#E8541A"/></radialGradient></defs></svg>
