@@ -752,11 +752,9 @@ V.rit = dir => {
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
   <div class="nb" id="nbook"><span class="spiral" aria-hidden="true"></span><main class="rit-body" id="step-content" aria-label="${esc(d.title)}">
     <div class="sh1">${aarti ? AARTI(GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${upaBadge(p, d.n, 1) ? `<span class="badge">${upaBadge(p, d.n, 1)}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
-    ${bell || aarti ? `<button class="bigbell" data-a="bell"><span class="bb-i">${I.bell}</span><span class="bb-t"><b>${aarti ? L("హారతి ఘంటానాదం", "Harati bell") : L("ఘంటానాదం", "Ring the bell")}</b><small>${L("ఎడమ చేతితో గంట మోగిస్తూ · తాకండి", "Ring with the left hand · tap")}</small></span></button>` : ""}
     ${blocks(s, !!S.noVidhi[p.id], isPancho(p))}
-    <p class="pgno">- ${i + 1} -</p>
   </main></div>
-  <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button><button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
+  <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button>${bell || aarti ? `<button class="bigbell" data-a="bell" aria-label="${aarti ? L("హారతి ఘంటానాదం", "Harati bell") : L("ఘంటానాదం", "Ring the bell")}"><span class="bb-i">${I.bell}</span></button>` : ""}<button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
 };
 
 V.read = () => {
@@ -776,7 +774,7 @@ V.sec = () => {
 
 V.done = () => {
   const p = prof(R.p);
-  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div>${LOTUS}<p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
+  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} minutes of devotion`)}` : ""}</p>
     ${week()}
     <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button></div></div></main>`;
