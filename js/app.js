@@ -291,6 +291,7 @@ function isNamavali(id, type, text) {
   return p.length >= 12 && p.filter(x => /(నమః|పూజయామి)$/.test(x.n)).length / p.length >= 0.7;   // అంగ పూజ lines end in పూజయామి
 }
 // Namavali: a clean numbered list to read; counting happens in the full-screen archana helper (NVF below).
+const NVX_OPEN = {};                               // పఠనం view: which namavalis are expanded (closed by default)
 const NVPOS = {};                                   // names offered so far, per namavali (kept while the app is open)
 function namavali(text, key) {
   const items = names(text), total = items.filter(x => x.n).length, done = NVPOS[key] || 0;
@@ -312,12 +313,14 @@ const panchoText = t => t.replace(/ధ్యాన\s*ఆవాహనాది\s*
 const panchoGrp = (t, on) => on ? t.replace("షోడశోపచారాలు", "పంచోపచారాలు").replace("Shodashopacharas", "Panchopacharas") : t;
 const isPancho = p => !!(p && p.canPancho && S.pancho[p.id]);
 // Steps that offer a choice of songs: the user picks one and only that stotra block shows (remembered per step).
-const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Jaya Shabareesha Hare"], ["శంకరాయ మంగళం", "Shankaraya Mangalam"]] };
+const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Jaya Shabareesha Hare"], ["శంకరాయ మంగళం", "Shankaraya Mangalam"]],
+  "ashtottara-pathanam": [["🌸 నామార్చన", "🌸 Namarchana"], ["📖 పఠనం", "📖 Read"]] };   // ashtottaram cards: open the counter, or read each namavali right here
 function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0; let si = -1;
-  const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("పాట ఎంచుకోండి", "Choose the song")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}"><b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
-  return altBar + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
+  const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("ఎంచుకోండి", "Choose")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}"><b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
+  const altAt = s.b[0]?.[0] === "vidhi" ? 0 : -1;   // the choice sits just below the opening procedure, else on top
+  return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
     if (alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
@@ -325,10 +328,11 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
       if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
       const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
       const sl = nvSloka(id), ns = sl && s.b.some(([t, x]) => t === "mantra" && x.includes(sl.split("\n")[0]));   // this page already shows the prayer
+      if (alt && pick === 1 && total) return `<details class="nvx" data-t="${esc(secTitle(r).title)}"${NVX_OPEN[id] ? " open" : ""} ontoggle="NVX_OPEN['${id}']=this.open"><summary class="readx${today ? " today" : ""}">${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total ? L("✓ నామార్చన పూర్తయింది", "✓ Namarchana complete") : `${total} ${L("నామాలు · తాకి చదవండి", "names · tap to read")}`}</i></span><span class="readx-go" aria-hidden="true">▾</span></summary>${sl && !ns ? `<div class="verse mantra">${verseHtml(sl)}</div>` : ""}${namavali(r.b[nvBlock(id)][1], nvKey(id))}</details>`;
       return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}"${ns ? ' data-ns="1"' : ""}>${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">🌸</span></button>`;
     }
-    if (bare && (type === "vidhi" || type === "note")) return "";
-    if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>`;
+    if (bare && (type === "vidhi" || type === "note")) return bi === altAt ? altBar : "";
+    if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>` + (bi === altAt ? altBar : "");
     text = dayLine(text); if (pancho) text = panchoText(text);
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
@@ -1117,13 +1121,13 @@ const A = {
   tourtheme: el => { S.theme = el.dataset.v; save(); applyPrefs(); document.querySelectorAll(".tour-th").forEach(b => { const on = b.dataset.v === S.theme; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); },
   tour: () => { $("#sheet").close(); tourOpen(); },
   guide: () => nav(() => { const start = () => setTimeout(guideStart, 500); if (R.v !== "home") { go({ v: "home" }); start(); } else start(); }),
-  nvstart: el => nvOpen(el.dataset.k),
+  nvstart: el => nvOpen(el.dataset.k, null, el.closest(".nvx")?.dataset.t),
   nvread: el => nvRead(el.dataset.id, el.dataset.ns),
   brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
   nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : NVF.auto ? nvAuto(false) : nvStep(1),
   nvundo: () => nvStep(-1),
   nvauto: () => nvAuto(!NVF.auto),
-  nvpace: el => { S.nvPace = +el.dataset.s; save(); nvDraw(); if (NVF.auto) nvAuto(true); },
+  nvpace: el => { const c = paceNow(), i = PACES.findIndex(x => x >= c); S.nvPace = PACES[Math.max(0, Math.min(PACES.length - 1, i + +el.dataset.d))]; save(); nvDraw(); if (NVF.auto) nvAuto(true); },
   nvclose: () => nvClose(),
   nvagain: () => { NVPOS[NVF.key] = 0; nvDraw(); },
   install: () => installApp(),
@@ -1489,6 +1493,7 @@ function tourDone() {
 }
 
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
+const PACES = [0.5, 0.75, 1, 1.5, 2, 3, 4, 5], paceNow = () => Math.min(5, S.nvPace || 3);   // Auto: seconds per name
 const NVF = { key: null, list: [], title: "", auto: false, timer: null };
 // Ashtottaram read straight from another step (the "read" cards): same key as inside that section, so progress is shared.
 const DAYASH = ["ashtottara-surya", "ashtottara-shiva", "ashtottara-anjaneya", "ashtottara-vishnu", "ashtottara-shirdisai", "ashtottara-lakshmi", "ashtottara-venkateswara"];
@@ -1512,7 +1517,7 @@ function nvOpen(key, list, title, sloka) {
 }
 function nvDraw() {
   const o = $("#nvf"); if (!o || o.hidden) return;
-  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = Math.min(5, S.nvPace || 3), fin = i >= n;
+  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = paceNow(), fin = i >= n;
   o.innerHTML = `<div class="nvf-top"><button class="icbtn" data-a="nvclose" aria-label="${L("మూసివేయి", "Close")}">${I.close}</button><b>${esc(NVF.title)}</b>
       <span class="nvf-ring" style="--p:${i / n}"><span>${i}<small>/${n}</small></span></span></div>
     <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${NVF.sloka && !fin
@@ -1523,7 +1528,7 @@ function nvDraw() {
          <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
-      <span class="nvf-pace" role="group" aria-label="${L("వేగం", "Speed")}">${[1, 2, 3, 4, 5].map(s => `<button class="${s === pace ? "on" : ""}" data-a="nvpace" data-s="${s}" aria-pressed="${s === pace}">${s}${L("సె", "s")}</button>`).join("")}</span></div>`;
+      <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">🐇</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">🐢</button></span></div>`;
   fitNames();
 }
 // Moving between names updates just the number, name, next name, ring and heap (no full redraw), with a soft cross-fade.
@@ -1549,7 +1554,7 @@ function nvStep(d) {
 }
 function nvAuto(on) {
   clearInterval(NVF.timer); NVF.auto = !!on; if (on) NVF.sloka = "";
-  if (on) NVF.timer = setInterval(() => nvStep(1), Math.min(5, S.nvPace || 3) * 1000);
+  if (on) NVF.timer = setInterval(() => nvStep(1), paceNow() * 1000);
   nvDraw();
 }
 function nvClose() {
