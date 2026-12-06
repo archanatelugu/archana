@@ -728,7 +728,7 @@ V.prof = () => {
       ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
         return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
       <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
-    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా పూజించండి", "Step-by-Step")}</b><small>${L("ఒక్కొక్క దశగా, మీ వీలును బట్టి", "One step at a time, at your own pace")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("పూర్తి పూజ ఒకే పేజీలో, ఆటో-స్క్రోల్\u00a0తో", "Whole pooja on one page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
+    <div class="cta" id="pooja-actions"><button class="btn pri mode" data-a="start" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.stairs}</span><b>${L("దశలవారీగా పూజించండి", "Step-by-Step")}</b><small>${L("పుస్తకంలా, ఒక్కో పేజీలో ఒక దశ", "Like a book, one step per page")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button><button class="btn mode" data-a="read" data-id="${esc(p.id)}" ${p.steps.length ? "" : "disabled"}><span class="mode-i">${I.scroll}</span><b>${L("చదువుతూ పూజించండి", "Read Along")}</b><small>${L("పూర్తి పూజ ఒకే పేజీలో, ఆటో-స్క్రోల్\u00a0తో", "Whole pooja on one page with auto-scroll")}</small><span class="mode-go" aria-hidden="true">${I.next}</span></button></div>
     </section>
     <section id="samagri" aria-label="${L("పూజా సామగ్రి", "Pooja items")}"><div class="sh"><h2>${L("పూజా సామగ్రి", "Pooja Items")}</h2><small>${ready}/${SAMAGRI.length} ${L("సిద్ధం", "Ready")}</small></div>
     <div class="sam">${SAMAGRI.map(x => `<button class="si${sam[x.key] ? " on" : ""}" data-a="sam" data-p="${esc(p.id)}" data-k="${x.key}" aria-pressed="${!!sam[x.key]}">${pic(SAM_IMG[x.key] || x.key)}<span>${esc(L(x.labelTe, SAM_EN[x.key] || x.labelTe))}</span></button>`).join("")}</div>
@@ -853,9 +853,9 @@ function fitNames() {
   document.querySelectorAll(".nv-t,.nvf-next").forEach(e => fitWords(e, 12));
   document.querySelectorAll(".nvf-name").forEach(e => fitWords(e, 18));
 }
-// Step-by-step: Next / Back / swipe / corner taps / japamala turn the page of a spiral-bound book (turn() below).
+// Step-by-step: Next / Back / swipe / corner taps / japamala silently turn the page of a spiral-bound book (turn() below).
 function render(o = {}) {
-  if (o.dir && R.v === "rit" && $("#nbook")) { pageSound(); return turn(o.dir, () => draw(o)); }
+  if (o.dir && R.v === "rit" && $("#nbook")) return turn(o.dir, () => draw(o));
   draw(o);
 }
 function draw(o) {
@@ -869,6 +869,10 @@ function draw(o) {
   else scrollTo(0, 0);
   wake(v === "rit" || v === "read" || v === "sec");
   if (v === "home") maybeGuide();
+  if (v === "rit" && !(S.seen || []).includes("book-hint")) {     // one-time: how to turn the book's pages
+    S.seen = [...(S.seen || []), "book-hint"]; save();
+    setTimeout(() => toast(L("📖 పేజీ అంచును తాకి లేదా లాగి పేజీ తిప్పండి", "📖 Tap or drag the page edge to turn"), 4200), 600);
+  }
   motion(v);
   mpRender(); singIdx = -2; sing(true);
   document.querySelectorAll(".hs>:not(button)").forEach(sc => { sc.addEventListener("scroll", () => hsSync(sc), { passive: true }); hsSync(sc); });
@@ -1001,19 +1005,6 @@ function brassTone() {
 function audio() {                                  // call inside the tap, so iOS allows it
   if (!AC || AC.state !== "running") { try { AC && AC.close(); } catch (e) {} AC = newAC(); AC.resume(); }
   return AC;
-}
-// Page turn: a soft paper swish, made in the app (filtered noise, about a quarter second).
-let PAPER = null;
-function pageSound() {
-  try {
-    const ac = audio(), t = ac.currentTime, len = .32;
-    if (!PAPER || PAPER.sampleRate !== ac.sampleRate) { PAPER = ac.createBuffer(1, ac.sampleRate * len | 0, ac.sampleRate); const d = PAPER.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
-    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = PAPER; bp.type = "bandpass"; bp.Q.value = .7;
-    bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(700, t + len);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .04); g.gain.exponentialRampToValueAtTime(.001, t + len);
-    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t);
-  } catch (e) {}
 }
 function ring() {
   try {
@@ -1340,9 +1331,9 @@ $("#imp").addEventListener("change", e => {
   };
   r.readAsText(f);
 });
-// Book pages: on touch screens a tap near the page's right edge turns forward, near the left edge turns back.
+// Book pages: a tap / click near the page's right edge turns forward, near the left edge turns back.
 addEventListener("click", e => {
-  if (R.v !== "rit" || !matchMedia("(pointer:coarse)").matches || $("#sheet").open || DRAG.used) return;
+  if (R.v !== "rit" || $("#sheet").open || DRAG.used) return;
   const pg = e.target.closest(".rit-body"); if (!pg || e.target.closest("[data-a],a,button,input,select,textarea,summary,label") || getSelection().toString()) return;
   const r = pg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
   if (x > .8) step(1); else if (x < .2) step(-1);
@@ -1410,7 +1401,7 @@ addEventListener("touchmove", e => {
 addEventListener("touchend", () => {
   if (!DRAG.on || !TURN) return; DRAG.on = 0;
   const p = DRAG.dir === "f" ? -TURN.a / 180 : 1 + TURN.a / 180;
-  if (p > .33) { pageSound(); buzz(8); turnTo(DRAG.dir === "f" ? -180 : 0, 380); }
+  if (p > .33) { buzz(8); turnTo(DRAG.dir === "f" ? -180 : 0, 380); }
   else turnTo(DRAG.dir === "f" ? 0 : -180, 300, () => { R = { ...R, i: DRAG.i0 }; history.replaceState(R, ""); draw({}); });
 }, { passive: true });
 let tx = 0, ty = 0, tOk = false;
@@ -1439,7 +1430,7 @@ addEventListener("keydown", e => {
 /* ================= First-run guide (పరిచయం): swipeable cards, reopen from settings ================= */
 const TOUR_EN = [
   { t: "Welcome to Archana", d: "A complete Vedic pooja guide in Telugu. Open it once - after that it works without the internet!" },
-  { t: "Step-by-step pooja procedure", d: "The screen stays on during the pooja." },
+  { t: "Step-by-step pooja procedure", d: "Turn pages like a book - tap or drag the page edge to turn. The screen stays on during the pooja." },
   { t: "Namarchana guide", d: "Tap the screen as you offer a flower for each name - or let it advance on its own." },
   { t: "Today's Panchangam", d: "Tithi, nakshatra, festivals and sunrise - today's panchangam goes into the sankalpam on its own." },
   { t: "Your pooja - your way", d: "Brahma, Vishnu and Shiva themes, each with its own sacred scene, in light and dark. On Auto it follows your device. You can change all of this later in Settings." },
@@ -1447,7 +1438,7 @@ const TOUR_EN = [
 ];
 const TOUR = [
   { art: "logo", t: "అర్చనకు స్వాగతం", d: "తెలుగులో సంపూర్ణ వైదిక పూజా మార్గదర్శి. ఒక్కసారి తెరిస్తే చాలు - ఆ తర్వాత ఇంటర్నెట్‌తో పనిలేదు!" },
-  { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
+  { art: "deepam", t: "విధివిధానాలతో దశలవారీగా పూజా విధానం", d: "పుస్తకంలా పేజీ తిప్పుతూ పూజించండి - పేజీ అంచును తాకినా, లాగినా పేజీ తిరుగుతుంది. పూజ జరుగుతున్నంత సేపు స్క్రీన్ ఆరిపోదు." },
   { art: "pushpam", t: "నామార్చన మార్గదర్శి", d: "ప్రతి నామస్మరణకు పుష్పాన్ని సమర్పిస్తూ స్క్రీన్‌పై తాకండి - లేదా దానంతట అదే సాగనివ్వండి." },
   { art: "surya", t: "నేటి పంచాంగం", d: "తిథి, నక్షత్రం, పండుగలు, సూర్యోదయ వివరాలు - సంకల్పంలో నేటి పంచాంగం దానంతట అదే చేరుతుంది." },
   { art: "theme", t: "మీ పూజ - మీకు నచ్చినట్లుగా", d: "బ్రహ్మ, విష్ణు, శివ వర్ణ శైలులు, ఒక్కొక్కటి తన పవిత్ర దృశ్యంతో, లైట్, డార్క్ రూపాల్లో. ఆటోలో మీ పరికరాన్ని బట్టి తానే మారుతుంది. అన్నీ తర్వాత అమరికల్లో మార్చుకోవచ్చు." },
@@ -1491,7 +1482,7 @@ const GUIDE = [
   { sel: "#library", t: ["గ్రంథాలయం", "Library"], d: ["అన్ని మంత్రాలు, స్తోత్రాలు, అష్టోత్తరాలు విభాగాలుగా ఇక్కడ. పూర్తి జాబితా కోసం క్రింది 'అన్ని విభాగాలు చూడండి' తాకండి.", "Every mantra, stotram and ashtottaram, grouped here. Tap 'View all sections' below for the full list."] },
   { sel: "#pooja-tiles .tile[data-a=prof]", t: ["మీ పూజలు", "Your poojas"], d: ["మీ పూజలన్నీ ఇక్కడ. ఏదైనా పూజను తాకితే దాని పేజీ తెరుచుకుంటుంది. ఒకటి తెరిచి చూపిస్తాను.", "All your poojas are here. Tap any pooja to open its page. Let me open one for you."] },
   { prof: 1, sel: "#pooja-start", t: ["పూజ ఎలా ప్రారంభించాలి", "How to start the pooja"], d: ["ప్రతి పూజ పేజీలో ఇది ఉంటుంది. కొన్ని పూజలకు షోడశోపచార (16) లేదా పంచోపచార (5) విధం ఎంచుకోవచ్చు. విధానం, సూచనలు దాచుకోవచ్చు. ఆపై క్రింది రెండు విధాలలో ప్రారంభించండి.", "Every pooja page has this. Some poojas let you pick 16 or 5 upacharas, and you can hide the procedure notes. Then start in one of the two ways below."] },
-  { prof: 1, sel: "#pooja-actions [data-a=start]", t: ["దశలవారీగా", "Step-by-step"], d: ["ఒక్కొక్క దశ ఒక పేజీలో: మంత్రం, ఏం చేయాలో. మీ వీలును బట్టి తదుపరి దశకు వెళ్ళండి. మధ్యలో ఆపినా, తర్వాత హోమ్‌లో అక్కడి నుండే కొనసాగించవచ్చు.", "One step per page: the mantra and what to do. Move on at your pace. If you stop midway, continue from the home screen later."] },
+  { prof: 1, sel: "#pooja-actions [data-a=start]", t: ["దశలవారీగా", "Step-by-step"], d: ["ఒక్కొక్క దశ ఒక పేజీలో: మంత్రం, ఏం చేయాలో. పేజీ కుడి అంచును తాకితే తదుపరి దశ, ఎడమ అంచు వెనుకకు; వేలితో లాగి కూడా తిప్పవచ్చు. మధ్యలో ఆపినా, తర్వాత హోమ్‌లో అక్కడి నుండే కొనసాగించవచ్చు.", "One step per page: the mantra and what to do. Tap the right edge for the next step, the left edge to go back, or drag the page with your finger. If you stop midway, continue from the home screen later."] },
   { prof: 1, sel: "#pooja-actions [data-a=read]", t: ["చదువుతూ పూజించండి", "Read Along"], d: ["పూర్తి పూజ ఒకే పేజీలో. ఆటో-స్క్రోల్ ఆన్ చేస్తే మీరు చదివే వేగంలో పేజీ తానే జరుగుతుంది.", "The whole pooja on one page. Turn on auto-scroll and the page moves by itself at your reading pace."] },
   { nv: "ashtottara-ganesha", sel: ".nv-go", t: ["నామార్చన", "Namarchana"], d: ["పూజలో అష్టోత్తర నామావళి వచ్చినప్పుడు ఈ బటన్ ఉంటుంది (గ్రంథాలయంలోని అష్టోత్తరాల్లోనూ). తాకితే ఒక్కొక్క నామం పెద్దగా కనిపిస్తుంది. ప్రతి నామానికి పుష్పం సమర్పిస్తూ స్క్రీన్ తాకండి, లేదా ఆటో ఆన్ చేయండి. నామాల లెక్క తానే చూసుకుంటుంది.", "When an ashtottaram comes during the pooja (and in every ashtottaram in the library), this button is there. Tap it for one name at a time, in large letters. Tap the screen as you offer a flower for each name, or turn on Auto. It keeps count for you."] },
   { sel: "#header-actions [data-a=search]", t: ["వెతకండి", "Search"], d: ["ఏ మంత్రం, స్తోత్రం, దేవత పేరైనా ఇక్కడ వెతకండి. ఇటీవల వెతికినవి కూడా గుర్తుంటాయి.", "Search for any mantra, stotram or deity. Your recent searches are remembered too."] },
