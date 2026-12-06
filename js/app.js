@@ -64,10 +64,8 @@ const AP_ICON = { light: svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v
   dark: svg('<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>'),
   auto: svg('<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" style="fill:currentColor"/>') };
 const DARKQ = matchMedia("(prefers-color-scheme: dark)");
-// Bell choice (Settings). "brass" (default) is a real Indian brass ghanta recording; "temple" is made in the app.
+// The bell: a real Indian brass ghanta recording.
 // The recording: audio/bell-brass.m4a, cut from Wikimedia Commons "274316 the-very-real-horst ghanta-leather-mallet" (CC0, public domain).
-const BELLS = { brass: [["ఇత్తడి ఘంట", "Brass ghanta"], ["నిజమైన ఇత్తడి ఘంట నాదం", "A real brass ghanta"]],
-  temple: [["గుడి గంట", "Temple bell"], ["మృదువైన గుడి గంట నాదం", "A soft temple bell"]] };
 const modeOf = () => S.appear === "auto" ? (DARKQ.matches ? "dark" : "light") : S.appear;
 // గర్భగుడి దైవం: images/<key>.webp. "own" = the user's uploaded picture (S.deityImg, stored on device).
 const GODS = { venkateswara: "శ్రీ వేంకటేశ్వర", ganesha: "గణపతి", vinayaka: "మూషిక వాహన గణపతి", shiva: "శివ", vishnu: "శ్రీ మహావిష్ణు", narasimha: "శ్రీ నరసింహ స్వామి", lakshmi: "మహాలక్ష్మి", rama: "శ్రీ రామ", krishna: "శ్రీ కృష్ణ", hanuman: "హనుమాన్", durga: "దుర్గా దేవి", saraswati: "సరస్వతీ దేవి", gayatri: "గాయత్రీ దేవి", ayyappa: "అయ్యప్ప", subrahmanya: "సుబ్రహ్మణ్య స్వామి", surya: "సూర్య భగవాన్", brahma: "బ్రహ్మ", dattatreya: "దత్తాత్రేయ", goda: "గోదాదేవి", saibaba: "సాయి బాబా", varahi: "వారాహీ దేవి", shankara: "ఆది శంకరాచార్య", ramanuja: "రామానుజాచార్య", madhva: "మధ్వాచార్య", vyasa: "వేదవ్యాస", valmiki: "వాల్మీకి మహర్షి", chaitanya: "చైతన్య మహాప్రభు", ramakrishna: "రామకృష్ణ పరమహంస" };
@@ -75,7 +73,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {}, bell: "brass" };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -84,7 +82,6 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
-  if (!BELLS[s.bell]) s.bell = "brass";
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
@@ -337,10 +334,17 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
       const p = panchToday(), ln = text.split("\n"), head = /^పూర్వోక్త/.test(ln[0]) ? ln.shift() : "";
+      const pan = p ? `<span class="mine pan"><small>${L("నేటి పంచాంగం", "Today's panchangam")}</small>${sankalpaLine(p)}</span>` : "";
+      if (text.includes("{యజమాని}")) {               // full sankalpam with placeholders (see sankalpam-ayyappa)
+        const who = S.gotra || S.nama
+          ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రోద్భవస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
+          : `<button class="addme" data-a="settings">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
+        return `<div class="verse ${type}">${text.split(/^\{(పంచాంగం|యజమాని)\}$/m).map((x, k) => k % 2 ? (x === "పంచాంగం" ? pan : who) : verseHtml(x.replace(/^\n+|\n+$/g, ""))).join("")}</div>`;
+      }
       const me = S.gotra || S.nama
         ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
         : `<button class="addme" data-a="settings">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
-      return `<div class="verse ${type}">${p ? `<span class="mine pan"><small>${L("నేటి పంచాంగం", "Today's panchangam")}</small>${sankalpaLine(p)}</span>` : ""}${head ? verseHtml(p ? head.replace(/^పూర్వోక్త\s*/, "") : head) : ""}${me}${verseHtml(ln.join("\n"))}</div>`;
+      return `<div class="verse ${type}">${pan}${head ? verseHtml(p ? head.replace(/^పూర్వోక్త\s*/, "") : head) : ""}${me}${verseHtml(ln.join("\n"))}</div>`;
     }
     // Tiruppavai / Sattumurai: each pasuram its own verse; today's (by day of Dhanurmasam) is highlighted
     if (type === "stotra" && /^dhanur-(tiruppavai|sattumurai)$/.test(s.id)) {
@@ -517,7 +521,7 @@ function panchDay(off = 0) {                              // panchangam for toda
   return c[k];
 }
 const panchToday = () => panchDay(0);
-const sankalpaLine = p => `శ్రీ ${p.samvatsara} నామ సంవత్సరే, ${p.ayana.replace(/ం$/, "ే")}, ${p.ritu} ఋతౌ, ${p.masa} మాసే, ${p.paksha} పక్షే, ${p.tithiS} శుభతిథౌ, ${p.vara[1]} వాసరే, ${p.nak} నక్షత్రే, ${p.yoga} యోగే, ${p.karana} కరణే,`;
+const sankalpaLine = p => `శ్రీ ${p.samvatsara} నామ సంవత్సరే, ${p.ayana.replace(/ం$/, "ే")}, ${p.ritu === "శరత్" ? "శరదృతౌ" : p.ritu + " ఋతౌ"}, ${p.masa} మాసే, ${p.paksha} పక్షే, ${p.tithiS}, ${p.vara[1]} వాసరే, ${p.nak} నక్షత్రే, ${p.yoga} యోగే, ${p.karana} కరణే,`;
 const teDate = d => { try { return new Intl.DateTimeFormat(L("te-IN", "en-IN"), { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e) { return d.toLocaleDateString(); } };
 const pTime = (d, base) => { const h = d.getHours(), t = ((h + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0");
   return (d.toDateString() === base.toDateString() ? "" : L("మరునాడు ", "next day ")) + (S.lang === "en" ? t + (h < 12 ? " AM" : " PM") : (h < 12 ? "ఉ. " : h < 16 ? "మ. " : h < 19 ? "సా. " : "రా. ") + t); };
@@ -726,17 +730,18 @@ V.rit = dir => {
   const s = sec(p.steps[i]), d = secTitle(s);
   if (!S.session || S.session.pid !== p.id) S.session = { pid: p.id, i, start: Date.now() };
   S.session.i = i; save();
-  const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam";
+  const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam" || /(^|-)(dhupam|deepam|naivedyam)$/.test(s.id);   // steps where the ghanta is rung
   return `<div class="rit" id="pooja-steps"><header class="rit-top${RITT ? " tools" : ""}" id="step-header"><div class="rit-row"><button class="icbtn" data-a="back" aria-label="${L("పూజ నుండి బయటకు", "Leave the pooja")}">${I.close}</button>
     <div class="rit-meta"><b>${esc(pName(p))}</b>${i + 1} / ${n} · ${esc(panchoGrp(grpT(s.g), isPancho(p)))}</div><button class="icbtn aa" data-a="ritaa" aria-expanded="${RITT}" aria-label="${L("అక్షర పరిమాణం, సవరణ", "Text size & edit")}">Aa</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
     <div class="rit-tools">${fsBtns()}<span class="fsn" id="fsn">${S.size}</span><span class="grow"></span><button class="pill" data-a="edit" data-id="${esc(s.id)}">${I.edit} ${L("ఈ అడుగు సవరించు", "Edit this step")}</button></div>
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
-  <main class="rit-body${dir ? " in-" + dir : ""}" id="step-content" aria-label="${esc(d.title)}">
+  <div class="nb" id="nbook"><span class="spiral" aria-hidden="true"></span><main class="rit-body" id="step-content" aria-label="${esc(d.title)}">
     <div class="sh1">${aarti ? AARTI(GODS[lookOf(p)[0]] ? lookOf(p)[0] : S.deity) : art(s.id)}${upaBadge(p, d.n, 1) ? `<span class="badge">${upaBadge(p, d.n, 1)}</span>` : ""}<h1>${esc(d.title)}</h1><small>${I.clock} ${s.m} ${L("నిమిషాలు", "min")}</small></div>
-    ${bell || aarti ? `<button class="bigbell" data-a="bell">${I.bell}<span>${bell ? L("ఘంట మోగించండి", "Ring the bell") : L("హారతి ఘంటానాదం", "Harati bell")}</span></button>` : ""}
+    ${bell || aarti ? `<button class="bigbell" data-a="bell"><span class="bb-i">${I.bell}</span><span class="bb-t"><b>${aarti ? L("హారతి ఘంటానాదం", "Harati bell") : L("ఘంటానాదం", "Ring the bell")}</b><small>${L("ఎడమ చేతితో గంట మోగిస్తూ · తాకండి", "Ring with the left hand · tap")}</small></span></button>` : ""}
     ${blocks(s, !!S.noVidhi[p.id], isPancho(p))}
-  </main>
-  <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button><button class="bellbtn" data-a="bell" aria-label="${L("ఘంట మోగించు", "Ring the bell")}">${I.bell}</button><button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
+    <p class="pgno">- ${i + 1} -</p>
+  </main></div>
+  <nav class="rit-bar" id="step-controls" aria-label="${L("అడుగుల నియంత్రణ", "Step controls")}"><div><button class="btn" data-a="prev" ${i ? "" : "disabled"}>${I.back} ${L("వెనుకకు", "Back")}</button><button class="btn pri" data-a="next">${i === n - 1 ? L("సంపూర్ణం", "Complete") : L("తరువాత", "Next")} ${I.next}</button></div></nav></div>`;
 };
 
 V.read = () => {
@@ -833,14 +838,19 @@ function fitNames() {
   document.querySelectorAll(".nv-t,.nvf-next").forEach(e => fitWords(e, 12));
   document.querySelectorAll(".nvf-name").forEach(e => fitWords(e, 18));
 }
+// Step-by-step: Next / Back / swipe / corner taps / japamala turn the page of a spiral-bound book (turn() below).
 function render(o = {}) {
-  const y = scrollY, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
+  if (o.dir && R.v === "rit" && $("#nbook")) { pageSound(); return turn(o.dir, () => draw(o)); }
+  draw(o);
+}
+function draw(o) {
+  const y = scrollY, py = $(".rit-body")?.scrollTop | 0, open = [...document.querySelectorAll("details[open]")].map(d => d.dataset.g);
   stopAS();
   const v = V[R.v] ? R.v : "home";
   document.body.dataset.view = document.documentElement.dataset.view = v;   // html[data-view] lets the painted scene step aside on reading screens
   $("#app").innerHTML = V[v](o.dir);
   fitNames();
-  if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); }
+  if (o.keep) { open.forEach(g => { const d = $(`details[data-g="${g}"]`); if (d) d.open = true; }); scrollTo(0, y); if (v === "rit") $(".rit-body").scrollTop = py; }
   else scrollTo(0, 0);
   wake(v === "rit" || v === "read" || v === "sec");
   if (v === "home") maybeGuide();
@@ -923,7 +933,6 @@ function settingsBody() {
   <p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
   ${gotraFields("")}
   </div></section>
-  <section class="sg"><h4 class="sg-h">${L("ఘంటానాదం", "Bell")}</h4><div class="apseg bellseg" role="radiogroup" aria-label="${L("ఘంటానాదం", "Bell")}">${Object.entries(BELLS).map(([k, b]) => `<button class="${S.bell === k ? "on" : ""}" data-a="bellpick" data-v="${k}" role="radio" aria-checked="${S.bell === k}">${I.bell}<b>${L(...b[0])}</b></button>`).join("")}</div></section>
   <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
   <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
@@ -960,14 +969,6 @@ function results(q) {
 /* ================= Sound, wake-lock, auto-scroll ================= */
 let AC = null;
 const newAC = () => new (window.AudioContext || window.webkitAudioContext)();
-function bellTone() {
-  const t = AC.currentTime, out = AC.createGain(); out.gain.value = 0.22; out.connect(AC.destination);
-  [[1, 1, 3.6], [2.76, .45, 2.2], [5.4, .22, 1.4], [8.93, .1, .9], [.5, .28, 4]].forEach(([r, a, dur]) => {
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.frequency.value = 540 * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
-  });
-}
 // iPhone pauses web audio when the screen locks or the app is left, and reports "interrupted" (not only "suspended"):
 // if it is not running, replace it with a fresh one right inside the tap, so the bell rings mid-pooja too.
 // the brass ghanta: fetched and decoded once, then played from memory (mixes with the song player).
@@ -982,13 +983,30 @@ function brassTone() {
   if (location.protocol === "file:") return brassEl();
   loadBrass().then(play, () => { brassLoad = null; brassEl(); });
 }
-function ring(kind = S.bell) {
+function audio() {                                  // call inside the tap, so iOS allows it
+  if (!AC || AC.state !== "running") { try { AC && AC.close(); } catch (e) {} AC = newAC(); AC.resume(); }
+  return AC;
+}
+// Page turn: a soft paper swish, made in the app (filtered noise, about a quarter second).
+let PAPER = null;
+function pageSound() {
   try {
-    if (!AC || AC.state !== "running") { try { AC && AC.close(); } catch (e) {} AC = newAC(); AC.resume(); }   // inside the tap, so iOS allows it
-    kind === "brass" ? brassTone() : bellTone();
+    const ac = audio(), t = ac.currentTime, len = .32;
+    if (!PAPER || PAPER.sampleRate !== ac.sampleRate) { PAPER = ac.createBuffer(1, ac.sampleRate * len | 0, ac.sampleRate); const d = PAPER.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = PAPER; bp.type = "bandpass"; bp.Q.value = .7;
+    bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(700, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .04); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t);
+  } catch (e) {}
+}
+function ring() {
+  try {
+    audio();
+    brassTone();
   } catch (e) {}
   buzz(20);
-  document.querySelectorAll(".bellbtn,.bigbell").forEach(b => { b.classList.remove("ringing"); void b.offsetWidth; b.classList.add("ringing"); });
+  document.querySelectorAll(".bigbell").forEach(b => { b.classList.remove("ringing"); void b.offsetWidth; b.classList.add("ringing"); });
 }
 let WL = null, wlWant = false;
 async function wake(on) {
@@ -1056,7 +1074,7 @@ function motion(v) {
   const sel = { home: ".hero>div>*,.lsep,.sh,.tile,.resume,.panch,.shelf-t,.foot>*", prof: ".tile.big,.cta,.hint,.eb,.sh,.si,.tl-g,.tl-i", read: ".read-hero>*,.grp,.step-k,.step-hd,.vidhi,.note,.nv,.closing", sec: ".step-k,.step-hd,.vidhi,.note,.nv", done: ".fin>div>*" }[v];
   if (sel) document.querySelectorAll(sel).forEach(el => { el.classList.add("rv"); IO.observe(el); });
   IOL = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); IOL.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll(".verse .vl").forEach(el => { el.classList.add("lw"); IOL.observe(el); });
+  if (v !== "rit") document.querySelectorAll(".verse .vl").forEach(el => { el.classList.add("lw"); IOL.observe(el); });
   document.querySelectorAll(".shelf").forEach(sh => {
     const f = () => { const c = sh.scrollLeft + sh.clientWidth / 2; sh.querySelectorAll(".book").forEach(b => { const d = Math.min(1, Math.abs(b.offsetLeft + b.offsetWidth / 2 - c) / sh.clientWidth); b.style.transform = `scale(${(1 - d * .1).toFixed(3)})`; b.style.opacity = (1 - d * .45).toFixed(3); }); };
     sh.addEventListener("scroll", () => requestAnimationFrame(f), { passive: true }); f();
@@ -1224,10 +1242,6 @@ const A = {
     $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
   },
   alt: el => { S.alt[el.dataset.id] = +el.dataset.v; save(); render({ keep: 1 }); },
-  bellpick: el => {                                    // choose the bell and hear it at once (no redraw, so the sheet keeps its scroll)
-    S.bell = el.dataset.v; save(); ring();
-    document.querySelectorAll('[data-a="bellpick"]').forEach(b => { const on = b.dataset.v === S.bell; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-  },
   appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
@@ -1311,10 +1325,83 @@ $("#imp").addEventListener("change", e => {
   };
   r.readAsText(f);
 });
+// Book pages: on touch screens a tap near the page's right edge turns forward, near the left edge turns back.
+addEventListener("click", e => {
+  if (R.v !== "rit" || !matchMedia("(pointer:coarse)").matches || $("#sheet").open || DRAG.used) return;
+  const pg = e.target.closest(".rit-body"); if (!pg || e.target.closest("[data-a],a,button,input,select,textarea,summary,label") || getSelection().toString()) return;
+  const r = pg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (x > .8) step(1); else if (x < .2) step(-1);
+});
+/* ---------- Spiral-bound book: the page turn ----------
+   A "leaf" (a copy of the page: front, and a back that shows the print faintly through the paper) swings around the
+   spiral over the real page. Forward: the leaf is the old page, the new page is drawn underneath at once.
+   Back: the leaf is the new page coming back over the old one (a still copy of the old page stays under it).
+   Driven per frame (--a angle, --k progress, --s lift), so a finger can hold the page anywhere in between. */
+let TURN = null;
+function pageCopy(pg) { const c = pg.cloneNode(true); c.removeAttribute("id"); c.setAttribute("aria-hidden", "true"); return c; }
+function leafBox(pg, leaf, real) {                  // real: move the page itself in (a finger on it keeps its touch events)
+  const r = pg.getBoundingClientRect(), b = document.createElement("div"), y = pg.scrollTop;
+  b.className = "leafbox" + (leaf ? "" : " under");
+  Object.assign(b.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+  const main = real ? pg : pageCopy(pg); main.removeAttribute("id"); main.setAttribute("aria-hidden", "true");
+  if (leaf) { b.innerHTML = '<div class="leaf"><div class="leaf-f"><i class="leaf-shine"></i></div><div class="leaf-b"></div></div><span class="spiral"></span>';
+    b.querySelector(".leaf-f").prepend(main); b.querySelector(".leaf-b").append(pageCopy(pg)); }
+  else b.append(main);
+  document.body.append(b);
+  b.querySelectorAll(".rit-body").forEach(c => c.scrollTop = y);
+  return b;
+}
+function leafAt(a) {                                // a: 0 (flat on the book) … -180 (turned over the spiral)
+  const k = -a / 180, sn = Math.sin(k * Math.PI);
+  TURN.box.style.setProperty("--a", a + "deg"); TURN.box.style.setProperty("--k", k.toFixed(3)); TURN.box.style.setProperty("--s", sn.toFixed(3));
+  TURN.a = a;
+}
+function turnEnd() { if (!TURN) return; cancelAnimationFrame(TURN.raf); const t = TURN; TURN = null; t.box.remove(); t.under?.remove(); t.after?.(); }
+function turnTo(to, ms, then) {
+  const from = TURN.a, t0 = performance.now(); TURN.after = then;
+  const f = now => { if (!TURN) return; const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 3; leafAt(from + (to - from) * e); if (k < 1) TURN.raf = requestAnimationFrame(f); else turnEnd(); };
+  TURN.raf = requestAnimationFrame(f);
+}
+function turnStart(dir, drawNew) {                  // set the leaf up at the start of a turn (no motion yet)
+  turnEnd();
+  const pg = $(".rit-body");
+  if (dir === "f") { const box = leafBox(pg, 1, 1); drawNew(); TURN = { box, dir, a: 0 }; leafAt(0); }
+  else { const under = leafBox(pg, 0, 1); drawNew(); const box = leafBox($(".rit-body"), 1); TURN = { box, under, dir, a: -180 }; leafAt(-180); }
+}
+function turn(dir, drawNew) {
+  if (RM) return drawNew();
+  turnStart(dir, drawNew); turnTo(dir === "f" ? -180 : 0, 720);
+}
+// Finger on the page's outer edge: the page follows the finger; let go past a third and it turns, else it falls back.
+const DRAG = { on: 0, x: 0, y: 0, w: 1, dir: "", used: 0 };
+addEventListener("touchstart", e => {
+  DRAG.on = 0; DRAG.used = 0;
+  const pg = R.v === "rit" && !RM && !$("#sheet").open && e.target.closest(".rit-body"); if (!pg || e.target.closest("[data-a],a,button,input,select,textarea,summary")) return;
+  const r = pg.getBoundingClientRect(), t = e.touches[0], x = (t.clientX - r.left) / r.width, n = prof(R.p)?.steps.length || 0;
+  DRAG.dir = x > .75 && R.i < n - 1 ? "f" : x < .25 && R.i > 0 ? "b" : ""; DRAG.x = t.clientX; DRAG.y = t.clientY; DRAG.w = r.width;
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (!DRAG.dir) return;
+  const t = e.touches[0], dx = t.clientX - DRAG.x, dy = t.clientY - DRAG.y;
+  if (!DRAG.on) {
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.2 || (DRAG.dir === "f") !== (dx < 0)) { if (Math.abs(dy) > 12) DRAG.dir = ""; return; }
+    DRAG.on = DRAG.used = 1; const i0 = R.i;
+    turnStart(DRAG.dir, () => { R = { ...R, i: i0 + (DRAG.dir === "f" ? 1 : -1) }; history.replaceState(R, ""); draw({}); });
+    DRAG.i0 = i0;
+  }
+  const p = Math.max(0, Math.min(1, Math.abs(dx) / (DRAG.w * .85)));
+  if (TURN) leafAt(DRAG.dir === "f" ? -180 * p : -180 * (1 - p));
+}, { passive: true });
+addEventListener("touchend", () => {
+  if (!DRAG.on || !TURN) return; DRAG.on = 0;
+  const p = DRAG.dir === "f" ? -TURN.a / 180 : 1 + TURN.a / 180;
+  if (p > .33) { pageSound(); buzz(8); turnTo(DRAG.dir === "f" ? -180 : 0, 380); }
+  else turnTo(DRAG.dir === "f" ? 0 : -180, 300, () => { R = { ...R, i: DRAG.i0 }; history.replaceState(R, ""); draw({}); });
+}, { passive: true });
 let tx = 0, ty = 0, tOk = false;
 addEventListener("touchstart", e => { holdAS(); const t = e.touches[0]; tx = t.clientX; ty = t.clientY; tOk = !e.target.closest("input,textarea,select,.shelf,dialog"); }, { passive: true });
 addEventListener("touchend", e => {
-  if (R.v !== "rit" || !tOk || $("#sheet").open) return;
+  if (R.v !== "rit" || !tOk || $("#sheet").open || DRAG.used) return;
   const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
   if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1);
 }, { passive: true });
@@ -1393,7 +1480,7 @@ const GUIDE = [
   { prof: 1, sel: "#pooja-actions [data-a=read]", t: ["చదువుతూ పూజించండి", "Read Along"], d: ["పూర్తి పూజ ఒకే పేజీలో. ఆటో-స్క్రోల్ ఆన్ చేస్తే మీరు చదివే వేగంలో పేజీ తానే జరుగుతుంది.", "The whole pooja on one page. Turn on auto-scroll and the page moves by itself at your reading pace."] },
   { nv: "ashtottara-ganesha", sel: ".nv-go", t: ["నామార్చన", "Namarchana"], d: ["పూజలో అష్టోత్తర నామావళి వచ్చినప్పుడు ఈ బటన్ ఉంటుంది (గ్రంథాలయంలోని అష్టోత్తరాల్లోనూ). తాకితే ఒక్కొక్క నామం పెద్దగా కనిపిస్తుంది. ప్రతి నామానికి పుష్పం సమర్పిస్తూ స్క్రీన్ తాకండి, లేదా ఆటో ఆన్ చేయండి. నామాల లెక్క తానే చూసుకుంటుంది.", "When an ashtottaram comes during the pooja (and in every ashtottaram in the library), this button is there. Tap it for one name at a time, in large letters. Tap the screen as you offer a flower for each name, or turn on Auto. It keeps count for you."] },
   { sel: "#header-actions [data-a=search]", t: ["వెతకండి", "Search"], d: ["ఏ మంత్రం, స్తోత్రం, దేవత పేరైనా ఇక్కడ వెతకండి. ఇటీవల వెతికినవి కూడా గుర్తుంటాయి.", "Search for any mantra, stotram or deity. Your recent searches are remembered too."] },
-  { show: 1, sel: "#header-actions [data-a=settings]", t: ["అమరికలు", "Settings"], d: ["ఈ బటన్‌తో అమరికలు తెరుచుకుంటాయి: వర్ణ శైలి, లైట్ / డార్క్ రూపం, అక్షర పరిమాణం, ఘంటానాదం, మీ గోత్రం, పేరు. తెరిచి చూపిస్తాను.", "This opens Settings: colour theme, light or dark, text size, bell, and your gotram and name. Let me show you."] },
+  { show: 1, sel: "#header-actions [data-a=settings]", t: ["అమరికలు", "Settings"], d: ["ఈ బటన్‌తో అమరికలు తెరుచుకుంటాయి: వర్ణ శైలి, లైట్ / డార్క్ రూపం, అక్షర పరిమాణం, మీ గోత్రం, పేరు. తెరిచి చూపిస్తాను.", "This opens Settings: colour theme, light or dark, text size, and your gotram and name. Let me show you."] },
 ];
 const GD = { i: 0, at: "home", scrollId: 0 };   // at: which page the guide has opened ("home", "prof" or a namavali page id)
 const gdIdle = () => R.v === "home" && !$("#sheet").open && !$("#ask")?.open && !document.querySelector("#tour:not([hidden])") && !$("#nvf:not([hidden])");
@@ -1468,7 +1555,7 @@ function guideSettings() {
   setTimeout(() => {
     const d = $("#sheet"), b = d && d.querySelector(".sh-b"); if (!b || !d.open) return;
     d.addEventListener("close", () => setTimeout(gdTop, 250), { once: true });   // guide over: back to the top of home
-    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">🧭 ${L("రూపం, పఠనం, సంకల్పం, ఘంటానాదం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam, bell and backup: change them all here")}</div>`);
+    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">🧭 ${L("రూపం, పఠనం, సంకల్పం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam and backup: change them all here")}</div>`);
     const end = b.scrollHeight - b.clientHeight, t0 = performance.now(), dur = Math.min(16000, Math.max(7000, end * 7));
     let stop = false; const halt = () => { stop = true; b.querySelector(".gd-note")?.remove(); };
     b.addEventListener("touchstart", halt, { once: true, passive: true }); b.addEventListener("wheel", halt, { once: true, passive: true });
@@ -1677,9 +1764,6 @@ function migrate() {                              // keep users' saved data vali
   if (ay && !(S.seen || []).includes("prarthana-ayyappa")) {     // one-time: Ayyappa pooja has its own ప్రార్థన (adds the Sri Rama sloka)
     ay.steps = ay.steps.map(x => x === "prarthana-guru" ? "prarthana-guru-ayyappa" : x);
     S.seen = [...(S.seen || []), "prarthana-ayyappa"]; save();
-  }
-  if (!(S.seen || []).includes("bell-brass")) {                   // one-time: the brass ghanta becomes everyone's bell (choosable in Settings)
-    S.bell = "brass"; S.seen = [...(S.seen || []), "bell-brass"]; save();
   }
   const ren = id => RENAMED[id] || id;
   if (!Object.keys(RENAMED).length) return;
