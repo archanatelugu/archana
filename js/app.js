@@ -330,7 +330,7 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
     }
     if (bare && (type === "vidhi" || type === "note")) return bi === altAt ? altBar : "";
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>` + (bi === altAt ? altBar : "");
-    text = dayLine(text); if (pancho) text = panchoText(text);
+    text = dayLine(text).replace(/\{దైవం\}/g, daivam()); if (pancho) text = panchoText(text);
     if (type === "note") return `<div class="note"><span class="lbl">${I.info} ${L("సూచన", "Note")}</span>${esc(text)}</div>`;
     if (s.id.startsWith("sankalpam") && type === "mantra" && bi === s.b.findIndex(x => x[0] === "mantra")) {
       const p = panchToday(), ln = text.split("\n"), head = /^పూర్వోక్త/.test(ln[0]) ? ln.shift() : "";
@@ -339,7 +339,7 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
         const who = S.gotra || S.nama
           ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రోద్భవస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
           : `<button class="addme" data-a="settings">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
-        return `<div class="verse ${type}">${text.split(/^\{(పంచాంగం|యజమాని)\}$/m).map((x, k) => k % 2 ? (x === "పంచాంగం" ? pan : who) : verseHtml(x.replace(/^\n+|\n+$/g, ""))).join("")}</div>`;
+        return `<div class="verse ${type}">${text.split(/^\{(పంచాంగం|యజమాని|స్థలం)\}$/m).map((x, k) => k % 2 ? (x === "పంచాంగం" ? pan : x === "స్థలం" ? `<span class="mine">${placeLine()}</span>` : who) : verseHtml(x.replace(/^\n+|\n+$/g, ""))).join("")}</div>`;
       }
       const me = S.gotra || S.nama
         ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
@@ -522,6 +522,21 @@ function panchDay(off = 0) {                              // panchangam for toda
 }
 const panchToday = () => panchDay(0);
 const sankalpaLine = p => `శ్రీ ${p.samvatsara} నామ సంవత్సరే, ${p.ayana.replace(/ం$/, "ే")}, ${p.ritu === "శరత్" ? "శరదృతౌ" : p.ritu + " ఋతౌ"}, ${p.masa} మాసే, ${p.paksha} పక్షే, ${p.tithiS}, ${p.vara[1]} వాసరే, ${p.nak} నక్షత్రే, ${p.yoga} యోగే, ${p.karana} కరణే,`;
+// Sankalpam place, from the user's location (Hyderabad when none): direction from Srisailam, and the rivers it lies between.
+// ponytail: rivers by latitude bands (Godavari line from 18.8° at 78°E to 17° at 81.8°E), not real river courses.
+function placeLine() {
+  const { lat, lon } = S.loc || { lat: 17.385, lon: 78.487 }, SL = { lat: 16.074, lon: 78.868 };
+  if (lat < 6 || lat > 37 || lon < 68 || lon > 98) return "స్వగృహే,";                 // outside Bharatam: no Srisaila / river line
+  const dy = lat - SL.lat, dx = (lon - SL.lon) * Math.cos(lat * Math.PI / 360 + SL.lat * Math.PI / 360);
+  const dirs = ["ఉత్తర", "ఈశాన్య", "పూర్వ", "ఆగ్నేయ", "దక్షిణ", "నైరృతి", "పశ్చిమ", "వాయవ్య"];
+  const near = Math.hypot(dx, dy) < .15, dir = dirs[Math.round(((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360) / 45) % 8];
+  const god = 18.8 - Math.max(0, Math.min(1, (lon - 78) / 3.8)) * 1.8;
+  const river = lat > god ? "గోదావర్యాః ఉత్తర తీరే" : lat > 16.2 ? "కృష్ణా గోదావర్యోః మధ్యదేశే" : lat > 11 ? "కృష్ణా కావేర్యోః మధ్యదేశే" : "కావేర్యాః దక్షిణ తీరే";
+  return `${near ? "శ్రీశైల క్షేత్రే" : `శ్రీశైలస్య ${dir} ప్రదేశే`}, ${river}, స్వగృహే,`;
+}
+// "{దైవం}" in shared steps (తీర్థం): the deity of the pooja being done.
+const DAIVAM = { ayyappa: "శ్రీ అయ్యప్ప", varahi: "శ్రీ వారాహీ" };
+const daivam = () => { const p = R.p && prof(R.p); return (p && (DAIVAM[p.id] || (GODS[p.god] && (/^శ్రీ/.test(GODS[p.god]) ? GODS[p.god] : "శ్రీ " + GODS[p.god])))) || "శ్రీ పరమేశ్వర"; };
 const teDate = d => { try { return new Intl.DateTimeFormat(L("te-IN", "en-IN"), { day: "numeric", month: "long", year: "numeric" }).format(d); } catch (e) { return d.toLocaleDateString(); } };
 const pTime = (d, base) => { const h = d.getHours(), t = ((h + 11) % 12 + 1) + ":" + String(d.getMinutes()).padStart(2, "0");
   return (d.toDateString() === base.toDateString() ? "" : L("మరునాడు ", "next day ")) + (S.lang === "en" ? t + (h < 12 ? " AM" : " PM") : (h < 12 ? "ఉ. " : h < 16 ? "మ. " : h < 19 ? "సా. " : "రా. ") + t); };
