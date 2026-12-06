@@ -665,30 +665,28 @@ async function sharePanch() {
     `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "- అర్చన"]).join("\n");
   shareText(L("నేటి పంచాంగం", "Today's Panchangam"), text, L("పంచాంగం కాపీ అయింది - ఎక్కడైనా పేస్ట్ చేయండి", "Panchangam copied - paste it anywhere"));
 }
-// Phone share sheet, else copy, else a box to copy from. True when it was shared or copied.
+// Phone share sheet (text only: apps like WhatsApp put a title above the text, and our text already starts with one), else copy, else a box to copy from. True when it was shared or copied.
 async function shareText(title, text, copied) {
-  try { if (navigator.share) { await navigator.share({ title, text }); return true; } } catch (e) { if (e.name === "AbortError") return false; }
+  try { if (navigator.share) { await navigator.share({ text }); return true; } } catch (e) { if (e.name === "AbortError") return false; }
   try { await navigator.clipboard.writeText(text); toast(copied); return true; }
-  catch (e) { ask({ t: title, m: L("కాపీ చేసి పంచుకోండి", "Copy and share"), input: text, ok: L("సరే", "OK") }); return false; }
+  catch (e) { ask({ t: title, m: L("కాపీ చేసి పంపండి", "Copy and share"), input: text, ok: L("సరే", "OK") }); return false; }
 }
 /* ================= Share Archana with others (settings, pooja complete, home card, footer) ================= */
 const APP_URL = "https://archanatelugu.github.io/archana/";
 async function shareApp() {
-  const text = (S.lang === "en" ? ["🪔 Archana - Vedic Pooja Guide in Telugu",
-    "• Step-by-step pooja: the mantra and what to do at every step", "• Ashtottarams, stotrams and namarchana that keeps count for you",
-    "• Today's panchangam and festivals; your gotram and name go into the sankalpam by themselves", "• A Bhagavad Gita sloka every day",
-    "• Open it once and it works without the internet. Free.", APP_URL]
-    : ["🪔 అర్చన - తెలుగులో వైదిక పూజా మార్గదర్శి",
-    "• దశలవారీగా పూజ: ప్రతి దశలో మంత్రం, ఏం చేయాలో", "• అష్టోత్తరాలు, స్తోత్రాలు, నామార్చన (లెక్క తానే చూసుకుంటుంది)",
-    "• నేటి పంచాంగం, పండుగలు; సంకల్పంలో మీ గోత్రం, పేరు తానే చేరతాయి", "• రోజుకో భగవద్గీత శ్లోకం",
-    "• ఒక్కసారి తెరిస్తే ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది. ఉచితం.", APP_URL]).join("\n");
+  const text = (S.lang === "en" ? ["🪔 Archana - Vaidika Pooja Margadarsi",
+    "Step-by-step Telugu pooja guide, ashtottarams with count tracking, daily panchangam, sankalpam and a daily Gita sloka, all in one place.",
+    "Works offline and completely free.", `🔗 ${APP_URL}`]
+    : ["🪔 అర్చన - వైదిక పూజా మార్గదర్శి",
+    "దశలవారీ పూజా విధానం, అష్టోత్తరాలు, పంచాంగం, సంకల్పం, రోజుకో గీతా శ్లోకం - అన్నీ తెలుగులో, ఒకేచోట.",
+    "ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది & పూర్తిగా ఉచితం.", `🔗 ${APP_URL}`]).join("\n");
   if (await shareText(L("అర్చన", "Archana"), text, L("సందేశం కాపీ అయింది - వాట్సాప్‌లో పేస్ట్ చేయండి", "Message copied - paste it in WhatsApp"))) { S.shareHide = Date.now(); save(); if (R.v === "home") render({ keep: 1 }); }
 }
 // Home card: only after 3 days of pooja (the app has proven itself), never with the install card; ✕ or a share hides it for 60 days.
 function shareCard() {
   if (S.done.length < 3 || Date.now() - (+S.shareHide || 0) < 60 * 864e5) return "";
-  return `<div class="inst" id="share-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>${L("అర్చనను మీ వారితో పంచుకోండి 🙏", "Share Archana with your family 🙏")}</b><small>${L("తెలుగులో పూజా మార్గదర్శి, ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది", "A Telugu pooja guide that works even offline")}</small></div>
-    <button class="btn pri" data-a="shareapp">${L("పంచుకోండి", "Share")}</button><button class="icbtn inst-x" data-a="sharehide" aria-label="${L("ఇప్పుడు వద్దు", "Not now")}">${I.close}</button></div>`;
+  return `<div class="inst" id="share-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>${L("అర్చనను మీ వారికి పంపండి 🙏", "Share Archana with your family 🙏")}</b><small>${L("తెలుగులో పూజా మార్గదర్శి, ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది", "A Telugu pooja guide that works even offline")}</small></div>
+    <button class="btn pri" data-a="shareapp">${L("ఇతరులకు పంపండి", "Share")}</button><button class="icbtn inst-x" data-a="sharehide" aria-label="${L("ఇప్పుడు వద్దు", "Not now")}">${I.close}</button></div>`;
 }
 // Ask the browser/phone for location (it shows its own permission prompt); only rough coordinates are kept, on this device.
 function askLoc(quiet) {
@@ -754,7 +752,7 @@ V.home = () => {
     </section>
     ${LSEP}
     <footer class="foot" id="shanti" aria-label="${L("శాంతి మంత్రం", "Shanti mantram")}"><p class="foot-v">${L("సర్వే జనాః సుఖినో భవంతు", "Sarve Janāḥ Sukhino Bhavantu")}</p><p>${L("లోకాః సమస్తాః సుఖినో భవంతు", "Lokāḥ Samastāḥ Sukhino Bhavantu")}</p><div class="contact" id="contact"><b>${L("మీ సూచనలు మాకు విలువైనవి", "Your suggestions matter to us")}</b><small>${L("కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి", "A new pooja, stotram, correction or any problem - let us know")}</small>
-      <span class="contact-b"><a class="btn" href="${contactMail()}">✉️ ${L("రాయండి", "Write to us")}</a><button class="btn" data-a="shareapp">📤 ${L("పంచుకోండి", "Share")}</button></span></div>
+      <span class="contact-b"><a class="btn" href="${contactMail()}">✉️ ${L("రాయండి", "Write to us")}</a><button class="btn" data-a="shareapp">📤 ${L("ఇతరులకు పంపండి", "Share")}</button></span></div>
     <span class="foot-brand">${L("అర్చన · వైదిక పూజా మార్గదర్శి", "Archana · Vedic Pooja Guide")}</span><span class="foot-ver">${L("వెర్షన్", "Version")} ${RELEASE.v}</span></footer>
   </main></div>`;
 };
@@ -819,7 +817,7 @@ V.done = () => {
   return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} minutes of devotion`)}` : ""}</p>
     ${week()}
-    <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="pill" data-a="shareapp">📤 ${L("మీ వారితో పంచుకోండి", "Share with family")}</button></div></div></main>`;
+    <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="pill" data-a="shareapp">📤 ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
 };
 
 V.cust = () => {
@@ -999,7 +997,7 @@ function settingsBody() {
   <section class="sg"><h4 class="sg-h">${L("యాప్", "App")}</h4><div class="sg-b">
   ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">📲 ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
   <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
-  <button class="btn block" data-a="shareapp" style="margin-top:12px">📤 ${L("అర్చనను ఇతరులతో పంచుకోండి", "Share Archana with others")}</button>
+  <button class="btn block" data-a="shareapp" style="margin-top:12px">📤 ${L("అర్చనను ఇతరులకు పంపండి", "Share Archana with others")}</button>
   <button class="btn block" data-a="guide" style="margin-top:12px">🧭 ${L("యాప్ మార్గదర్శి", "App guide")}</button>
   <button class="btn block" data-a="tour" style="margin-top:12px">📖 ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
   </div></section>
@@ -1199,7 +1197,7 @@ const A = {
   nvagain: () => { NVPOS[NVF.key] = 0; nvDraw(); },
   install: () => installApp(),
   shareapp: () => shareApp(),
-  sharehide: () => { S.shareHide = Date.now(); save(); render({ keep: 1 }); toast(L("సరే - అమరికల నుండి ఎప్పుడైనా పంచుకోవచ్చు", "OK - you can share it from Settings any time")); },
+  sharehide: () => { S.shareHide = Date.now(); save(); render({ keep: 1 }); toast(L("సరే - అమరికల నుండి ఎప్పుడైనా ఇతరులకు పంపవచ్చు", "OK - you can share it from Settings any time")); },
   installhide: () => { S.installHide = Date.now(); save(); render({ keep: 1 }); toast(L("సరే - అమరికల నుండి ఎప్పుడైనా జోడించవచ్చు", "OK - you can add it from Settings any time")); },
   updnow: () => applyUpdate(),
   updlater: () => { UPD.later = true; hideUpdate(); toast(L("సరే - తదుపరి సారి యాప్ తెరిచినప్పుడు నవీకరించబడుతుంది", "OK - it will update the next time you open the app"), 3200); },
