@@ -168,7 +168,7 @@ const ART_RULES = [
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
   [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"],
   [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
-  [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"],
+  [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"], [/^ashtottara-rama$/, "rama"],
   [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti/, "ghanta"],
   [/kalasha|snanam|padyam|arghyam/, "kalasham"], [/harati|harathi|neerajanam|pradakshina/, "harati"],
   [/dhupam/, "dhoopam"], [/naivedyam|tambulam/, "naivedyam"],
