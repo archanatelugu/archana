@@ -381,6 +381,13 @@ button:disabled{opacity:.35;cursor:default}
 .verse .vl{display:block}
 .verse .gap{display:block;height:.8em}
 .verse .vh{display:block;font-family:var(--f-ui);font-size:.72em;letter-spacing:.04em;color:var(--gold);margin-top:.3em}
+/* upachara list ("1. ధ్యానం: …" lines): numbered cards, name above, mantra below */
+.upal{list-style:none;margin:16px 0;padding:0;display:grid;gap:7px;font-family:var(--f-read);font-size:var(--fs);line-height:1.6;text-align:left}
+.upal li{display:flex;gap:12px;align-items:flex-start;padding:9px 14px 10px 10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 7%,var(--card));border:1px solid var(--line)}
+.upn{flex:none;width:30px;height:30px;margin-top:2px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-lat);font-size:14px;font-weight:600;line-height:1;color:var(--gold);border:1.5px solid color-mix(in srgb,var(--gold) 70%,transparent);background:var(--card)}
+.upal b{display:block;font-family:var(--f-ui);font-size:.66em;font-weight:600;letter-spacing:.03em;color:var(--head,var(--acc));margin-bottom:1px}
+.upm{display:block;color:var(--ink);overflow-wrap:anywhere}
+.upc{display:block}
 .dd{color:var(--gold);font-weight:400;padding:0 .12em}
 .mine.pan{width:auto;max-width:34em;text-align:center;line-height:1.75;padding:8px 14px;margin-bottom:10px}
 .mine.pan small{display:block;font-size:.62em;opacity:.8;letter-spacing:.04em}
@@ -435,6 +442,8 @@ button:disabled{opacity:.35;cursor:default}
 .btn.mode.pri .mode-go{background:var(--on-acc);color:var(--acc)}
 .mode-go .ic{width:16px;height:16px;stroke-width:2.4}
 .pseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:var(--panel)}
+.pseg.three{grid-template-columns:1fr 1fr 1fr}
+.pseg.three button b{font-size:14px}
 .pseg button{display:grid;gap:1px;padding:9px 8px;border-radius:12px;text-align:center;line-height:1.35;color:var(--ink2);transition:background .2s,color .2s,box-shadow .2s}
 .pseg button b{font-size:15px;font-weight:600}
 .pseg button small{font-size:12px;color:var(--ink3)}

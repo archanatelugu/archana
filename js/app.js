@@ -216,7 +216,8 @@ function profiles(all) {
   return out.map(p => {
     const ia = ISHTA_PROF.includes(p.id) && ishta() !== "ganesha" && "ashtottara-" + ishta();   // the chosen ishta deity's ashtottaram, beside Ganesha's
     const steps = p.steps.flatMap(x => x === "ashtottara-ganesha" && ia && !p.steps.includes(ia) ? [x, ia] : [x]).filter(x => sec(x) && (all || isOpen(x))), cut = p.id === "varahi" ? [] : panchoCut(steps);   // Varahi is done only as shodashopachara
-    return { ...p, steps: !all && cut.length && S.pancho[p.id] ? steps.filter(x => !cut.includes(x)) : steps, fullSteps: steps, canPancho: cut.length > 0 };
+    const quick = !all && p.quick && S.pancho[p.id] === 2 ? p.quick.filter(x => sec(x) && isOpen(x)) : null;   // సంక్షిప్త: the pooja's own short list for beginners
+    return { ...p, steps: quick || (!all && cut.length && S.pancho[p.id] === 1 ? steps.filter(x => !cut.includes(x)) : steps), fullSteps: steps, canPancho: cut.length > 0 };
   });
 }
 const prof = (id, all) => profiles(all).find(p => p.id === id);
@@ -310,17 +311,19 @@ const dayLine = t => t.replace(/(.+?)\s*\(ఉదయం\)\s*(?:\/|\n)\s*(.+?)\s*\
 // Panchopachara wording for the sankalpam ("… షోడశోపచార పూజాం కరిష్యే") and the group heading.
 const panchoText = t => t.replace(/ధ్యాన\s*ఆవాహనాది\s*షోడశోపచార\s*పూజాం/g, "ధ్యానాది పంచోపచార పూజాం");
 const panchoGrp = (t, on) => on ? t.replace("షోడశోపచారాలు", "పంచోపచారాలు").replace("Shodashopacharas", "Panchopacharas") : t;
-const isPancho = p => !!(p && p.canPancho && S.pancho[p.id]);
+const isPancho = p => !!(p && p.canPancho && S.pancho[p.id] === 1);
 // Steps that offer a choice of songs: the user picks one and only that stotra block shows (remembered per step).
 const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Jaya Shabareesha Hare"], ["శంకరాయ మంగళం", "Shankaraya Mangalam"]],
-  "ashtottara-pathanam": [["🌸 నామార్చన", "🌸 Namarchana"], ["📖 పఠనం", "📖 Read"]] };   // ashtottaram cards: open the counter, or read each namavali right here
+  "ashtottara-pathanam": [["🌸 నామార్చన", "🌸 Namarchana"], ["📖 పఠనం", "📖 Read"]],
+  // a third entry picks blocks by type: here the 16-name lists, or the full ashtottarams folded (folds add no time)
+  "ayyappa-shodasha-namavali": [["షోడశ నామావళి", "Shodasha Namavali", "mantra"], ["అష్టోత్తరాలు", "Ashtottarams", "fold"]] };   // ashtottaram cards: open the counter, or read each namavali right here
 function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
-  const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0; let si = -1;
+  const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0, altTy = alt && alt[0][2] ? alt.map(a => a[2]) : null; let si = -1;
   const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("ఎంచుకోండి", "Choose")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}"><b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
   const altAt = s.b[0]?.[0] === "vidhi" ? 0 : -1;   // the choice sits just below the opening procedure, else on top
   return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
-    if (alt && type === "stotra" && ++si !== pick) return "";
+    if (altTy ? altTy.includes(type) && type !== altTy[pick] : alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "fold") {                          // another section, closed until tapped (e.g. Hanuman Chalisa in Ayyappa prarthana)
       const r = sec(text); if (!r) return "";
@@ -360,6 +363,15 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
       return parts.map(v => num(v) && num(v) === dd
         ? `<div class="verse ${type} pasu-today" id="pasu-today"><span class="pasu-tag">✦ ${L("నేటి పాశురం", "Today's pasuram")} · ${dd} · ${L("హారతితో రెండుసార్లు", "twice with harati")}</span>${verseHtml(v)}</div>`
         : `<div class="verse ${type}">${verseHtml(v)}</div>`).join("");
+    }
+    // "1. ధ్యానం: ఓం … ధ్యాయామి." on every line: an upachara list - number, the upachara's name as a small heading, its mantra below,
+    // the words every line shares ("ఓం శ్రీ హరిహరపుత్రాయ నమః") on their own line, the offering below it
+    const ul = text.split("\n").filter(x => x.trim()), um = ul.map(x => /^(\d+)\.\s*([^:]{2,30}):\s*(.+)$/.exec(x.trim()));
+    if (ul.length >= 4 && um.every(Boolean)) {
+      const w = um.map(m => m[3].split(" ")); let c = 0;
+      while (c < w[0].length - 1 && w.every(x => x[c] === w[0][c] && c < x.length - 1)) c++;
+      const pre = c >= 2 ? w[0].slice(0, c).join(" ") : "";
+      return `<ol class="upal">${um.map((m, k) => `<li><span class="upn">${m[1]}</span><div><b>${esc(m[2])}</b><span class="upm">${pre ? `<span class="upc">${esc(pre)}</span>${esc(w[k].slice(c).join(" "))}` : esc(m[3])}</span></div></li>`).join("")}</ol>`;
     }
     return `<div class="verse ${type}">${verseHtml(text)}</div>`;
   }).join("");
@@ -505,7 +517,7 @@ function timeline(p, cur = -1, act = "start") {
     return gh + `<li><button class="tl-i${i === cur ? " cur" : ""}" data-a="${act}" data-id="${esc(p.id)}" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(secTitle(s).title)}</span><span class="m">${s.m} ${L("ని.", "min")}</span></button></li>`;
   }).join("")}</ol>`;
 }
-const upaBadge = (p, n, long) => !n ? "" : p && S.pancho[p.id] && p.canPancho
+const upaBadge = (p, n, long) => !n || p && p.quick && S.pancho[p.id] === 2 ? "" : p && S.pancho[p.id] === 1 && p.canPancho
   ? (PANCHO.indexOf(n) < 5 ? `${L(long ? "పంచోపచారం" : "ఉపచారం", long ? "Panchopachara" : "Upachara")} ${long ? "· " : ""}${PANCHO.indexOf(n) + 1}` : "")
   : `${L(long ? "షోడశోపచారం" : "ఉపచారం", long ? "Shodashopachara" : "Upachara")} ${long ? "· " : ""}${n}`;
 function article(s, i, bare, p) {
@@ -768,8 +780,10 @@ V.prof = () => {
   return `${bar(pName(p), `<button class="icbtn" data-a="cust" data-id="${esc(p.id)}" aria-label="${L("పూజను సవరించు", "Edit Pooja")}">${I.edit}</button>`)}
   <main class="wrap narrow" id="pooja-overview" aria-label="${esc(pName(p))}">${tile(p, 0, 1)}
     <section class="pstart" id="pooja-start" aria-labelledby="pstart-q"><h2 class="pstart-q" id="pstart-q">${L("పూజ ఎలా ప్రారంభిస్తారు?", "How Would You Like to Start the Pooja?")}</h2>
-      ${p.canPancho ? `<div class="pseg" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${[0, 1].map(v => { const on = !!S.pancho[p.id] === !!v, st = v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
-        return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${v ? L("పంచోపచార", "Panchopachara") : L("షోడశోపచార", "Shodashopachara")}</b><small>${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
+      ${p.canPancho || p.quick ? `<div class="pseg${p.quick ? " three" : ""}" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${(p.quick ? [0, 1, 2] : [0, 1]).map(v => {
+        const on = (S.pancho[p.id] || 0) === v, st = v === 2 ? p.quick.filter(x => sec(x) && isOpen(x)) : v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
+        const nm = [L("షోడశోపచార", "Shodashopachara"), L("పంచోపచార", "Panchopachara"), L("సంక్షిప్త", "Quick")][v], sub = v === 2 ? L("ప్రారంభకులకు", "For beginners") : `${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")}`;
+        return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${nm}</b><small>${sub} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
       ${ISHTA_PROF.includes(p.id) ? `<p class="lab">${L("మీ ఇష్టదైవం", "Your Ishta Deity")}</p>${hs(`<div class="gods strip">${Object.keys(ISHTA).map(k => { const on = ishta() === k;
         return `<button class="god${on ? " on" : ""}" data-a="ishta" data-v="${k}" aria-pressed="${on}"><img src="images/${ISHTA[k][0]}.webp" alt="" loading="lazy"><b>${godName(ISHTA[k][0])}</b></button>`; }).join("")}</div>`)}` : ""}
       <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
@@ -1281,7 +1295,7 @@ const A = {
     save(); ED = null; back();
   },
   settings: () => sheet(L("అమరికలు", "Settings"), settingsBody()),
-  pancho: el => { const id = el.dataset.id; if (+el.dataset.v) S.pancho[id] = 1; else delete S.pancho[id]; if (S.session?.pid === id) S.session = null; save(); render({ keep: 1 }); },
+  pancho: el => { const id = el.dataset.id, v = +el.dataset.v; if (v) S.pancho[id] = v; else delete S.pancho[id]; if (S.session?.pid === id) S.session = null; save(); render({ keep: 1 }); },
   novidhi: el => { const id = el.dataset.id; if (S.noVidhi[id]) delete S.noVidhi[id]; else S.noVidhi[id] = 1; save(); render({ keep: 1 }); },
   ritaa: el => { RITT = !RITT; $("#step-header")?.classList.toggle("tools", RITT); el.setAttribute("aria-expanded", RITT); },
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
