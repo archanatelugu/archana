@@ -781,9 +781,9 @@ V.prof = () => {
   <main class="wrap narrow" id="pooja-overview" aria-label="${esc(pName(p))}">${tile(p, 0, 1)}
     <section class="pstart" id="pooja-start" aria-labelledby="pstart-q"><h2 class="pstart-q" id="pstart-q">${L("పూజ ఎలా ప్రారంభిస్తారు?", "How Would You Like to Start the Pooja?")}</h2>
       ${p.canPancho || p.quick ? `<div class="pseg${p.quick ? " three" : ""}" role="radiogroup" aria-label="${L("పూజా విధం", "Pooja Style")}">${(p.quick ? [0, 1, 2] : [0, 1]).map(v => {
-        const on = (S.pancho[p.id] || 0) === v, st = v === 2 ? p.quick.filter(x => sec(x) && isOpen(x)) : v ? p.fullSteps.filter(x => !panchoCut(p.fullSteps).includes(x)) : p.fullSteps;
+        const on = (S.pancho[p.id] || 0) === v;   // no minutes here: the pooja card above shows the chosen style's time
         const nm = [L("షోడశోపచార", "Shodashopachara"), L("పంచోపచార", "Panchopachara"), L("సంక్షిప్త", "Quick")][v], sub = v === 2 ? L("ప్రారంభకులకు", "For beginners") : `${v ? 5 : 16} ${L("ఉపచారాలు", "Upacharas")}`;
-        return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${nm}</b><small>${sub} · ${mins({ steps: st })} ${L("ని.", "Min")}</small></button>`; }).join("")}</div>` : ""}
+        return `<button class="${on ? "on" : ""}" data-a="pancho" data-id="${esc(p.id)}" data-v="${v}" role="radio" aria-checked="${on}"><b>${nm}</b><small>${sub}</small></button>`; }).join("")}</div>` : ""}
       ${ISHTA_PROF.includes(p.id) ? `<p class="lab">${L("మీ ఇష్టదైవం", "Your Ishta Deity")}</p>${hs(`<div class="gods strip">${Object.keys(ISHTA).map(k => { const on = ishta() === k;
         return `<button class="god${on ? " on" : ""}" data-a="ishta" data-v="${k}" aria-pressed="${on}"><img src="images/${ISHTA[k][0]}.webp" alt="" loading="lazy"><b>${godName(ISHTA[k][0])}</b></button>`; }).join("")}</div>`)}` : ""}
       <button class="prow" data-a="novidhi" data-id="${esc(p.id)}" role="switch" aria-checked="${!!S.noVidhi[p.id]}"><span>${L("విధానం, సూచనలు దాచు", "Hide Procedure & Notes")}</span><span class="tgl-s" aria-hidden="true"><i></i></span></button>

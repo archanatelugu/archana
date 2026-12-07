@@ -442,8 +442,14 @@ button:disabled{opacity:.35;cursor:default}
 .btn.mode.pri .mode-go{background:var(--on-acc);color:var(--acc)}
 .mode-go .ic{width:16px;height:16px;stroke-width:2.4}
 .pseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:var(--panel)}
-.pseg.three{grid-template-columns:1fr 1fr 1fr}
-.pseg.three button b{font-size:14px}
+.pseg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* three styles on a phone: one row each (name left, upacharas and time right) so no label is squeezed or pushed out */
+@media(max-width:520px){
+  .pseg.three{grid-template-columns:minmax(0,1fr)}
+  .pseg.three button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 14px;text-align:left}
+  .pseg.three button b{flex:none}
+  .pseg.three button small{min-width:0;text-align:right}
+}
 .pseg button{display:grid;gap:1px;padding:9px 8px;border-radius:12px;text-align:center;line-height:1.35;color:var(--ink2);transition:background .2s,color .2s,box-shadow .2s}
 .pseg button b{font-size:15px;font-weight:600}
 .pseg button small{font-size:12px;color:var(--ink3)}
