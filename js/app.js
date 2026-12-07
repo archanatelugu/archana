@@ -615,11 +615,13 @@ function dhanurDay() {
   for (let k = 0; k <= 31; k++) { const q = panchDay(-k); if (q && q.fest.some(f => /ధనుస్సు/.test(f))) return Math.min(30, k + 1); }
   return 0;
 }
+// Where sunrise is computed for (panchangam card and settings)
+const locWhere = () => S.loc ? `${L("మీ ప్రాంతం", "Your location")} (${Math.abs(S.loc.lat).toFixed(2)}°${S.loc.lat < 0 ? L("ద", "S") : L("ఉ", "N")}, ${Math.abs(S.loc.lon).toFixed(2)}°${S.loc.lon < 0 ? L("ప", "W") : L("తూ", "E")})` : L("హైదరాబాద్", "Hyderabad");
 function panchCard() {
   const p = panchDay(PANCH_DAY); if (!p) return "";
   const tm = d => pTime(d, p.date), isToday = PANCH_DAY === 0;
   const limb = (k, v, end, nx) => `<li><small>${k}</small><b>${pv(v)}</b>${end ? `<span><em>${L(`${tm(end)} వరకు`, `until ${tm(end)}`)}</em>${L("తర్వాత", "then")} ${pv(nx)}</span>` : "<span></span>"}</li>`;
-  const where = S.loc ? `${L("మీ ప్రాంతం", "Your location")} (${Math.abs(S.loc.lat).toFixed(2)}°${S.loc.lat < 0 ? L("ద", "S") : L("ఉ", "N")}, ${Math.abs(S.loc.lon).toFixed(2)}°${S.loc.lon < 0 ? L("ప", "W") : L("తూ", "E")})` : L("హైదరాబాద్", "Hyderabad");
+  const where = locWhere();
   const tmr = isToday && panchDay(1);
   const days = [];
   for (let o = PANCH_DAY - 7; o <= PANCH_DAY + 7; o++) {          // a week either side of the selected day
@@ -694,10 +696,13 @@ function askLoc(quiet) {
   if (!navigator.geolocation) { quiet || toast(L("ఈ బ్రౌజర్‌లో ప్రాంతం అందుబాటులో లేదు", "Location is not available in this browser")); return; }
   navigator.geolocation.getCurrentPosition(pos => {
     S.loc = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) }; save();
+    const w = $("#locwhere"); if (w) w.textContent = locWhere();
     if (R.v === "home") render({ keep: 1 }); quiet || toast(L("మీ ప్రాంతం ప్రకారం సూర్యోదయం 🙏", "Sunrise now follows your location 🙏"));
   }, err => {
     if (err.code === 1) { S.loc = null; save(); if (R.v === "home") render({ keep: 1 }); }       // permission refused → back to Hyderabad
-    quiet || toast(err.code === 1 ? L("అనుమతి ఇవ్వలేదు - హైదరాబాద్ సూర్యోదయం ప్రకారం చూపుతున్నాం", "Permission not given - showing Hyderabad sunrise") : L("ప్రాంతం దొరకలేదు - మళ్ళీ ప్రయత్నించండి", "Location not found - please try again"));
+    const w = $("#locwhere"); if (w) w.textContent = locWhere();
+    // once refused, the browser never asks again by itself: say where to allow it
+    quiet || toast(err.code === 1 ? L("ప్రాంతం అనుమతి నిలిపివేయబడింది. బ్రౌజర్ లేదా ఫోన్ సెట్టింగ్స్‌లో అర్చనకు ప్రాంతం అనుమతి ఇచ్చి (చిరునామా పక్కన 🔒), మళ్ళీ నొక్కండి. అప్పటివరకు హైదరాబాద్ సూర్యోదయం.", "Location is blocked for Archana. Allow it in your browser or phone settings (🔒 next to the address), then tap again. Until then, Hyderabad sunrise.") : L("ప్రాంతం దొరకలేదు - మళ్ళీ ప్రయత్నించండి", "Location not found - please try again"), err.code === 1 ? 7000 : 2300);
   },
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
 }
@@ -833,9 +838,9 @@ V.cust = () => {
       return `<button class="god${own ? " up" : ""}${on ? " on" : ""}" data-a="pgod" data-v="${k}" aria-pressed="${on}"><img src="${esc(k ? `images/${k}.webp` : deitySrc())}" alt="" loading="lazy"><b>${k ? godName(k) : L("గర్భగుడి దైవం", "Sanctum deity")}</b></button>`; }).join("")}</div>`)}
     <p class="lab">${L("రంగు", "Colour")}</p><div class="tints">${TINTS.map((g, i) => `<button class="tint${(TINTS[p.tint | 0] ? p.tint | 0 : 0) === i ? " on" : ""}" style="--g:linear-gradient(140deg,${g})" data-a="ptint" data-v="${i}" aria-label="${L("రంగు", "Colour")} ${i + 1}" aria-pressed="${(p.tint | 0) === i}"></button>`).join("")}</div>`}
     <div class="sh"><h2>${L("పూజా క్రమం", "Pooja order")}</h2><small>${p.steps.length} · ${mins(p)} ${L("ని.", "min")}</small></div>
-    ${p.builtIn ? `<p class="hint">${L("ఇది సంప్రదాయ పూజా క్రమం - దీని విభాగాలు, వాటి వరుస మారవు. మీరు జోడించే కొత్త విభాగాలు చివరన చేరుతాయి, వాటిని తీసివేయవచ్చు.", "This is the traditional pooja order - its sections and their sequence stay fixed. New sections you add go at the end, and you can remove those.")}</p>` : ""}
-    <ol class="rows">${p.steps.map((id, i) => `<li class="row"><span class="n">${i + 1}</span><span class="t">${esc(secTitle(sec(id)).title)}</span>
-      ${p.builtIn ? "" : `<button class="icbtn" data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="${L("పైకి", "Move up")}">${I.up}</button><button class="icbtn" data-a="mv" data-i="${i}" data-d="1" ${i < p.steps.length - 1 ? "" : "disabled"} aria-label="${L("క్రిందికి", "Move down")}">${I.down}</button>`}${fixed.has(id) ? "" : `<button class="icbtn" data-a="rm" data-i="${i}" aria-label="${L("తొలగించు", "Remove")}">${I.close}</button>`}</li>`).join("") || `<p class="empty">${L("ఇంకా విభాగాలు లేవు - క్రింద నుండి జోడించండి", "No sections yet - add them from below")}</p>`}</ol>
+    ${p.builtIn ? `<p class="hint">${L("ఇది సంప్రదాయ పూజా క్రమం - దీని విభాగాలు, వాటి వరుస మారవు. మీరు జోడించే విభాగాలు చివరన చేరుతాయి: ⠿ పట్టి లాగి లేదా బాణాలతో వాటిని ఎక్కడైనా ఉంచవచ్చు, తీసివేయవచ్చు.", "This is the traditional pooja order - its sections and their sequence stay fixed. Sections you add go at the end: drag ⠿ or use the arrows to place them anywhere, and you can remove them.")}</p>` : ""}
+    <ol class="rows" id="pooja-order-list">${p.steps.map((id, i) => `<li class="row" data-i="${i}">${fixed.has(id) ? "" : `<span class="grip" aria-hidden="true" title="${L("లాగి కదపండి", "Drag to move")}">⠿</span>`}<span class="n">${i + 1}</span><span class="t">${esc(secTitle(sec(id)).title)}</span>
+      ${fixed.has(id) ? "" : `<button class="icbtn" data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="${L("పైకి", "Move up")}">${I.up}</button><button class="icbtn" data-a="mv" data-i="${i}" data-d="1" ${i < p.steps.length - 1 ? "" : "disabled"} aria-label="${L("క్రిందికి", "Move down")}">${I.down}</button>`}${fixed.has(id) ? "" : `<button class="icbtn" data-a="rm" data-i="${i}" aria-label="${L("తొలగించు", "Remove")}">${I.close}</button>`}</li>`).join("") || `<p class="empty">${L("ఇంకా విభాగాలు లేవు - క్రింద నుండి జోడించండి", "No sections yet - add them from below")}</p>`}</ol>
     <div class="sh"><h2>${L("విభాగాలు జోడించండి", "Add sections")}</h2></div>
     ${groups.map(({ g, items }) => `<details class="grpd" data-g="${g.id}"><summary><span>${esc(grpT(g.id))}</span><small>${items.filter(s => inSet.has(s.id)).length}/${items.length}</small></summary>
       ${items.map(s => `<div class="row"><span class="t">${esc(secTitle(s).title)}${s.custom ? ` <em>· ${L("సొంతం", "own")}</em>` : ""}</span><button class="icbtn" data-a="sec" data-id="${esc(s.id)}" aria-label="${L("చదవండి", "Read")}">${I.book}</button>${inSet.has(s.id) ? `<span class="icbtn ok" aria-label="${L("జోడించబడింది", "Added")}">${I.check}</span>` : `<button class="icbtn" data-a="add" data-id="${esc(s.id)}" aria-label="${L("జోడించు", "Add")}">${I.plus}</button>`}</div>`).join("")}</details>`).join("")}
@@ -989,6 +994,9 @@ function settingsBody() {
   <section class="sg"><h4 class="sg-h">${L("సంకల్పం", "Sankalpam")}</h4><div class="sg-b">
   <p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
   ${gotraFields("")}
+  <p class="lab">${L("ప్రాంతం", "Location")}</p>
+  <p class="hint">${L("సూర్యోదయం, పంచాంగం, సంకల్పంలో ప్రదేశం దీని ప్రకారం:", "Sunrise, panchangam and the sankalpam place follow this:")} <b id="locwhere">${locWhere()}</b></p>
+  <button class="btn block" data-a="loc">📍 ${L("నా ప్రాంతం వాడండి", "Use my location")}</button>
   </div></section>
   <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
@@ -1189,7 +1197,8 @@ const A = {
   nvstart: el => nvOpen(el.dataset.k, null, el.closest(".nvx")?.dataset.t),
   nvread: el => nvRead(el.dataset.id, el.dataset.ns),
   brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
-  nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : NVF.auto ? nvAuto(false) : nvStep(1),
+  nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : NVF.voice ? nvVoice(false) : NVF.auto ? nvAuto(false) : nvStep(1),
+  nvvoice: () => nvVoice(!NVF.voice),
   nvundo: () => nvStep(-1),
   nvauto: () => nvAuto(!NVF.auto),
   nvpace: el => { const c = paceNow(), i = PACES.findIndex(x => x >= c); S.nvPace = PACES[Math.max(0, Math.min(PACES.length - 1, i + +el.dataset.d))]; save(); nvDraw(); if (NVF.auto) nvAuto(true); },
@@ -1246,7 +1255,7 @@ const A = {
   },
   async resetprof() { if (await ask2(L("అసలు క్రమానికి మార్చాలా?", "Restore the original?"), L("మార్చు", "Restore"), L("ఈ పూజలో మీరు చేసిన మార్పులు పోతాయి.", "The changes you made to this pooja will be lost."))) { delete S.prof[R.p]; save(); render({ keep: 1 }); toast(L("అసలు క్రమం పునరుద్ధరించబడింది", "Original order restored")); } },
   async delprof() { if (await ask2(L("ఈ పూజను తొలగించాలా?", "Delete this pooja?"), L("తొలగించు", "Delete"))) { delete S.prof[R.p]; if (S.session && S.session.pid === R.p) S.session = null; save(); depth = 0; go({ v: "home" }, true); toast(L("తొలగించబడింది", "Deleted")); } },
-  mv: el => { const p = prof(R.p, 1), i = +el.dataset.i; if (p.builtIn) return; const j = i + +el.dataset.d; if (j < 0 || j >= p.steps.length) return; [p.steps[i], p.steps[j]] = [p.steps[j], p.steps[i]]; setProf(p); render({ keep: 1 }); },
+  mv: el => { const p = prof(R.p, 1), i = +el.dataset.i; if (fixedSteps(p).has(p.steps[i])) return; const j = i + +el.dataset.d; if (j < 0 || j >= p.steps.length) return; [p.steps[i], p.steps[j]] = [p.steps[j], p.steps[i]]; setProf(p); render({ keep: 1 }); },
   rm: el => { const p = prof(R.p, 1), i = +el.dataset.i; if (fixedSteps(p).has(p.steps[i])) return; p.steps.splice(i, 1); setProf(p); render({ keep: 1 }); },
   hs: el => { const sc = el.parentElement.querySelector(":scope>:not(button)"); sc.scrollBy({ left: +el.dataset.d * sc.clientWidth * .8, behavior: RM ? "auto" : "smooth" }); },
   pgod: el => { const p = prof(R.p, 1); if (p.builtIn) return; p.god = el.dataset.v; setProf(p); render({ keep: 1 }); $(".gods.strip .on")?.scrollIntoView({ block: "nearest", inline: "center" }); },
@@ -1633,7 +1642,31 @@ function tourDone() {
 
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
 const PACES = [0.5, 0.75, 1, 1.5, 2, 3, 4, 5], paceNow = () => Math.min(5, S.nvPace || 3);   // Auto: seconds per name
-const NVF = { key: null, list: [], title: "", auto: false, timer: null };
+const NVF = { key: null, list: [], title: "", auto: false, timer: null, voice: false };
+// Namarchana audio: each name voiced on its own (made with ~/Downloads/archana-tts), so the start of every name is known exactly.
+// Listed here: section id → start second of each name. The file is audio/nama/<id>.m4a (~2 MB): not downloaded with the app,
+// the service worker keeps it after the first listen, so it plays offline from then on.
+const NV_AUDIO = {};
+const nvAudio = () => NV_AUDIO[(NVF.key || "").split(":")[0]];
+const NAU = new Audio(); NAU.preload = "none";
+NAU.addEventListener("timeupdate", () => {               // the name being sung becomes the current name; passed names are offered
+  const ts = nvAudio(); if (!NVF.voice || !ts) return;
+  let k = 0; while (k + 1 < ts.length && ts[k + 1] <= NAU.currentTime) k++;
+  const i = NVPOS[NVF.key] || 0; if (k > i) nvStep(k - i);
+});
+NAU.addEventListener("ended", () => { if (NVF.voice) nvStep(NVF.list.length - (NVPOS[NVF.key] || 0)); });
+NAU.addEventListener("error", () => { if (!NVF.voice) return; NAU.removeAttribute("src"); nvVoice(false); toast(L("ఆడియో అందలేదు - ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి", "Could not load the audio - check the internet and try again")); });
+function nvVoice(on) {
+  const ts = nvAudio(), id = (NVF.key || "").split(":")[0];
+  NVF.voice = !!(on && ts && (NVPOS[NVF.key] || 0) < NVF.list.length);
+  if (NVF.voice) {
+    clearInterval(NVF.timer); NVF.auto = false; NVF.sloka = ""; if (SONG) stopSong();
+    const src = `audio/nama/${id}.m4a`, at = ts[NVPOS[NVF.key] || 0];
+    const go = () => { NAU.currentTime = at; NAU.play().catch(() => {}); };
+    if (!NAU.src.endsWith(src)) { NAU.src = src; NAU.addEventListener("loadedmetadata", go, { once: true }); NAU.load(); } else go();
+  } else NAU.pause();
+  nvDraw();
+}
 // Ashtottaram read straight from another step (the "read" cards): same key as inside that section, so progress is shared.
 const DAYASH = ["ashtottara-surya", "ashtottara-shiva", "ashtottara-anjaneya", "ashtottara-vishnu", "ashtottara-shirdisai", "ashtottara-lakshmi", "ashtottara-venkateswara"];
 const WD_LONG = ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"], WD_LONG_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -1664,8 +1697,9 @@ function nvDraw() {
       : fin
       ? `<div class="nvf-fin">${LOTUS}<b>${L("నామార్చన సంపూర్ణం", "Namarchana complete")}</b><small>${L(`${n} నామాలు సమర్పించారు`, `${n} names offered`)}</small><button class="btn pri" data-a="nvclose">${L("సరే", "OK")}</button><button class="pill" data-a="nvagain">${L("మళ్ళీ మొదటి నుండి", "Start again")}</button></div>`
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : L("చివరి నామం", "Last name")}</p>
-         <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
+         <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.voice ? L("వింటూ నామార్చన - ఆపడానికి ఎక్కడైనా తాకండి", "Listening - tap anywhere to pause") : NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
+      ${nvAudio() ? `<button class="pill nvf-auto${NVF.voice ? " on" : ""}" data-a="nvvoice" ${fin ? "disabled" : ""}>${NVF.voice ? L("⏸ ఆపు", "⏸ Pause") : L("🔊 వినండి", "🔊 Listen")}</button>` : ""}
       <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
       <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">🐇</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">🐢</button></span></div>`;
   fitNames();
@@ -1688,20 +1722,52 @@ function nvStep(d) {
   if (j === i) return;
   NVPOS[NVF.key] = j;
   if (d > 0) { buzz(12); const st = $(".nvf-stage"); if (st && !RM) petals(st); }
-  if (j >= n) { nvAuto(false); ring(); }
+  if (j >= n) { NVF.voice = false; NAU.pause(); nvAuto(false); ring(); }
+  else if (NVF.voice && d < 0) NAU.currentTime = nvAudio()[j];
   if (j >= n || i >= n) nvDraw(); else nvShow(j, d);
 }
 function nvAuto(on) {
-  clearInterval(NVF.timer); NVF.auto = !!on; if (on) NVF.sloka = "";
+  clearInterval(NVF.timer); NVF.auto = !!on; if (on) { NVF.sloka = ""; NVF.voice = false; NAU.pause(); }
   if (on) NVF.timer = setInterval(() => nvStep(1), paceNow() * 1000);
   nvDraw();
 }
 function nvClose() {
-  nvAuto(false); const o = $("#nvf"); if (!o) return;
+  NVF.voice = false; NAU.pause(); nvAuto(false); const o = $("#nvf"); if (!o) return;
   o.classList.remove("on"); document.body.classList.remove("nvf-on");
   setTimeout(() => { o.hidden = true; }, 300);
   render({ keep: 1 });                               // list shows what was offered and the "కొనసాగించు" button
 }
+
+/* ================= Pooja order: pick a row up by its ⠿ grip and drop it (touch and mouse) ================= */
+// The row lifts and follows the finger; the others slide aside to open the gap; on release it settles into the gap and the order is saved.
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest("#pooja-order-list .grip"); if (!g) return;
+  e.preventDefault();
+  const row = g.closest(".row"), list = row.parentElement, rows = [...list.children], from = rows.indexOf(row);
+  const box = rows.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + scrollY, bot: b.bottom + scrollY }; });
+  const mid = k => (box[k].top + box[k].bot) / 2, gap = (box[1] ? box[1].top - box[0].bot : 12), h = box[from].bot - box[from].top + gap;
+  const y0 = e.clientY + scrollY; let to = from, dy = 0;
+  row.classList.add("dragging"); list.classList.add("sorting"); g.setPointerCapture(e.pointerId); buzz(15);
+  const place = () => {
+    row.style.transform = `translateY(${dy}px) scale(1.03)`;
+    const c = mid(from) + dy, t = rows.reduce((n, r, k) => n + (k !== from && (k < from ? c < mid(k) : c > mid(k)) ? (k < from ? -1 : 1) : 0), from);
+    if (t === to) return; to = t; buzz(6);
+    rows.forEach((r, k) => { if (r !== row) r.style.transform = k > from && k <= to ? `translateY(${-h}px)` : k < from && k >= to ? `translateY(${h}px)` : ""; });
+  };
+  const move = ev => { dy = ev.clientY + scrollY - y0; place(); };
+  let auto = setInterval(() => { const y = y0 + dy - scrollY, v = y < 80 ? -8 : y > innerHeight - 80 ? 8 : 0; if (v) { scrollBy(0, v); dy += v; place(); } }, 16);   // scroll near the edges
+  const up = () => {
+    clearInterval(auto); g.removeEventListener("pointermove", move);
+    const end = to > from ? box[to].bot - box[from].bot : to < from ? box[to].top - box[from].top : 0;
+    row.style.transition = "transform .2s cubic-bezier(.2,.8,.2,1)"; row.style.transform = `translateY(${end}px)`;
+    setTimeout(() => {
+      const p = prof(R.p, 1), order = p.steps.slice(); order.splice(to, 0, order.splice(from, 1)[0]);
+      if (to !== from) { p.steps = order; setProf(p); buzz(10); }
+      render({ keep: 1 });
+    }, 200);
+  };
+  g.addEventListener("pointermove", move); g.addEventListener("pointerup", up, { once: true }); g.addEventListener("pointercancel", up, { once: true });
+});
 
 /* ================= Install as an app (Android/desktop prompt, iPhone instructions) ================= */
 let INSTALL_EVT = null;

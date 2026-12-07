@@ -45,6 +45,14 @@ self.addEventListener("fetch", e => {
     }
     // media (the song) always goes through the ranged path: it seeks, and needs a playable audio/mp4 type
     if (hit) return req.headers.has("range") || url.pathname.endsWith(".m4a") ? ranged(req, hit) : hit;
+    // audio not in the list above (namarchana voices): fetch it whole once, keep it, and answer seekably from then on.
+    // Passed straight through, the first play could not seek (resume from a name, Back) until it was cached.
+    if (url.pathname.endsWith(".m4a")) {
+      const r = await fetch(url.origin + url.pathname);
+      if (!r.ok) return r;
+      await cache.put(url.origin + url.pathname, r.clone());
+      return ranged(req, r);
+    }
     const r = await fetch(req);
     if (r.ok && r.status === 200) cache.put(req, r.clone());
     return r;
