@@ -806,7 +806,7 @@ V.rit = dir => {
   S.session.i = i; save();
   const aarti = /harati|harathi|neerajanam/.test(s.id), bell = s.id === "ghantanadam" || /(^|-)(dhupam|deepam|naivedyam)$/.test(s.id);   // steps where the ghanta is rung
   return `<div class="rit" id="pooja-steps"><header class="rit-top${RITT ? " tools" : ""}" id="step-header"><div class="rit-row"><button class="icbtn" data-a="back" aria-label="${L("పూజ నుండి బయటకు", "Leave the pooja")}">${I.close}</button>
-    <div class="rit-meta"><b>${esc(pName(p))}</b>${i + 1} / ${n} · ${esc(panchoGrp(grpT(s.g), isPancho(p)))}</div><button class="icbtn aa" data-a="ritaa" aria-expanded="${RITT}" aria-label="${L("అక్షర పరిమాణం, సవరణ", "Text size & edit")}">Aa</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
+    <div class="rit-meta"><b>${esc(pName(p))}</b>${i + 1} / ${n} · ${esc(panchoGrp(grpT(s.g), isPancho(p)))}</div><button class="icbtn aa${S.lang === "en" ? "" : " aa-te"}" data-a="ritaa" aria-expanded="${RITT}" aria-label="${L("అక్షర పరిమాణం, సవరణ", "Text size & edit")}">${L("అఆ", "Aa")}</button><button class="icbtn" data-a="toc" aria-label="${L("పూజా క్రమం", "Pooja order")}">${I.list}</button></div>
     <div class="rit-tools">${fsBtns()}<span class="fsn" id="fsn">${S.size}</span><span class="grow"></span><button class="pill" data-a="edit" data-id="${esc(s.id)}">${I.edit} ${L("ఈ అడుగు సవరించు", "Edit this step")}</button></div>
     <div class="mala" id="japamala" role="navigation" aria-label="${L("పూజా జపమాల", "Pooja japamala")}"><div class="mala-in" style="--n:${n};--pr:${n > 1 ? i / n : 0}">${p.steps.map((_, j) => `<button class="bead${j < i ? " done" : ""}${j === i ? " cur" : ""}" data-a="jump" data-i="${j}" aria-label="${L("అడుగు", "Step")} ${j + 1}"${j === i ? ' aria-current="step"' : ""}></button>`).join("")}<span class="meru"></span></div></div></header>
   <div class="nb" id="nbook"><span class="spiral" aria-hidden="true"></span><main class="rit-body" id="step-content" aria-label="${esc(d.title)}">
@@ -834,9 +834,9 @@ V.sec = () => {
 V.done = () => {
   const p = prof(R.p);
   return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
-    <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} minutes of devotion`)}` : ""}</p>
+    <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} ${R.m === 1 ? "minute" : "minutes"} of devotion`)}` : ""}</p>
     ${week()}
-    <div class="cta" style="justify-content:center;margin-top:28px"><button class="btn pri" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="pill" data-a="shareapp">📤 ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
+    <div class="cta fin-cta"><button class="btn pri block" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="btn block" data-a="shareapp">📤 ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
 };
 
 V.cust = () => {
