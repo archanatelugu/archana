@@ -304,7 +304,7 @@ button:disabled{opacity:.35;cursor:default}
 #panchangam .sh+.panch{margin-top:0}
 
 /* ---------- Shrine hero ---------- */
-.shrine{position:relative;display:block;width:330px;height:440px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shrine{position:relative;display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;width:330px;height:440px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .shrine .rays{position:absolute;left:50%;top:49%;width:170%;height:auto;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--ray,color-mix(in srgb,var(--gold) 22%,transparent)) 0 3deg,transparent 3deg 12deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:spin 160s linear infinite;pointer-events:none}
 /* rays take each theme's light: Brahma dawn saffron, Vishnu Peetambara gold, Shiva moonlight silver (a breath of copper so it sits with the gold shrine) */
 [data-theme=brahma]{--ray:rgba(236,138,38,.26)}[data-theme=brahma][data-mode=dark]{--ray:rgba(248,172,82,.3)}
