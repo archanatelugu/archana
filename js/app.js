@@ -1051,6 +1051,7 @@ const gotraFields = extra => `<label class="fld"><span>${L("గోత్రం",
   <label class="fld"><span>${L("పేరు", "Name")}</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="${L("ఉదా: రామకృష్ణ", "e.g. Ramakrishna")}" maxlength="60"${extra && ' enterkeyhint="done"'}></label>`;
 function results(q) {
   q = q.trim().toLowerCase();
+  const pres = p => `<button class="res" data-a="prof" data-id="${esc(p.id)}">${pic(GODS[lookOf(p)[0]] ? lookOf(p)[0] : "ishta")}<span class="res-t"><small>${L("పూజ", "Pooja")}</small><b>${esc(pName(p))}</b>${pSub(p) ? `<p>${esc(pSub(p))}</p>` : ""}</span></button>`;
   const list = allSecs(), res = (s, w) => {
     let snip = "";
     if (w) {
@@ -1059,10 +1060,14 @@ function results(q) {
     }
     return `<button class="res" data-a="sec" data-id="${esc(s.id)}">${art(s.id)}<span class="res-t"><small>${esc(grpT(s.g))}</small><b>${esc(secTitle(s).title)}</b>${snip ? `<p>${snip}</p>` : ""}</span></button>`;
   };
-  if (!q) return (S.rq.length ? `<p class="lab">${L("ఇటీవలి వెతుకులు", "Recent searches")}<button data-a="rqclear">${L("తొలగించు", "Clear")}</button></p><div class="rq">${S.rq.map(x => `<button class="pill" data-a="rq" data-q="${esc(x)}">${I.search} ${esc(x)}</button>`).join("")}</div>` : "") + Object.values(GROUP).map(g => { const it = list.filter(s => s.g === g.id); return it.length ? `<p class="lab">${esc(grpT(g.id))}</p>` + it.map(s => res(s)).join("") : ""; }).join("");
+  if (!q) return (S.rq.length ? `<p class="lab">${L("ఇటీవలి వెతుకులు", "Recent searches")}<button data-a="rqclear">${L("తొలగించు", "Clear")}</button></p><div class="rq">${S.rq.map(x => `<button class="pill" data-a="rq" data-q="${esc(x)}">${I.search} ${esc(x)}</button>`).join("")}</div>` : "") + (() => {   // browsing (nothing typed): ashtottarams, stotras and the poojas first, then everything else in pooja order
+    const grp = id => { const it = list.filter(s => s.g === id); return it.length ? `<p class="lab">${esc(grpT(id))}</p>` + it.map(s => res(s)).join("") : ""; };
+    const first = ["ashtottara", "stotra-parayanam"], ps = profiles();
+    return first.map(grp).join("") + (ps.length ? `<p class="lab">${L("పూజలు", "Poojas")}</p>` + ps.map(pres).join("") : "") + Object.keys(GROUP).filter(id => !first.includes(id)).map(grp).join("");
+  })();
   const words = q.split(/\s+/);
   const pjs = profiles().filter(p => { const t = [p.name, p.sub, ...(PROFILES_EN[p.id] || [])].join(" ").toLowerCase(); return words.every(w => t.includes(w)); })   // whole poojas first
-    .map(p => `<button class="res" data-a="prof" data-id="${esc(p.id)}">${pic(GODS[lookOf(p)[0]] ? lookOf(p)[0] : "ishta")}<span class="res-t"><small>${L("పూజ", "Pooja")}</small><b>${esc(pName(p))}</b>${pSub(p) ? `<p>${esc(pSub(p))}</p>` : ""}</span></button>`).join("");
+    .map(pres).join("");
   const hits = list.map(s => ({ s, title: (s.t + " " + (s.en || "")).toLowerCase(), body: s.b.map(b => b[1]).join(" ").toLowerCase() }))
     .filter(x => words.every(w => x.title.includes(w) || x.body.includes(w)))
     .sort((a, b) => b.title.includes(words[0]) - a.title.includes(words[0]));
