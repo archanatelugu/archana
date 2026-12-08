@@ -709,7 +709,7 @@ async function shareText(title, text, copied) {
 /* ================= Share Archana with others (settings, pooja complete, home card, footer) ================= */
 const APP_URL = "https://archanatelugu.github.io/archana/";
 async function shareApp() {
-  const text = (S.lang === "en" ? ["🪔 Archana - Vaidika Pooja Margadarsi",
+  const text = (S.lang === "en" ? ["🪔 Archana - Vaidika Pooja Margadarshi",
     "Step-by-step Telugu pooja guide, ashtottarams with count tracking, daily panchangam, sankalpam and a daily Gita sloka, all in one place.",
     "Works offline and completely free.", `${APP_URL}`]
     : ["🪔 అర్చన - వైదిక పూజా మార్గదర్శి",
@@ -762,7 +762,7 @@ V.home = () => {
   const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p>${hs(`<div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(secTitle(s).title)}</b><small>${I.clock} ${s.m} ${L("ని.", "min")}</small></button>`; }).join("")}</div>`)}`;
   const shelf = gid => shelfOf(grpT(gid), GROUP[gid].subs.map(b => b.id));
   const recent = S.recent.filter(id => isOpen(id) && sec(id));
-  return `<div class="home" id="home"><header id="app-header" aria-label="${L("అర్చన", "Archana")}" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="${L("అర్చన - ప్రధాన పేజీ", "Archana - home")}"><span class="brand-logo" aria-hidden="true"></span><div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vedic Pooja Guide")}</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="${L("వెతకండి", "Search")}">${I.search}</button><button class="icbtn" data-a="settings" aria-label="${L("అమరికలు", "Settings")}">${I.sliders}</button></div></header>
+  return `<div class="home" id="home"><header id="app-header" aria-label="${L("అర్చన", "Archana")}" class="topbar${scrollY > 8 ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="${L("అర్చన - ప్రధాన పేజీ", "Archana - home")}"><span class="brand-logo" aria-hidden="true"></span><div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vaidika Pooja Margadarshi")}</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="${L("వెతకండి", "Search")}">${I.search}</button><button class="icbtn" data-a="settings" aria-label="${L("అమరికలు", "Settings")}">${I.sliders}</button></div></header>
   <main class="wrap" id="home-main">
     <section class="hero" id="hero" aria-label="${L("స్వాగతం", "Welcome")}"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>${L("భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.", "Light the lamp with devotion and begin your pooja.")}</p>
       ${ts ? `<button class="today" id="todays-stotram" data-a="sec" data-id="${ts.id}">${art(ts.id)}<span><small>${L("నేటి స్తోత్రం", "Today's stotram")} · ${L(wd[1], wd[3])}</small><b>${esc(secTitle(ts).title)}</b></span>${I.next}</button>` : ""}
@@ -791,7 +791,7 @@ V.home = () => {
     ${LSEP}
     <footer class="foot" id="shanti" aria-label="${L("శాంతి మంత్రం", "Shanti mantram")}"><p class="foot-v">${L("సర్వే జనాః సుఖినో భవంతు", "Sarve Janāḥ Sukhino Bhavantu")}</p><p>${L("లోకాః సమస్తాః సుఖినో భవంతు", "Lokāḥ Samastāḥ Sukhino Bhavantu")}</p><div class="contact" id="contact"><b>${L("మీ సూచనలు మాకు విలువైనవి", "Your suggestions matter to us")}</b><small>${L("కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి", "A new pooja, stotram, correction or any problem - let us know")}</small>
       <span class="contact-b"><a class="btn" href="${contactMail()}">${I.mail} ${L("రాయండి", "Write to us")}</a><button class="btn" data-a="shareapp">${I.share} ${L("ఇతరులకు పంపండి", "Share")}</button></span></div>
-    <span class="foot-brand">${L("అర్చన · వైదిక పూజా మార్గదర్శి", "Archana · Vedic Pooja Guide")}</span><span class="foot-ver">${L("వెర్షన్", "Version")} ${RELEASE.v}</span></footer>
+    <span class="foot-brand">${L("అర్చన · వైదిక పూజా మార్గదర్శి", "Archana · Vaidika Pooja Margadarshi")}</span><span class="foot-ver">${L("వెర్షన్", "Version")} ${RELEASE.v}</span></footer>
   </main></div>`;
 };
 
@@ -1554,7 +1554,7 @@ function tourSync() {
 const SP_DIYA = `<svg class="sp-dp sp-ld" viewBox="10 8 44 44" aria-hidden="true"><defs><linearGradient id="spfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25A"/><stop offset="1" stop-color="#F08A1C"/></linearGradient><linearGradient id="spbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3202F"/><stop offset="1" stop-color="#7A1020"/></linearGradient></defs><g class="fl"><path d="M32 10c-6 8-8 13-8 17.5a8 8 0 0 0 16 0C40 23 38 18 32 10z" fill="url(#spfl)"/><path d="M32 19c-2.6 3.8-3.6 6.4-3.6 8.6a3.6 3.6 0 0 0 7.2 0c0-2.2-1-4.8-3.6-8.6z" fill="#FFF3C4"/></g><path d="M13 35c7 3 31 3 38 0c-1.5 10-9 15-19 15S14.5 45 13 35z" fill="url(#spbw)"/><path d="M13 35c7 3 31 3 38 0" fill="none" stroke="#F2A33A" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 function splash(ms = 1500) {
   let o = $("#splash"); if (!o) { o = document.createElement("div"); o.id = "splash"; o.className = "splash"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); }
-  o.innerHTML = `<div class="sp-l">${LOTUS}${SP_DIYA}</div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vedic Pooja Guide")}</small>`;
+  o.innerHTML = `<div class="sp-l">${LOTUS}${SP_DIYA}</div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vaidika Pooja Margadarshi")}</small>`;
   o.hidden = false; o.classList.remove("out");
   setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 500); }, RM ? 500 : ms);
 }
@@ -1849,7 +1849,7 @@ function offerUpdate(w) {                         // show the banner when a new 
 }
 // Labels baked into index.html (update banner, dialogs, player): set for the chosen language.
 function staticLabels() {
-  document.title = L("అర్చన - వైదిక పూజా మార్గదర్శి", "Archana - Vedic Pooja Guide");
+  document.title = L("అర్చన - వైదిక పూజా మార్గదర్శి", "Archana - Vaidika Pooja Margadarshi");
   $("#sheet").setAttribute("aria-label", L("వివరాలు", "Details")); $("#ask").setAttribute("aria-label", L("నిర్ధారణ", "Confirm"));
   $("#mp").setAttribute("aria-label", L("పాట ప్లేయర్", "Song player"));
   $("#upd .upd-t b").textContent = L("అర్చన కొత్త వెర్షన్ సిద్ధంగా ఉంది", "A new version of Archana is ready");
