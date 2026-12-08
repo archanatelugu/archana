@@ -833,7 +833,7 @@ V.sec = () => {
 
 V.done = () => {
   const p = prof(R.p);
-  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow">${L("ఓం శాంతిః శాంతిః శాంతిః", "Om Shantih Shantih Shantih")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
+  return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow${S.lang === "en" ? " iast" : ""}">${L("ఓం శాంతిః శాంతిః శాంతిః", "Oṃ Śāntiḥ Śāntiḥ Śāntiḥ")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} ${R.m === 1 ? "minute" : "minutes"} of devotion`)}` : ""}</p>
     ${week()}
     <div class="cta fin-cta"><button class="btn pri block" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="btn block" data-a="shareapp">📤 ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
