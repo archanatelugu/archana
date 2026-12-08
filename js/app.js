@@ -9,6 +9,23 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const svg = (p, extra = "") => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${p}</svg>`;
+// Icons in place of emoji (emoji ignore the theme): line drawings in the current text colour. Defined after I below.
+const ICONS2 = {
+  share: '<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  install: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v6.5M9.5 11 12 13.5l2.5-2.5M10.5 18.5h3"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  minus: '<path d="M5 12h14"/>',
+  bow: '<path d="M6 3q12 3 15 15"/><path d="M6 3l15 15" stroke-width="1.1"/><path d="M3.5 20.5 15 9M15 9h-3.4M15 9v3.4"/>',
+  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5V10M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.7 4.7M13.3 13.3 18 18M18 6l-4.7 4.7M10.7 13.3 6 18"/>',
+  dove: '<path d="M3 12.5c3.2.3 5.6-1.6 6.6-4.8 1.3 3.3 4 4.8 7.6 4.3l3.8-3-.8 3.6c-1 4.1-5 6.7-10 5.7L6 21l1-3.9c-2.4-.6-4-2.4-4-4.6z"/>',
+  lotus: '<path d="M12 4c2 2.6 2.4 6 0 10-2.4-4-2-7.4 0-10z"/><path d="M12 14c-1.5-3.6-4.5-5.5-8-5 .1 4 3.6 6.4 8 5zM12 14c1.5-3.6 4.5-5.5 8-5-.1 4-3.6 6.4-8 5z"/><path d="M5 18h14"/>',
+  yogi: '<circle cx="12" cy="4.8" r="2"/><path d="M12 7.8v6M6.5 10.5 12 12l5.5-1.5M4.5 18c2.2-2 4.7-3 7.5-3s5.3 1 7.5 3M4 18.5h16"/>'
+};
+const FLIC = '<span class="flic" aria-hidden="true">🌸</span>';   // namarchana's flower: the one emoji kept in the app (chosen by the user over a drawn marigold)
 const I = {
   back: svg('<path d="M15 18l-6-6 6-6"/>'), next: svg('<path d="M9 6l6 6-6 6"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), stairs: svg('<path d="M3 20h5v-4.5h5V11h5V6.5h3"/><circle cx="18.5" cy="3.6" r="1.2"/>'),
@@ -23,6 +40,9 @@ const I = {
   leaf: svg('<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/>'), clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01" stroke-width="2.2"/>')
 };
+// icons that stand beside a word (in place of an emoji) carry .ii, so their size rule never touches other icons (e.g. the Step-by-Step button)
+const ii = x => x.replace('class="ic"', 'class="ic ii"');
+for (const k in ICONS2) I[k] = ii(svg(ICONS2[k]));
 // Lotus divider between home sections
 const LSEP = `<div class="lsep" aria-hidden="true"><svg viewBox="0 0 240 34"><defs><linearGradient id="lsl" x1="0" x2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity="0"/><stop offset="1" stop-color="var(--gold)"/></linearGradient><linearGradient id="lsr" x1="1" x2="0"><stop offset="0" stop-color="var(--gold)" stop-opacity="0"/><stop offset="1" stop-color="var(--gold)"/></linearGradient></defs>
   <path d="M8 24H90" stroke="url(#lsl)" stroke-width="1.2"/><path d="M150 24H232" stroke="url(#lsr)" stroke-width="1.2"/><circle cx="94" cy="24" r="1.8" fill="var(--gold)"/><circle cx="146" cy="24" r="1.8" fill="var(--gold)"/>
@@ -296,9 +316,9 @@ const NVPOS = {};                                   // names offered so far, per
 function namavali(text, key) {
   const items = names(text), total = items.filter(x => x.n).length, done = NVPOS[key] || 0;
   let k = 0;
-  const btn = done >= total ? L("🌸 మళ్ళీ నామార్చన", "🌸 Namarchana again") : done ? `🌸 ${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : L("🌸 నామార్చన ప్రారంభించు", "🌸 Start namarchana");
+  const btn = done >= total ? L("మళ్ళీ నామార్చన", "Namarchana again") : done ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : L("నామార్చన ప్రారంభించు", "Start namarchana");
   return `<div class="nv" data-k="${esc(key)}"><div class="nv-head"><span class="nv-c"><b>${total}</b> ${L("నామాలు", "names")}</span>
-    <button class="btn pri nv-go" data-a="nvstart" data-k="${esc(key)}">${btn}</button></div>
+    <button class="btn pri nv-go" data-a="nvstart" data-k="${esc(key)}">${FLIC}${btn}</button></div>
     <p class="nv-tip">${L("చదవడానికి క్రింది జాబితా · ప్రతి నామానికి పుష్పం సమర్పిస్తూ లెక్కించడానికి పై బటన్ - స్క్రీన్‌పై ఎక్కడైనా తాకితే తదుపరి నామం", "Read the list below · use the button above to count, offering a flower for each name - tap anywhere on the screen for the next name")}</p>
     <ol class="nv-list">${items.map(x => {
       if (x.h) return `<li class="nv-h">${esc(x.h)}</li>`;
@@ -314,28 +334,29 @@ const panchoGrp = (t, on) => on ? t.replace("షోడశోపచారాల�
 const isPancho = p => !!(p && p.canPancho && S.pancho[p.id] === 1);
 // Steps that offer a choice of songs: the user picks one and only that stotra block shows (remembered per step).
 const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Jaya Shabareesha Hare"], ["శంకరాయ మంగళం", "Shankaraya Mangalam"]],
-  "ashtottara-pathanam": [["🌸 నామార్చన", "🌸 Namarchana"], ["📖 పఠనం", "📖 Read"]],
+  "ashtottara-pathanam": [["నామార్చన", "Namarchana"], ["పఠనం", "Read"]],
   // a third entry picks blocks by type: here the 16-name lists, or the full ashtottarams folded (folds add no time)
   "ayyappa-shodasha-namavali": [["షోడశ నామావళి", "Shodasha Namavali", "mantra"], ["అష్టోత్తరాలు", "Ashtottarams", "fold"]] };   // ashtottaram cards: open the counter, or read each namavali right here
+const ALT_IC = { "ashtottara-pathanam": [FLIC, ii(I.book)] };   // icons beside a choice's name
 function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0, altTy = alt && alt[0][2] ? alt.map(a => a[2]) : null; let si = -1;
-  const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("ఎంచుకోండి", "Choose")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}"><b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
+  const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("ఎంచుకోండి", "Choose")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}">${(ALT_IC[s.id] || [])[i] || ""}<b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
   const altAt = s.b[0]?.[0] === "vidhi" ? 0 : -1;   // the choice sits just below the opening procedure, else on top
   return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
     if (altTy ? altTy.includes(type) && type !== altTy[pick] : alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "fold") {                          // another section, closed until tapped (e.g. Hanuman Chalisa in Ayyappa prarthana)
       const r = sec(text); if (!r) return "";
-      return `<details class="nvx"><summary class="readx">${art(r.id)}<span class="readx-t"><b>${esc(secTitle(r).title)}</b><i>${L("తాకి చదవండి", "Tap to read")}</i></span><span class="readx-go" aria-hidden="true">▾</span></summary>${blocks(r, bare, pancho)}</details>`;
+      return `<details class="nvx"><summary class="readx">${art(r.id)}<span class="readx-t"><b>${esc(secTitle(r).title)}</b><i>${L("తాకి చదవండి", "Tap to read")}</i></span><span class="readx-go" aria-hidden="true">${I.down}</span></summary>${blocks(r, bare, pancho)}</details>`;
     }
     if (type === "read") {                          // link card: do this ashtottaram's namarchana without leaving the pooja
       const tid = dayAsht(), id = text === "today" ? tid : text, r = sec(id);
       if (!r || (text === "today" && s.b.some(([t, x]) => t === "read" && x === tid))) return "";
       const today = id === tid, done = NVPOS[nvKey(id)] | 0, total = nvList(id).length;
       const sl = nvSloka(id), ns = sl && s.b.some(([t, x]) => t === "mantra" && x.includes(sl.split("\n")[0]));   // this page already shows the prayer
-      if (alt && pick === 1 && total) return `<details class="nvx" data-t="${esc(secTitle(r).title)}"${NVX_OPEN[id] ? " open" : ""} ontoggle="NVX_OPEN['${id}']=this.open"><summary class="readx${today ? " today" : ""}">${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total ? L("✓ నామార్చన పూర్తయింది", "✓ Namarchana complete") : `${total} ${L("నామాలు · తాకి చదవండి", "names · tap to read")}`}</i></span><span class="readx-go" aria-hidden="true">▾</span></summary>${sl && !ns ? `<div class="verse mantra">${verseHtml(sl)}</div>` : ""}${namavali(r.b[nvBlock(id)][1], nvKey(id))}</details>`;
-      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}"${ns ? ' data-ns="1"' : ""}>${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">🌸</span></button>`;
+      if (alt && pick === 1 && total) return `<details class="nvx" data-t="${esc(secTitle(r).title)}"${NVX_OPEN[id] ? " open" : ""} ontoggle="NVX_OPEN['${id}']=this.open"><summary class="readx${today ? " today" : ""}">${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total ? L("✓ నామార్చన పూర్తయింది", "✓ Namarchana complete") : `${total} ${L("నామాలు · తాకి చదవండి", "names · tap to read")}`}</i></span><span class="readx-go" aria-hidden="true">${I.down}</span></summary>${sl && !ns ? `<div class="verse mantra">${verseHtml(sl)}</div>` : ""}${namavali(r.b[nvBlock(id)][1], nvKey(id))}</details>`;
+      return `<button class="readx${today ? " today" : ""}" data-a="nvread" data-id="${esc(id)}"${ns ? ' data-ns="1"' : ""}>${art(id)}<span class="readx-t">${today ? `<small>✦ ${L("నేటి దైవం", "Today's deity")} · ${wdLong(new Date().getDay())}</small>` : ""}<b>${esc(secTitle(r).title)}</b><i>${done && done < total ? `${L("నామార్చన కొనసాగించు", "Continue namarchana")} · ${done}/${total}` : done >= total && total ? L("✓ నామార్చన పూర్తయింది - మళ్ళీ చేయవచ్చు", "✓ Namarchana complete - you can do it again") : `${total} ${L("నామాలు · తాకి నామార్చన చేయండి", "names · tap to do namarchana")}`}</i></span><span class="readx-go">${FLIC}</span></button>`;
     }
     if (bare && (type === "vidhi" || type === "note")) return bi === altAt ? altBar : "";
     if (type === "vidhi") return `<div class="vidhi"><span class="lbl">${I.leaf} ${L("విధానం", "Procedure")}</span>${esc(text)}</div>` + (bi === altAt ? altBar : "");
@@ -647,14 +668,14 @@ function panchCard() {
       <span class="pmini"><span><small>${L("సూర్యోదయం", "Sunrise")}</small>${pTime(p.sunrise, p.date)}</span><span><small>${pv(p.tithi)}</small>${L(`${pTime(p.tithiEnd, p.date)} వరకు`, `until ${pTime(p.tithiEnd, p.date)}`)}</span><span><small>${L("సూర్యాస్తమయం", "Sunset")}</small>${pTime(p.sunset, p.date)}</span></span>
       ${p.fest.length && tmr && tmr.fest.length ? `<span class="fx-next">${L("రేపు", "Tomorrow")} · <b>${pv(tmr.fest[0])}</b></span>` : ""}</summary>
     <div class="panch-b">
-      <div class="pdate" id="panchangam-date"><label>📅 ${L("తేదీ ఎంచుకోండి", "Pick a date")}<input type="date" value="${dkey(p.date)}" min="${dkey(new Date(Date.now() - 365 * 864e5))}" max="${dkey(new Date(Date.now() + 365 * 864e5))}" onchange="pickDate(this.value)"></label>
+      <div class="pdate" id="panchangam-date"><label>${I.cal} ${L("తేదీ ఎంచుకోండి", "Pick a date")}<input type="date" value="${dkey(p.date)}" min="${dkey(new Date(Date.now() - 365 * 864e5))}" max="${dkey(new Date(Date.now() + 365 * 864e5))}" onchange="pickDate(this.value)"></label>
         ${isToday ? "" : `<button class="pill ptoday" data-a="pday" data-d="0">← ${L("నేడు", "Today")}</button>`}</div>
       <div class="pdays" id="panchangam-days" role="tablist" aria-label="${L("ఎంచుకున్న రోజుకు ముందు, తర్వాత వారం", "A week before and after the selected day")}">${days.join("")}</div>
       <div class="panch-c"><div><small>${L("ఆయనం", "Ayanam")}</small><b>${pv(p.ayana)}</b></div><div><small>${L("ఋతువు", "Ritu")}</small><b>${pv(p.ritu)}</b></div><div><small>${L("మాసం", "Masam")}</small><b>${pv(p.masa)}</b></div><div><small>${L("పక్షం", "Paksham")}</small><b>${pv(p.paksha)}</b></div></div>
       <ul class="panch-l" id="pancha-angalu" aria-label="${L("పంచ అంగాలు", "Five limbs")}">${limb(L("తిథి", "Tithi"), p.tithi, p.tithiEnd, p.tithiN)}${limb(L("వారం", "Varam"), p.vara[0])}${limb(L("నక్షత్రం", "Nakshatram"), p.nak, p.nakEnd, p.nakN)}${limb(L("యోగం", "Yogam"), p.yoga, p.yogaEnd, p.yogaN)}${limb(L("కరణం", "Karanam"), p.karana, p.karEnd, p.karN)}</ul>
       <div class="psun"><div><small>${L("సూర్యోదయం", "Sunrise")}</small><b>${tm(p.sunrise)}</b></div><div><small>${L("సూర్యాస్తమయం", "Sunset")}</small><b>${tm(p.sunset)}</b></div></div>
       <p class="panch-s" id="panchangam-sankalpam"><small>${L("సంకల్పంలో చెప్పుకోవలసినది", "To recite in the sankalpam")}</small>${sankalpaLine(p).slice(0, -1)}</p>
-      <div class="panch-f"><span>${where}</span><span><button class="pill" data-a="loc">${S.loc ? L("📍 నవీకరించు", "📍 Update") : L("📍 నా ప్రాంతం", "📍 My location")}</button> <button class="pill" data-a="pshare">↗ ${L("పంచుకోండి", "Share")}</button></span></div>
+      <div class="panch-f"><span>${where}</span><span><button class="pill" data-a="loc">${I.pin} ${S.loc ? L("నవీకరించు", "Update") : L("నా ప్రాంతం", "My location")}</button> <button class="pill" data-a="pshare">${I.share} ${L("పంచుకోండి", "Share")}</button></span></div>
     </div></details>`;
 }
 // Show the panchangam of any day within a year before or after today.
@@ -674,9 +695,9 @@ async function sharePanch() {
   const tm = d => pTime(d, p.date);
   const text = (S.lang === "en" ? [`🪔 ${WD_LONG_EN[p.date.getDay()]}, ${teDate(p.date)} - Panchangam`, `Sri ${pv(p.samvatsara)} Samvatsaram · ${pv(p.ayana)} · ${pv(p.ritu)} Ritu · ${pv(p.masa)} Masam · ${pv(p.paksha)} Paksham`,
     `Tithi: ${pv(p.tithi)} (until ${tm(p.tithiEnd)})`, `Nakshatram: ${pv(p.nak)} (until ${tm(p.nakEnd)})`, `Yogam: ${pv(p.yoga)} · Karanam: ${pv(p.karana)}`,
-    `Sunrise ${tm(p.sunrise)} · Sunset ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.map(pv).join(", ")}`] : []), "- Archana"] : [`🪔 ${p.vara[0]}, ${teDate(p.date)} - పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
+    `Sunrise ${tm(p.sunrise)} · Sunset ${tm(p.sunset)}`, ...(p.fest.length ? [`${p.fest.map(pv).join(", ")}`] : []), "- Archana"] : [`🪔 ${p.vara[0]}, ${teDate(p.date)} - పంచాంగం`, `శ్రీ ${p.samvatsara} నామ సంవత్సరం · ${p.ayana} · ${p.ritu} ఋతువు · ${p.masa} మాసం · ${p.paksha} పక్షం`,
     `తిథి: ${p.tithi} (${tm(p.tithiEnd)} వరకు)`, `నక్షత్రం: ${p.nak} (${tm(p.nakEnd)} వరకు)`, `యోగం: ${p.yoga} · కరణం: ${p.karana}`,
-    `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`✨ ${p.fest.join(", ")}`] : []), "- అర్చన"]).join("\n");
+    `సూర్యోదయం ${tm(p.sunrise)} · సూర్యాస్తమయం ${tm(p.sunset)}`, ...(p.fest.length ? [`${p.fest.join(", ")}`] : []), "- అర్చన"]).join("\n");
   shareText(L("నేటి పంచాంగం", "Today's Panchangam"), text, L("పంచాంగం కాపీ అయింది - ఎక్కడైనా పేస్ట్ చేయండి", "Panchangam copied - paste it anywhere"));
 }
 // Phone share sheet (text only: apps like WhatsApp put a title above the text, and our text already starts with one), else copy, else a box to copy from. True when it was shared or copied.
@@ -690,16 +711,16 @@ const APP_URL = "https://archanatelugu.github.io/archana/";
 async function shareApp() {
   const text = (S.lang === "en" ? ["🪔 Archana - Vaidika Pooja Margadarsi",
     "Step-by-step Telugu pooja guide, ashtottarams with count tracking, daily panchangam, sankalpam and a daily Gita sloka, all in one place.",
-    "Works offline and completely free.", `🔗 ${APP_URL}`]
+    "Works offline and completely free.", `${APP_URL}`]
     : ["🪔 అర్చన - వైదిక పూజా మార్గదర్శి",
     "దశలవారీ పూజా విధానం, అష్టోత్తరాలు, పంచాంగం, సంకల్పం, రోజుకో గీతా శ్లోకం - అన్నీ తెలుగులో, ఒకేచోట.",
-    "ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది & పూర్తిగా ఉచితం.", `🔗 ${APP_URL}`]).join("\n");
+    "ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది & పూర్తిగా ఉచితం.", `${APP_URL}`]).join("\n");
   if (await shareText(L("అర్చన", "Archana"), text, L("సందేశం కాపీ అయింది - వాట్సాప్‌లో పేస్ట్ చేయండి", "Message copied - paste it in WhatsApp"))) { S.shareHide = Date.now(); save(); if (R.v === "home") render({ keep: 1 }); }
 }
 // Home card: only after 3 days of pooja (the app has proven itself), never with the install card; ✕ or a share hides it for 60 days.
 function shareCard() {
   if (S.done.length < 3 || Date.now() - (+S.shareHide || 0) < 60 * 864e5) return "";
-  return `<div class="inst" id="share-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>${L("అర్చనను మీ వారికి పంపండి 🙏", "Share Archana with your family 🙏")}</b><small>${L("తెలుగులో పూజా మార్గదర్శి, ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది", "A Telugu pooja guide that works even offline")}</small></div>
+  return `<div class="inst" id="share-app"><span class="inst-logo" aria-hidden="true"></span><div class="inst-t"><b>${L("అర్చనను మీ వారికి పంపండి", "Share Archana with your family")}</b><small>${L("తెలుగులో పూజా మార్గదర్శి, ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది", "A Telugu pooja guide that works even offline")}</small></div>
     <button class="btn pri" data-a="shareapp">${L("ఇతరులకు పంపండి", "Share")}</button><button class="icbtn inst-x" data-a="sharehide" aria-label="${L("ఇప్పుడు వద్దు", "Not now")}">${I.close}</button></div>`;
 }
 // Ask the browser/phone for location (it shows its own permission prompt); only rough coordinates are kept, on this device.
@@ -709,12 +730,12 @@ function askLoc(quiet) {
   navigator.geolocation.getCurrentPosition(pos => {
     S.loc = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) }; save();
     const w = $("#locwhere"); if (w) w.textContent = locWhere();
-    if (R.v === "home") render({ keep: 1 }); quiet || toast(L("మీ ప్రాంతం ప్రకారం సూర్యోదయం 🙏", "Sunrise now follows your location 🙏"));
+    if (R.v === "home") render({ keep: 1 }); quiet || toast(L("మీ ప్రాంతం ప్రకారం సూర్యోదయం", "Sunrise now follows your location"));
   }, err => {
     if (err.code === 1) { S.loc = null; save(); if (R.v === "home") render({ keep: 1 }); }       // permission refused → back to Hyderabad
     const w = $("#locwhere"); if (w) w.textContent = locWhere();
     // once refused, the browser never asks again by itself: say where to allow it
-    quiet || toast(err.code === 1 ? L("ప్రాంతం అనుమతి నిలిపివేయబడింది. బ్రౌజర్ లేదా ఫోన్ సెట్టింగ్స్‌లో అర్చనకు ప్రాంతం అనుమతి ఇచ్చి (చిరునామా పక్కన 🔒), మళ్ళీ నొక్కండి. అప్పటివరకు హైదరాబాద్ సూర్యోదయం.", "Location is blocked for Archana. Allow it in your browser or phone settings (🔒 next to the address), then tap again. Until then, Hyderabad sunrise.") : L("ప్రాంతం దొరకలేదు - మళ్ళీ ప్రయత్నించండి", "Location not found - please try again"), err.code === 1 ? 7000 : 2300);
+    quiet || toast(err.code === 1 ? L("ప్రాంతం అనుమతి నిలిపివేయబడింది. బ్రౌజర్ లేదా ఫోన్ సెట్టింగ్స్‌లో అర్చనకు ప్రాంతం అనుమతి ఇచ్చి (చిరునామా పక్కన ఉన్న తాళం గుర్తు), మళ్ళీ నొక్కండి. అప్పటివరకు హైదరాబాద్ సూర్యోదయం.", "Location is blocked for Archana. Allow it in your browser or phone settings (the lock icon next to the address), then tap again. Until then, Hyderabad sunrise.") : L("ప్రాంతం దొరకలేదు - మళ్ళీ ప్రయత్నించండి", "Location not found - please try again"), err.code === 1 ? 7000 : 2300);
   },
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 6 * 36e5 });
 }
@@ -769,7 +790,7 @@ V.home = () => {
     </section>
     ${LSEP}
     <footer class="foot" id="shanti" aria-label="${L("శాంతి మంత్రం", "Shanti mantram")}"><p class="foot-v">${L("సర్వే జనాః సుఖినో భవంతు", "Sarve Janāḥ Sukhino Bhavantu")}</p><p>${L("లోకాః సమస్తాః సుఖినో భవంతు", "Lokāḥ Samastāḥ Sukhino Bhavantu")}</p><div class="contact" id="contact"><b>${L("మీ సూచనలు మాకు విలువైనవి", "Your suggestions matter to us")}</b><small>${L("కొత్త పూజ, స్తోత్రం, సవరణ లేదా ఏదైనా సమస్య - మాకు తెలియజేయండి", "A new pooja, stotram, correction or any problem - let us know")}</small>
-      <span class="contact-b"><a class="btn" href="${contactMail()}">✉️ ${L("రాయండి", "Write to us")}</a><button class="btn" data-a="shareapp">📤 ${L("ఇతరులకు పంపండి", "Share")}</button></span></div>
+      <span class="contact-b"><a class="btn" href="${contactMail()}">${I.mail} ${L("రాయండి", "Write to us")}</a><button class="btn" data-a="shareapp">${I.share} ${L("ఇతరులకు పంపండి", "Share")}</button></span></div>
     <span class="foot-brand">${L("అర్చన · వైదిక పూజా మార్గదర్శి", "Archana · Vedic Pooja Guide")}</span><span class="foot-ver">${L("వెర్షన్", "Version")} ${RELEASE.v}</span></footer>
   </main></div>`;
 };
@@ -793,7 +814,7 @@ V.prof = () => {
     <div class="sam">${SAMAGRI.map(x => `<button class="si${sam[x.key] ? " on" : ""}" data-a="sam" data-p="${esc(p.id)}" data-k="${x.key}" aria-pressed="${!!sam[x.key]}">${pic(SAM_IMG[x.key] || x.key)}<span>${esc(L(x.labelTe, SAM_EN[x.key] || x.labelTe))}</span></button>`).join("")}</div>
     </section>
     <section id="pooja-order" aria-label="${L("పూజా క్రమం", "Pooja Order")}"><div class="sh"><h2>${L("పూజా క్రమం", "Pooja Order")}</h2><button class="pill" data-a="cust" data-id="${esc(p.id)}">${I.edit} ${p.builtIn ? L("విభాగం జోడించు", "Add Section") : L("క్రమం మార్చు", "Change Order")}</button></div>
-    ${p.steps.length ? timeline(p) : `<p class="empty">${L("ఈ పూజలో విభాగాలు లేవు. పైన ✎ నొక్కి జోడించండి.", "This pooja has no sections yet. Tap ✎ above to add some.")}</p>`}</section>
+    ${p.steps.length ? timeline(p) : `<p class="empty">${L("ఈ పూజలో విభాగాలు లేవు. పైన సవరణ బటన్ నొక్కి జోడించండి.", "This pooja has no sections yet. Tap the edit button above to add some.")}</p>`}</section>
     <div style="height:60px"></div></main>`;
 };
 
@@ -836,7 +857,7 @@ V.done = () => {
   return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow${S.lang === "en" ? " iast" : ""}">${L("ఓం శాంతిః శాంతిః శాంతిః", "Oṃ Śāntiḥ Śāntiḥ Śāntiḥ")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} ${R.m === 1 ? "minute" : "minutes"} of devotion`)}` : ""}</p>
     ${week()}
-    <div class="cta fin-cta"><button class="btn pri block" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="btn block" data-a="shareapp">📤 ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
+    <div class="cta fin-cta"><button class="btn pri block" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="btn block" data-a="shareapp">${I.share} ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
 };
 
 V.cust = () => {
@@ -882,7 +903,7 @@ V.edit = () => {
 /* ================= Router ================= */
 let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
 // Today's Gita sloka: day 0 is 2026-12-05 and the 365 slokas run in a loop, so none repeats within a year.
-const GITA_T = [["ధైర్యం", "Courage", "🏹", "#D9480F"], ["కర్తవ్యం", "Duty", "🛞", "#B26A00"], ["శాంతి", "Peace", "🕊️", "#0B8A7D"], ["భక్తి", "Devotion", "🪷", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "🧘", "#6741D9"]];
+const GITA_T = [["ధైర్యం", "Courage", "bow", "#D9480F"], ["కర్తవ్యం", "Duty", "wheel", "#B26A00"], ["శాంతి", "Peace", "dove", "#0B8A7D"], ["భక్తి", "Devotion", "lotus", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "yogi", "#6741D9"]];
 function gitaToday() {
   const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
   const i = ((day % GITA.length) + GITA.length) % GITA.length, [ref, th, sloka, meaning] = GITA[i], [ch, v] = ref.split(".");
@@ -893,7 +914,7 @@ function gitaCard() {
   const g = gitaToday();
   return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2></div>
     <article class="gita" style="--gc:${g.th[3]}"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
-      <div class="gita-top"><span class="gita-tag"><i aria-hidden="true">${g.th[2]}</i>${L(g.th[0], g.th[1])}</span></div>
+      <div class="gita-top"><span class="gita-tag">${I[g.th[2]]}${L(g.th[0], g.th[1])}</span></div>
       <div class="gita-v"><small class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</small>${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
       <p class="gita-msg">${esc(g.meaning)}</p>
     </article></section>`;
@@ -928,7 +949,7 @@ function draw(o) {
   if (v === "home") maybeGuide();
   if (v === "rit" && !(S.seen || []).includes("book-hint")) {     // one-time: how to turn the book's pages
     S.seen = [...(S.seen || []), "book-hint"]; save();
-    setTimeout(() => toast(L("📖 పేజీ అంచును తాకి లేదా లాగి పేజీ తిప్పండి", "📖 Tap or drag the page edge to turn"), 4200), 600);
+    setTimeout(() => toast(L("పేజీ అంచును తాకి లేదా లాగి పేజీ తిప్పండి", "Tap or drag the page edge to turn"), 4200), 600);
   }
   motion(v);
   mpRender(); singIdx = -2; sing(true);
@@ -988,7 +1009,7 @@ function deityPick() { S.deityAsked = 1; save(); sheet(L("గర్భగుడ�
 function setDeity(k, img = "") {
   S.deity = k; S.deityImg = img; save();
   if (R.v === "home") render({ keep: 1 });
-  $("#sheet").close(); toast(`🙏 ${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
+  $("#sheet").close(); toast(`${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
 }
 function settingsBody() {
   return `<section class="sg"><h4 class="sg-h">${L("రూపం", "Look")}</h4><div class="sg-b">
@@ -1010,18 +1031,18 @@ function settingsBody() {
   ${gotraFields("")}
   <p class="lab">${L("ప్రాంతం", "Location")}</p>
   <p class="hint">${L("సూర్యోదయం, పంచాంగం, సంకల్పంలో ప్రదేశం దీని ప్రకారం:", "Sunrise, panchangam and the sankalpam place follow this:")} <b id="locwhere">${locWhere()}</b></p>
-  <button class="btn block" data-a="loc">📍 ${L("నా ప్రాంతం వాడండి", "Use my location")}</button>
+  <button class="btn block" data-a="loc">${I.pin} ${L("నా ప్రాంతం వాడండి", "Use my location")}</button>
   </div></section>
   <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
   <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
   </div></section>
   <section class="sg"><h4 class="sg-h">${L("యాప్", "App")}</h4><div class="sg-b">
-  ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">📲 ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
-  <a class="btn block" href="${contactMail()}" style="margin-top:12px">✉️ ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
-  <button class="btn block" data-a="shareapp" style="margin-top:12px">📤 ${L("అర్చనను ఇతరులకు పంపండి", "Share Archana with others")}</button>
-  <button class="btn block" data-a="guide" style="margin-top:12px">🧭 ${L("యాప్ మార్గదర్శి", "App guide")}</button>
-  <button class="btn block" data-a="tour" style="margin-top:12px">📖 ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
+  ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">${I.install} ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
+  <a class="btn block" href="${contactMail()}" style="margin-top:12px">${I.mail} ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
+  <button class="btn block" data-a="shareapp" style="margin-top:12px">${I.share} ${L("అర్చనను ఇతరులకు పంపండి", "Share Archana with others")}</button>
+  <button class="btn block" data-a="guide" style="margin-top:12px">${I.compass} ${L("యాప్ మార్గదర్శి", "App guide")}</button>
+  <button class="btn block" data-a="tour" style="margin-top:12px">${ii(I.book)} ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
   </div></section>
   <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
 }
@@ -1174,13 +1195,13 @@ function finish(pid) {
   go({ v: "done", p: pid, m }, true);
 }
 // Namarchana offering: a handful of flowers (marigold, jasmine, hibiscus, lotus) and akshatas drift down onto the name.
-const FLW = ["m", "j", "h", "p"];
+const FLW = ["m", "j", "h", "p", "e"];   // flowers offered (namarchana shower, heap, sanctum shower): marigold, jasmine, hibiscus, pink, and 🌸 (the user's addition)
 function petals(el) {
   if (RM) return;
   const r = el.getBoundingClientRect();
   for (let j = 0; j < 5; j++) {                     // 3 flowers + 2 akshatas, along the sides, fading out well above the name
     const p = document.createElement("i"), ak = j > 2, side = j % 2 ? .72 : .06;
-    p.className = "petal " + (ak ? "ak" : "fl-" + FLW[(Math.random() * 4) | 0]);
+    p.className = "petal " + (ak ? "ak" : "fl-" + FLW[(Math.random() * FLW.length) | 0]);
     p.style.cssText = `left:${r.left + r.width * (side + Math.random() * .22)}px;top:${r.top + 4}px;--s:${16 + Math.random() * 6 | 0}px;--x:${(Math.random() - .5) * 40 | 0}px;--y:${r.height * (.16 + Math.random() * .1) | 0}px;--r:${(Math.random() - .5) * 300 | 0}deg;--t:${1.3 + Math.random() * .4}s;--dl:${j * 60}ms`;
     document.body.appendChild(p);
     p.addEventListener("animationend", () => p.remove());
@@ -1191,7 +1212,7 @@ function heap(n, from = 0) {
   let out = "";
   for (let k = from; k < Math.min(n, 80); k++) {
     const a = Math.sin(k * 12.9898) * 43758.5453, rnd = a - Math.floor(a), row = Math.floor(k / 14), spread = 92 - row * 14;
-    out += `<i class="fl-${FLW[k % 4]}${k === n - 1 ? " new" : ""}" style="left:${(50 + (rnd - .5) * spread).toFixed(1)}%;bottom:${row * 9 + (rnd * 6 | 0)}px;--s:${20 + (rnd * 9 | 0)}px;--r:${(rnd * 360) | 0}deg"></i>`;
+    out += `<i class="fl-${FLW[k % FLW.length]}${k === n - 1 ? " new" : ""}" style="left:${(50 + (rnd - .5) * spread).toFixed(1)}%;bottom:${row * 9 + (rnd * 6 | 0)}px;--s:${20 + (rnd * 9 | 0)}px;--r:${(rnd * 360) | 0}deg"></i>`;
   }
   return out;
 }
@@ -1228,13 +1249,13 @@ const A = {
     const id = el.dataset.id, on = S.pinned.includes(id);
     S.pinned = on ? S.pinned.filter(x => x !== id) : [id, ...S.pinned]; save();
     const name = (prof(id) && pName(prof(id))) || L("ఈ పూజ", "This pooja");
-    render({ keep: 1 }); toast(on ? L(`${name} తన యథాస్థానానికి చేరింది`, `${name} is back in its usual place`) : L(`📌 ${name} ఇక ఎప్పుడూ మొదట కనిపిస్తుంది`, `📌 ${name} will now always show first`));
+    render({ keep: 1 }); toast(on ? L(`${name} తన యథాస్థానానికి చేరింది`, `${name} is back in its usual place`) : L(`${name} ఇక ఎప్పుడూ మొదట కనిపిస్తుంది`, `${name} will now always show first`));
   },
   shrine: el => {                                   // bell + a shower of flowers over the sanctum
     ring();
     if (RM) return;
     for (let i = 0; i < 16; i++) {
-      const p = document.createElement("i"); p.className = "spetal fl-" + FLW[i % 4];
+      const p = document.createElement("i"); p.className = "spetal fl-" + FLW[i % FLW.length];
       p.style.cssText = `left:${18 + Math.random() * 64}%;--s:${16 + Math.random() * 10 | 0}px;animation-delay:${Math.random() * .6}s;--dx:${(Math.random() - .5) * 60}px;--r:${Math.random() * 540}deg`;
       el.appendChild(p); setTimeout(() => p.remove(), 3400);
     }
@@ -1322,7 +1343,7 @@ const A = {
     el.classList.toggle("on", st[k]); el.setAttribute("aria-pressed", st[k]);
     const n = SAMAGRI.filter(x => st[x.key]).length, lab = el.closest(".sam").previousElementSibling.querySelector("small");
     lab.textContent = `${n}/${SAMAGRI.length} ${L("సిద్ధం", "ready")}`;
-    if (n === SAMAGRI.length) toast(L("సామగ్రి అంతా సిద్ధం 🙏 పూజ ప్రారంభించండి", "All items ready 🙏 begin the pooja"));
+    if (n === SAMAGRI.length) toast(L("సామగ్రి అంతా సిద్ధం - పూజ ప్రారంభించండి", "All items ready - begin the pooja"));
   },
   next: () => step(1), prev: () => step(-1), bell: () => ring(),
   song: el => playSong(el.dataset.id),
@@ -1526,7 +1547,7 @@ const tourIdx = () => { const tr = $("#tour-track"); return tr ? Math.round(tr.s
 function tourSync() {
   const i = tourIdx(), last = i >= TOUR.length - 1;
   document.querySelectorAll(".tour-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
-  const b = $("#tour-next"); if (b) { b.textContent = last ? L("ప్రారంభిద్దాం 🙏", "Let's begin 🙏") : L("తదుపరి", "Next"); b.dataset.a = last ? "tourdone" : "tournext"; }
+  const b = $("#tour-next"); if (b) { b.textContent = last ? L("ప్రారంభిద్దాం", "Let's begin") : L("తదుపరి", "Next"); b.dataset.a = last ? "tourdone" : "tournext"; }
 }
 // Lotus splash: the completion lotus blooms briefly while the app opens.
 // Splash deepam: the logo's diya (maroon bowl, gold rim, orange flame) lit in front of the lotus.
@@ -1587,7 +1608,7 @@ function guideGo(d) {
 function guideShow() {
   const o = $("#guide"); if (!o) return;
   const st = GUIDE[GD.i], el = $(st.sel), tip = o.querySelector(".gd-tip"), hole = o.querySelector(".gd-hole"), n = GUIDE.length - GD.skip.filter(Boolean).length, num = GD.i + 1 - GD.skip.slice(0, GD.i).filter(Boolean).length, last = GD.i === GUIDE.length - 1;
-  tip.innerHTML = `<small>${num} / ${n}</small><b>${L(...st.t)}</b><p>${L(...st.d)}</p><div class="gd-bar"><button class="gd-skip" data-g="end">${last ? "" : L("దాటవేయి", "Skip")}</button><span>${GD.i ? `<button class="pill" data-g="back">‹ ${L("వెనుకకు", "Back")}</button>` : ""}<button class="btn pri" data-g="next">${st.show ? L("చూపించు ›", "Show me ›") : last ? L("పూర్తి 🙏", "Done 🙏") : L("తదుపరి ›", "Next ›")}</button></span></div>`;
+  tip.innerHTML = `<small>${num} / ${n}</small><b>${L(...st.t)}</b><p>${L(...st.d)}</p><div class="gd-bar"><button class="gd-skip" data-g="end">${last ? "" : L("దాటవేయి", "Skip")}</button><span>${GD.i ? `<button class="pill" data-g="back">‹ ${L("వెనుకకు", "Back")}</button>` : ""}<button class="btn pri" data-g="next">${st.show ? L("చూపించు ›", "Show me ›") : last ? L("పూర్తి", "Done") : L("తదుపరి ›", "Next ›")}</button></span></div>`;
   if (GD.skip[GD.i] || (!el && st.opt)) return guideGo(GD.i && (GD.dir < 0 || GD.i === GUIDE.length - 1) ? -1 : 1);   // optional step whose card is not on screen today: skip it
   if (!el) { GD.place = null; hole.style.cssText = "opacity:0"; tip.style.top = "40%"; return; }
   const tall = el.offsetHeight > innerHeight * .3, r0 = el.getBoundingClientRect();   // tall ones go to the top so the note fits below
@@ -1630,7 +1651,7 @@ function guideSettings() {
   setTimeout(() => {
     const d = $("#sheet"), b = d && d.querySelector(".sh-b"); if (!b || !d.open) return;
     d.addEventListener("close", () => setTimeout(gdTop, 250), { once: true });   // guide over: back to the top of home
-    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">🧭 ${L("రూపం, పఠనం, సంకల్పం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam and backup: change them all here")}</div>`);
+    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">${I.compass} ${L("రూపం, పఠనం, సంకల్పం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam and backup: change them all here")}</div>`);
     const end = b.scrollHeight - b.clientHeight, t0 = performance.now(), dur = Math.min(16000, Math.max(7000, end * 7));
     let stop = false; const halt = () => { stop = true; b.querySelector(".gd-note")?.remove(); };
     b.addEventListener("touchstart", halt, { once: true, passive: true }); b.addEventListener("wheel", halt, { once: true, passive: true });
@@ -1638,7 +1659,7 @@ function guideSettings() {
       if (stop || !d.open) return;
       const k = Math.min(1, (now - t0) / dur); b.scrollTop = end * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);   // ease in and out
       if (k < 1) return requestAnimationFrame(tick);
-      setTimeout(() => { if (!stop && d.open) { d.close(); toast(L("మార్గదర్శి పూర్తి 🙏 అమరికలు ఎప్పుడైనా ⚙ నుండి", "Guide complete 🙏 Settings are always under ⚙")); } }, 1400);
+      setTimeout(() => { if (!stop && d.open) { d.close(); toast(L("మార్గదర్శి పూర్తి. అమరికలు ఎప్పుడైనా పైన కుడివైపు బటన్ నుండి", "Guide complete. Settings are always at the top right")); } }, 1400);
     };
     setTimeout(() => requestAnimationFrame(tick), 900);
   }, 450);
@@ -1713,9 +1734,9 @@ function nvDraw() {
       : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : L("చివరి నామం", "Last name")}</p>
          <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.voice ? L("వింటూ నామార్చన - ఆపడానికి ఎక్కడైనా తాకండి", "Listening - tap anywhere to pause") : NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
-      ${nvAudio() ? `<button class="pill nvf-auto${NVF.voice ? " on" : ""}" data-a="nvvoice" ${fin ? "disabled" : ""}>${NVF.voice ? L("⏸ ఆపు", "⏸ Pause") : L("🔊 వినండి", "🔊 Listen")}</button>` : ""}
-      <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? L("⏸ ఆపు", "⏸ Stop") : L("▶ స్వయంచాలకం", "▶ Auto")}</button>
-      <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">🐇</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">🐢</button></span></div>`;
+      ${nvAudio() ? `<button class="pill nvf-auto${NVF.voice ? " on" : ""}" data-a="nvvoice" ${fin ? "disabled" : ""}>${NVF.voice ? `${ii(I.pause)} ${L("ఆపు", "Pause")}` : `${I.speaker} ${L("వినండి", "Listen")}`}</button>` : ""}
+      <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? `${ii(I.pause)} ${L("ఆపు", "Stop")}` : `${ii(I.play)} ${L("స్వయంచాలకం", "Auto")}`}</button>
+      <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">${I.minus}</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">${ii(I.plus)}</button></span></div>`;
   fitNames();
 }
 // Moving between names updates just the number, name, next name, ring and heap (no full redraw), with a soft cross-fade.
@@ -1789,7 +1810,7 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });
-addEventListener("appinstalled", () => { INSTALL_EVT = null; toast(L("అర్చన మీ ఫోన్‌లో చేరింది 🙏 - హోమ్ స్క్రీన్ నుండి తెరవండి", "Archana is on your phone 🙏 - open it from the home screen"), 4000); if (R.v === "home") render({ keep: 1 }); });
+addEventListener("appinstalled", () => { INSTALL_EVT = null; toast(L("అర్చన మీ ఫోన్‌లో చేరింది - హోమ్ స్క్రీన్ నుండి తెరవండి", "Archana is on your phone - open it from the home screen"), 4000); if (R.v === "home") render({ keep: 1 }); });
 function installCard() {
   // "later" hides the card for 2 weeks only. No permanent flag on install: the browser stops offering install while the app is
   // installed, and offers it again after an uninstall — so the card follows the real state.
@@ -1801,11 +1822,11 @@ async function installApp() {
   if (INSTALL_EVT) { INSTALL_EVT.prompt(); const c = await INSTALL_EVT.userChoice.catch(() => ({})); INSTALL_EVT = null; if (c.outcome !== "accepted") toast(L("ఎప్పుడైనా అమరికల నుండి జోడించవచ్చు", "You can add it from Settings any time")); render({ keep: 1 }); return; }
   // iPhone / iPad: Safari has no install button for websites — show the two steps
   sheet(L("హోమ్ స్క్రీన్‌కు జోడించండి", "Add to Home Screen"), S.lang === "en" ? `<ol class="ios-steps">
-    <li>In <b>Safari</b>, tap the <span class="ios-ic">⬆︎</span> <b>Share</b> button at the bottom</li>
+    <li>In <b>Safari</b>, tap the <span class="ios-ic">${I.share}</span> <b>Share</b> button at the bottom</li>
     <li>Choose <b>"Add to Home Screen"</b> (<span class="ios-ic">＋</span>) in the list</li>
     <li>Tap <b>"Add"</b> at the top right - the Archana icon appears on your home screen</li></ol>
     <p class="hint">If this is open in Chrome or another browser, first open this link in Safari.</p>` : `<ol class="ios-steps">
-    <li><b>Safari</b>లో క్రింద ఉన్న <span class="ios-ic">⬆︎</span> <b>షేర్</b> బటన్ నొక్కండి</li>
+    <li><b>Safari</b>లో క్రింద ఉన్న <span class="ios-ic">${I.share}</span> <b>షేర్</b> బటన్ నొక్కండి</li>
     <li>జాబితాలో <b>"Add to Home Screen"</b> (<span class="ios-ic">＋</span>) ఎంచుకోండి</li>
     <li>కుడి పైన <b>"Add"</b> నొక్కండి - అర్చన ఐకాన్ మీ హోమ్ స్క్రీన్‌పై వస్తుంది</li></ol>
     <p class="hint">Chrome లేదా ఇతర బ్రౌజర్‌లో తెరిచి ఉంటే, ముందు ఈ లింక్‌ను Safariలో తెరవండి.</p>`);
