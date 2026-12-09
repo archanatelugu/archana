@@ -1046,7 +1046,7 @@ function settingsBody() {
   <button class="btn block" data-a="guide" style="margin-top:12px">${I.compass} ${L("యాప్ మార్గదర్శి", "App guide")}</button>
   <button class="btn block" data-a="tour" style="margin-top:12px">${ii(I.book)} ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
   </div></section>
-  <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}<br><small>${L("అనామక వినియోగ గణాంకాలు మాత్రమే, వ్యక్తిగత సమాచారం సేకరించబడదు", "Anonymous usage counts only, no personal data is collected")}</small></p>`;
+  <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
 }
 // Gotram & name inputs (settings and the tour's last card)
 const gotraFields = extra => `<label class="fld"><span>${L("గోత్రం", "Gotram")}</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="${L("ఉదా: భారద్వాజ", "e.g. Bharadwaja")}" maxlength="40"${extra && ' enterkeyhint="next"'}></label>
