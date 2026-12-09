@@ -2064,6 +2064,9 @@ const contactMail = () => `mailto:${CONTACT}?subject=${encodeURIComponent(L("అ
 const updBusy = () => R.v === "rit" || R.v === "edit" || (SONG && !AU.paused) || $("#sheet").open || $("#ask").open;
 function offerUpdate(w) {                         // show the banner when a new version is ready and the user isn't mid-pooja / mid-song
   if (w) UPD.worker = w;
+  // the user already tapped "Update now" a moment ago and an even newer release finished downloading after the switch: continue, don't ask again
+  const go = (sessionStorage.getItem("updGo") || "0:0").split(":").map(Number);   // [time of the tap, switches since]
+  if (UPD.worker && !updBusy() && Date.now() - go[0] < 3e5 && go[1] < 3) return applyUpdate(go);
   if (!UPD.worker || UPD.later || updBusy()) return;
   const b = $("#upd"); if (!b.hidden) return;
   b.hidden = false; requestAnimationFrame(() => b.classList.add("on"));
@@ -2083,9 +2086,11 @@ function staticLabels() {
 function hideUpdate() { const b = $("#upd"); b.classList.remove("on"); setTimeout(() => { b.hidden = true; }, 350); }
 // One tap = the newest release. A banner offered hours ago may hold an older download (v48 while v49 is already out):
 // fetch sw.js again first, let any newer download finish, then switch to whatever is waiting now.
-async function applyUpdate() {
+async function applyUpdate(cont) {
   if (!UPD.worker) return;
   UPD.asked = true; save();                       // user data lives in localStorage and is never touched by an update
+  // for 5 minutes (at most 3 switches), a newer download that finishes after this one is applied without asking again
+  try { sessionStorage.setItem("updGo", Array.isArray(cont) ? `${cont[0]}:${cont[1] + 1}` : `${Date.now()}:1`); } catch (e) {}
   $("#upd").classList.add("busy");
   const reg = UPD.reg, wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
   if (reg && navigator.onLine) {
@@ -2101,6 +2106,7 @@ function registerSW() {
     UPD.reg = reg;
     const track = w => w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offerUpdate(w); });
     if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+    track(reg.installing);                                    // a download already under way (it survives the reload after an update)
     reg.addEventListener("updatefound", () => track(reg.installing));
     const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
     document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });   // app brought back to the foreground
