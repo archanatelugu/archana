@@ -1402,7 +1402,7 @@ document.addEventListener("input", e => {
   const el = e.target, ds = el.dataset;
   if (ds.f) { const p = prof(R.p, 1); if (!p) return; p[ds.f] = el.value; setProf(p); }
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
-  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1200); } }
+  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); const w = $("[data-a=remdaily] small"); if (w) w.textContent = remWhen(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1200); } }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
@@ -1866,6 +1866,12 @@ const PUSH_URL = "https://archana-push.archana-push.workers.dev";   // empty = t
 const PUSH_KEY = "BNQW0_w4gg6-ArNQzRoFawzMyz45uUMX8MD3J4xPJoPxx5IpcO4YDTWW4vVpWu0EMzpCs4DiTQbIO4HeQanflu0";
 let remT = 0;
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+// "Every day at 6:00 AM" under the daily toggle (or what it does, while off)
+function remWhen() {
+  if (!S.rem.daily) return L("మీరు ఎంచుకున్న సమయానికి ప్రతిరోజూ గుర్తుచేస్తాం", "We remind you every day at a time you choose");
+  const [h, m] = S.rem.daily.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
+  return L(`ప్రతిరోజూ ${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}కి`, `Every day at ${t} ${h < 12 ? "AM" : "PM"}`);
+}
 function remSection() {
   const ios = isIOS() && !isStandalone(), off = !pushOK() || ios || Notification.permission === "denied";
   const note = ios ? L("ఐఫోన్‌లో: ముందుగా అర్చనను హోమ్ స్క్రీన్‌కు జోడించండి (షేర్ → Add to Home Screen), అక్కడి నుండి తెరవండి.", "On iPhone: first add Archana to the Home Screen (Share → Add to Home Screen) and open it from there.")
@@ -1874,9 +1880,9 @@ function remSection() {
   const tg = (a, on, b, sm, st = "") => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}${st}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
   return `<section class="sg"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
   ${note ? `<p class="hint">${note}</p>` : ""}
-  ${tg("remdaily", !!S.rem.daily, L("రోజువారీ పూజ", "Daily pooja"), L("ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి", "Every day at the time you choose"))}
-  ${S.rem.daily && !off ? `<label class="fld" style="margin-top:10px"><span>${L("సమయం", "Time")}</span><input type="time" id="remt" step="900" value="${S.rem.daily}"></label>` : ""}
-  ${tg("remfest", S.rem.fest, L("పండుగలు, ఏకాదశి, పౌర్ణమి", "Festivals, Ekadashi, Pournami"), L("ముందు రోజు సాయంత్రం 6 గంటలకు", "The evening before, at 6 PM"), ' style="margin-top:12px"')}
+  ${tg("remdaily", !!S.rem.daily, L("రోజువారీ పూజ రిమైండర్", "Daily pooja reminder"), remWhen())}
+  ${S.rem.daily && !off ? `<label class="fld" style="margin-top:10px"><span>${L("పూజ రిమైండర్ ఏ సమయానికి రావాలి?", "What time should the pooja reminder come?")}</span><input type="time" id="remt" step="900" value="${S.rem.daily}"></label>` : ""}
+  ${tg("remfest", S.rem.fest, L("పండుగ రిమైండర్", "Festival reminder"), L("పండుగలు, ఏకాదశి, పౌర్ణమి · ముందు రోజు సాయంత్రం 6 గంటలకు", "Festivals, Ekadashi, Pournami · at 6 PM the day before"), ' style="margin-top:14px"')}
   <p class="hint" style="margin-top:10px">${L("మీ పేరు, గోత్రం, ప్రాంతం ఎక్కడికీ పంపబడవు. పండుగ తేదీలు మీ ఫోన్‌లోనే లెక్కిస్తాం.", "Your name, gotram and location are never sent. Festival dates are worked out on your phone.")}</p>
   </div></section>`;
 }
