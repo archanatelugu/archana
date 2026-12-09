@@ -1005,7 +1005,7 @@ html{touch-action:pan-x pan-y}
 .rem-other input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;font-size:16px}   /* phones: the whole chip opens the phone's own time picker */
 .rem-pick{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--panel)}
 .rem-pick>span{font-size:12.5px;color:var(--ink3)}
-.rp-h{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-m,.rp-ap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rp-ap{grid-template-columns:1fr 1fr;margin:4px 0}
+.rp-h{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-m,.rp-ap{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-ap{grid-template-columns:1fr 1fr;margin:4px 0}
 .rem-pick [aria-pressed]{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
 .rem-pick [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .rem-next{grid-template-columns:auto 1fr;align-items:start;gap:10px;font-size:14px;line-height:1.5}

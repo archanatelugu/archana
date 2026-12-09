@@ -1411,10 +1411,10 @@ document.addEventListener("input", e => {
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
 });
-// Phone time picker: save on confirm ("change"), not on every wheel turn; reminders run every 15 min, so round to the nearest 15.
+// Phone time picker: save on confirm ("change"), not on every wheel turn; reminders run every 5 min, so round to the nearest 5.
 document.addEventListener("change", e => {
   if (e.target.id !== "remt" || !e.target.value) return;
-  const [h, m] = e.target.value.split(":").map(Number), t = Math.round((h * 60 + m) / 15) * 15 % 1440;
+  const [h, m] = e.target.value.split(":").map(Number), t = Math.round((h * 60 + m) / 5) * 5 % 1440;
   remPut(Math.floor(t / 60), t % 60);
 });
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
@@ -1883,13 +1883,13 @@ let REM_PICK = false;   // "Other time" picker open (not saved)
 // Phones and tablets: "Other time" opens the phone's own time picker (clock / wheel). Desktop: the in-app picker below,
 // because desktop browsers show a small dropdown there that can't be styled.
 const TOUCH = matchMedia("(pointer: coarse)").matches;
-// In-app time picker: hour 1-12, minutes in 15s, AM/PM. Native time pickers can't be styled and sit oddly on desktop.
+// In-app time picker: hour 1-12, minutes in 5s, AM/PM. Native time pickers can't be styled and sit oddly on desktop.
 function remPicker(d) {
   const [h, m] = d.split(":").map(Number), h12 = h % 12 || 12, pm = h >= 12;
   const b = (a, v, on, t, lab = "") => `<button data-a="${a}" data-v="${v}" aria-pressed="${on}"${lab && ` aria-label="${lab}"`}>${t}</button>`;
   return `<div class="rem-pick">
     <span>${L("గంట", "Hour")}</span><div class="rp-h">${Array.from({ length: 12 }, (_, i) => b("remh", i + 1, h12 === i + 1, i + 1)).join("")}</div>
-    <span>${L("నిమిషాలు", "Minutes")}</span><div class="rp-m">${[0, 15, 30, 45].map(x => b("remm", x, m === x, ":" + String(x).padStart(2, "0"))).join("")}</div>
+    <span>${L("నిమిషాలు", "Minutes")}</span><div class="rp-m">${Array.from({ length: 12 }, (_, i) => i * 5).map(x => b("remm", x, m === x, ":" + String(x).padStart(2, "0"))).join("")}</div>
     <div class="rp-ap">${b("remap", 0, !pm, "AM", L("ఉదయం", "AM"))}${b("remap", 1, pm, "PM", L("మధ్యాహ్నం తర్వాత", "PM"))}</div>
     <button class="btn pri block" data-a="remother">${L("సరే", "Done")} · ${remTime(d)}</button></div>`;
 }
@@ -1950,7 +1950,7 @@ async function remSync(hello) {
   if (!on) { if (sub) { await remPost("/unsub", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } return true; }
   sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
   let daily = null;
-  if (S.rem.daily) { const [h, m] = S.rem.daily.split(":").map(Number); daily = ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 15) * 15) % 1440 + 1440) % 1440; }
+  if (S.rem.daily) { const [h, m] = S.rem.daily.split(":").map(Number); daily = ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 5) * 5) % 1440 + 1440) % 1440; }
   const r = await remPost("/sub", { sub: sub.toJSON(), daily, alerts: S.rem.fest ? remAlerts().map(a => a.slice(0, 3)) : [],
     dailyMsg: [L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")],
     hello: hello && [L("అర్చన రిమైండర్లు ఆన్ అయ్యాయి", "Archana reminders are on"), L("సమయానికి మీకు గుర్తుచేస్తాం", "We will remind you on time")] });
