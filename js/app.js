@@ -93,7 +93,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", noVidhi: {}, pancho: {}, alt: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", rem: { daily: "", fest: false }, remSync: "", noVidhi: {}, pancho: {}, alt: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -102,6 +102,7 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
+  s.rem = { daily: /^\d\d:\d\d$/.test(s.rem && s.rem.daily) ? s.rem.daily : "", fest: !!(s.rem && s.rem.fest) };
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
@@ -1033,6 +1034,7 @@ function settingsBody() {
   <p class="hint">${L("సూర్యోదయం, పంచాంగం, సంకల్పంలో ప్రదేశం దీని ప్రకారం:", "Sunrise, panchangam and the sankalpam place follow this:")} <b id="locwhere">${locWhere()}</b></p>
   <button class="btn block" data-a="loc">${I.pin} ${L("నా ప్రాంతం వాడండి", "Use my location")}</button>
   </div></section>
+  ${PUSH_URL ? remSection() : ""}
   <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
   <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
@@ -1325,7 +1327,9 @@ const A = {
   pancho: el => { const id = el.dataset.id, v = +el.dataset.v; if (v) S.pancho[id] = v; else delete S.pancho[id]; if (S.session?.pid === id) S.session = null; save(); render({ keep: 1 }); },
   novidhi: el => { const id = el.dataset.id; if (S.noVidhi[id]) delete S.noVidhi[id]; else S.noVidhi[id] = 1; save(); render({ keep: 1 }); },
   ritaa: el => { RITT = !RITT; $("#step-header")?.classList.toggle("tools", RITT); el.setAttribute("aria-expanded", RITT); },
-  lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
+  remdaily: () => remSet("daily", S.rem.daily ? "" : "06:00"),
+  remfest: () => remSet("fest", !S.rem.fest),
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("పూజ, మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Pooja, mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;
@@ -1398,6 +1402,7 @@ document.addEventListener("input", e => {
   const el = e.target, ds = el.dataset;
   if (ds.f) { const p = prof(R.p, 1); if (!p) return; p[ds.f] = el.value; setProf(p); }
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
+  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1200); } }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
@@ -1853,6 +1858,68 @@ const ERRS = new Set();             // crashes: message + file:line only, once p
 const crash = (m, f, l) => { m = `${String(m || "error").slice(0, 80)} @ ${(f || "").split("/").pop()}:${l || 0}`; if (!ERRS.has(m) && ERRS.size < 5) { ERRS.add(m); track("error/" + m); } };
 addEventListener("error", e => crash(e.message, e.filename, e.lineno));
 addEventListener("unhandledrejection", e => crash(e.reason && (e.reason.message || e.reason), "promise", 0));
+/* ================= Reminders (push) ================= */
+// Daily pooja reminder + festival alerts, sent by our small Cloudflare worker (~/Downloads/archana-push).
+// The phone sends only: its push address, the reminder time (as UTC minute), and the alert texts it wrote itself.
+// Festival dates are worked out here from the panchangam, so no location, name or gotra ever leaves the phone.
+const PUSH_URL = "https://archana-push.archana-push.workers.dev";   // empty = the Reminders section stays hidden
+const PUSH_KEY = "BNQW0_w4gg6-ArNQzRoFawzMyz45uUMX8MD3J4xPJoPxx5IpcO4YDTWW4vVpWu0EMzpCs4DiTQbIO4HeQanflu0";
+let remT = 0;
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function remSection() {
+  const ios = isIOS() && !isStandalone(), off = !pushOK() || ios || Notification.permission === "denied";
+  const note = ios ? L("ఐఫోన్‌లో: ముందుగా అర్చనను హోమ్ స్క్రీన్‌కు జోడించండి (షేర్ → Add to Home Screen), అక్కడి నుండి తెరవండి.", "On iPhone: first add Archana to the Home Screen (Share → Add to Home Screen) and open it from there.")
+    : !pushOK() ? L("ఈ బ్రౌజర్‌లో రిమైండర్లు పని చేయవు.", "Reminders do not work in this browser.")
+    : Notification.permission === "denied" ? L("ఫోన్ అమరికలలో అర్చనకు నోటిఫికేషన్లు ఆపివేయబడ్డాయి. అక్కడ అనుమతించండి.", "Notifications for Archana are blocked in your phone settings. Allow them there.") : "";
+  const tg = (a, on, b, sm, st = "") => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}${st}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
+  return `<section class="sg"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
+  ${note ? `<p class="hint">${note}</p>` : ""}
+  ${tg("remdaily", !!S.rem.daily, L("రోజువారీ పూజ", "Daily pooja"), L("ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి", "Every day at the time you choose"))}
+  ${S.rem.daily && !off ? `<label class="fld" style="margin-top:10px"><span>${L("సమయం", "Time")}</span><input type="time" id="remt" step="900" value="${S.rem.daily}"></label>` : ""}
+  ${tg("remfest", S.rem.fest, L("పండుగలు, ఏకాదశి, పౌర్ణమి", "Festivals, Ekadashi, Pournami"), L("ముందు రోజు సాయంత్రం 6 గంటలకు", "The evening before, at 6 PM"), ' style="margin-top:12px"')}
+  <p class="hint" style="margin-top:10px">${L("మీ పేరు, గోత్రం, ప్రాంతం ఎక్కడికీ పంపబడవు. పండుగ తేదీలు మీ ఫోన్‌లోనే లెక్కిస్తాం.", "Your name, gotram and location are never sent. Festival dates are worked out on your phone.")}</p>
+  </div></section>`;
+}
+// Festival alerts for the next 45 days: the evening before (18:00 local), skipping the small monthly ones.
+function remAlerts() {
+  const out = [], now = Date.now();
+  for (let off = 1; off <= 45 && out.length < 60; off++) {
+    const p = panchDay(off), f = p && p.fest.filter(x => !/ప్రదోషం|సంకష్టహర|మాస శివరాత్రి|కార్తీక సోమవారం|సంక్రమణం$/.test(x));
+    if (!f || !f.length) continue;
+    const at = new Date(p.date); at.setDate(at.getDate() - 1); at.setHours(18, 0, 0, 0);
+    if (+at > now) out.push([+at, L(`రేపు ${f.join(" · ")}`, `Tomorrow: ${f.map(pv).join(" · ")}`).slice(0, 120), L("అర్చనలో పూజా విధానం సిద్ధంగా ఉంది", "Your pooja guide is ready in Archana")]);
+  }
+  return out;
+}
+const remPost = (path, body) => fetch(PUSH_URL + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+// Save the current reminder choice on the server (or forget this phone when both are off). Returns true when it worked.
+async function remSync(hello) {
+  const on = S.rem.daily || S.rem.fest;
+  if (on && Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") return false;   // first: iOS needs the tap
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!on) { if (sub) { await remPost("/unsub", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } return true; }
+  sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
+  let daily = null;
+  if (S.rem.daily) { const [h, m] = S.rem.daily.split(":").map(Number); daily = ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 15) * 15) % 1440 + 1440) % 1440; }
+  const r = await remPost("/sub", { sub: sub.toJSON(), daily, alerts: S.rem.fest ? remAlerts() : [],
+    dailyMsg: [L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")],
+    hello: hello && [L("అర్చన రిమైండర్లు ఆన్ అయ్యాయి", "Archana reminders are on"), L("సమయానికి మీకు గుర్తుచేస్తాం", "We will remind you on time")] });
+  if (r.ok) { S.remSync = dkey(); save(); }
+  return r.ok;
+}
+async function remSet(k, v) {
+  const was = { ...S.rem }; S.rem[k] = v; save(); sheet(L("అమరికలు", "Settings"), settingsBody());
+  const ok = await remSync(!!v).catch(() => false);
+  if (!ok) { S.rem = was; save(); sheet(L("అమరికలు", "Settings"), settingsBody()); toast(L("రిమైండర్ ఆన్ చేయలేకపోయాం - ఇంటర్నెట్, నోటిఫికేషన్ అనుమతి చూడండి", "Could not set the reminder - check the internet and notification permission"), 4200); }
+  else track(`remind/${k}-${v ? "on" : "off"}`);
+}
+// Once a day (and after a language or time change): refresh the festival list, time zone and message language.
+function remRefresh(force) {
+  if (!PUSH_URL || !pushOK() || !(S.rem.daily || S.rem.fest) || Notification.permission !== "granted" || (!force && S.remSync === dkey())) return;
+  remSync().catch(() => {});
+}
+addEventListener("load", () => setTimeout(remRefresh, 4000));
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });

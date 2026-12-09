@@ -22,6 +22,16 @@ self.addEventListener("message", e => { if (e.data === "SKIP_WAITING") self.skip
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
+// Reminders from the archana-push worker: the payload is {title, body}, already written by the phone in the user's language.
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || "అర్చన", { body: d.body || "", icon: "icons/icon-192.png", tag: d.title || "archana" }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.length ? ws[0].focus() : clients.openWindow("./")));
+});
+
 // Audio seeking sends Range requests; answer them from the cached file with a 206.
 async function ranged(req, res) {
   const buf = await res.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") || "");
