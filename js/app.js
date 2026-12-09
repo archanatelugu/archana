@@ -1699,7 +1699,7 @@ function tourDone() {
 /* ================= నామార్చన సహాయకం: full-screen, one name at a time ================= */
 const PACES = [0.5, 0.75, 1, 1.5, 2, 3, 4, 5], paceNow = () => Math.min(5, S.nvPace || 3);   // Auto: seconds per name
 const NVF = { key: null, list: [], title: "", auto: false, timer: null, voice: false };
-// Namarchana audio: each name voiced on its own (made with ~/Downloads/archana-tts), so the start of every name is known exactly.
+// Namarchana audio: each name voiced on its own (made with the archana-tts folder, next to this repo), so the start of every name is known exactly.
 // Listed here: section id → start second of each name. The file is audio/nama/<id>.m4a (~2 MB): not downloaded with the app,
 // the service worker keeps it after the first listen, so it plays offline from then on.
 const NV_AUDIO = {
@@ -1869,7 +1869,7 @@ const crash = (m, f, l) => { m = `${String(m || "error").slice(0, 80)} @ ${(f ||
 addEventListener("error", e => crash(e.message, e.filename, e.lineno));
 addEventListener("unhandledrejection", e => crash(e.reason && (e.reason.message || e.reason), "promise", 0));
 /* ================= Reminders (push) ================= */
-// Daily pooja reminder + festival alerts, sent by our small Cloudflare worker (~/Downloads/archana-push).
+// Daily pooja reminder + festival alerts, sent by our small Cloudflare worker (archana-push folder, next to this repo).
 // The phone sends only: its push address, the reminder time (as UTC minute), and the alert texts it wrote itself.
 // Festival dates are worked out here from the panchangam, so no location, name or gotra ever leaves the phone.
 const PUSH_URL = "https://archana-push.archana-push.workers.dev";   // empty = the Reminders section stays hidden
