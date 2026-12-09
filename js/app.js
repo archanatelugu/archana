@@ -102,7 +102,8 @@ function sanitize(x) {
   if (!THEMES[s.theme]) s.theme = "brahma";
   if (!FONTS[s.font]) s.font = "mandali";
   if (s.lang !== "en") s.lang = "te";
-  s.rem = { daily: /^\d\d:\d\d$/.test(s.rem && s.rem.daily) ? s.rem.daily : "", fest: !!(s.rem && s.rem.fest) };
+  const rd = s.rem && s.rem.daily, hm = /^\d\d:\d\d$/;   // daily: list of {t, k} reminders; a lone "HH:MM" is the old single reminder, kept for migrate()
+  s.rem = { daily: Array.isArray(rd) ? rd.filter(r => r && hm.test(r.t) && typeof r.k === "string").slice(0, 5).map(r => ({ t: r.t, k: r.k })) : hm.test(rd) ? rd : [], fest: !!(s.rem && s.rem.fest) };
   if (!APPEAR[x.appear]) s.appear = THEME_MODE[s.theme] || "light";   // saved before the Appearance setting: keep that look
   delete s.lyrT; delete s.sync; delete s.songs;
   for (const k of ["prof", "sec", "sam", "noVidhi", "pancho", "alt"]) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
@@ -2108,7 +2109,11 @@ function registerSW() {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.asked) location.reload(); });
 }
 function migrate() {                              // keep users' saved data valid across releases
-  if (typeof S.rem.daily === "string") { S.rem.daily = S.rem.daily ? [{ t: S.rem.daily, k: remDefault() }] : []; S.remSync = ""; save(); }   // one reminder → list of reminders, re-sent to the server
+  if (typeof S.rem.daily === "string") { S.rem.daily = [{ t: S.rem.daily, k: remDefault() }]; S.remSync = ""; save(); }
+  if (!(S.seen || []).includes("remask-again")) {   // one-time: .06/.07 lost daily reminders on restart, so offer the pooja-complete reminder again
+    if (!S.rem.daily.length) S.remAsk = 0;
+    S.seen = [...(S.seen || []), "remask-again"]; save();
+  }   // one reminder → list of reminders, re-sent to the server
   const ay = S.prof.ayyappa;                       // one-time: new అష్టోత్తర పఠనం step goes into a customised Ayyappa pooja too
   if (ay && !(S.seen || []).includes("ashtottara-pathanam")) {
     if (!ay.steps.includes("ashtottara-pathanam")) { const k = ay.steps.indexOf("ayyappa-dhyanam"); ay.steps.splice(k < 0 ? ay.steps.length : k, 0, "ashtottara-pathanam"); }
