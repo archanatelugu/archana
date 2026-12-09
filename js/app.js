@@ -1892,6 +1892,9 @@ function offerUpdate(w) {                         // show the banner when a new 
   if (!UPD.worker || UPD.later || updBusy()) return;
   const b = $("#upd"); if (!b.hidden) return;
   b.hidden = false; requestAnimationFrame(() => b.classList.add("on"));
+  // what's new: the waiting version's js/version.js is already in its offline cache; show its optional te / en message instead of the generic line
+  caches.keys().then(ks => { const k = ks.find(k => k.startsWith("archana-") && k !== "archana-" + RELEASE.v); return k && caches.open(k).then(c => c.match("./js/version.js")); })
+    .then(r => r && r.text()).then(t => { const m = t && new RegExp(`\\b${L("te", "en")}:\\s*"([^"]+)"`).exec(t); if (m) $("#upd .upd-t small").textContent = m[1]; }).catch(() => {});
 }
 // Labels baked into index.html (update banner, dialogs, player): set for the chosen language.
 function staticLabels() {

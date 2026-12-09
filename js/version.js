@@ -1,3 +1,4 @@
 // The one place to bump for a release: year.month.day.NN (NN = that day's release count, two digits).
 // The app shows it (footer, settings, contact mail) and sw.js names its offline cache after it, so a new value = phones update.
-const RELEASE = { v: "2026.12.09.01", note: "Anonymous usage counts (no personal data) and crash reports" };
+// note: internal changelog line, never shown. te / en (optional): a short message for the "new version ready" prompt; leave out for no message.
+const RELEASE = { v: "2026.12.09.02", note: "Update prompt can show an optional what's-new message (te / en)" };
