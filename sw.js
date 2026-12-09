@@ -22,15 +22,29 @@ self.addEventListener("message", e => { if (e.data === "SKIP_WAITING") self.skip
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
-// Reminders from the archana-push worker: the payload is {title, body}, already written by the phone in the user's language.
+// Reminders from the archana-push worker: {title, body, go?, img?, lang?}, texts already written by the phone in the user's language.
+// Android shows the picture (img), the lotus badge in the status bar, the two buttons and the bell-like vibration; iPhone shows title, body and icon.
+const PUSH_URL = "https://archana-push.archana-push.workers.dev";
+const BTN = { te: ["ప్రారంభించండి", "10 ని. తర్వాత"], en: ["Begin", "In 10 min"] };
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "అర్చన", { body: d.body || "", icon: "icons/icon-192.png", tag: d.go || d.title || "archana", data: { go: d.go } }));
+  const b = BTN[d.lang] || BTN.te;
+  e.waitUntil(self.registration.showNotification(d.title || "అర్చన", {
+    body: d.body || "", icon: "icons/icon-192.png", badge: "icons/badge.png", image: d.img || undefined,
+    vibrate: [180, 90, 180, 90, 420], tag: d.go || d.title || "archana", renotify: true,
+    actions: d.lang || d.go ? [{ action: "open", title: b[0] }, { action: "snooze", title: b[1] }] : [],   // the "reminders are on" hello has no buttons
+    data: d
+  }));
 });
-// A tap opens what the reminder is for (go = "p:<pooja>" / "s:<section>"): in the open app, or a fresh one via #go=.
+// A tap (or "Begin") opens what the reminder is for (go = "p:<pooja>" / "s:<section>"): in the open app, or a fresh one via #go=.
+// "In 10 min" asks the worker to send the same reminder once more, ~10 minutes later.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const go = e.notification.data && e.notification.data.go;
+  const d = e.notification.data || {}, go = d.go;
+  if (e.action === "snooze") return e.waitUntil(self.registration.pushManager.getSubscription().then(sub => sub && fetch(PUSH_URL + "/snooze", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ endpoint: sub.endpoint, title: d.title || "అర్చన", body: d.body || " ", go: go || null, img: d.img || null })
+  })).catch(() => {}));
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
     if (!ws.length) return clients.openWindow(go ? "./#go=" + encodeURIComponent(go) : "./");
     if (go) ws[0].postMessage({ go });

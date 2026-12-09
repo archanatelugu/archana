@@ -1934,6 +1934,13 @@ function remWhat(k) {
   if (s) { const n = secTitle(s).title; return [n, L("స్తోత్ర సమయం", "Time for stotram"), s.custom ? L("అర్చన తెరిచి పఠనం ప్రారంభించండి", "Open Archana and begin reading") : L(`${n} · తాకి చదవండి`, `${n} · tap to read`)]; }
   return ["", L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")];
 }
+// The picture an Android notification shows: the deity of that pooja / stotram (images/n/: wide crops made for notifications),
+// the lamp otherwise. A user's own uploaded picture stays on the phone.
+function remImg(k) {
+  const id = String(k).slice(2), p = k.startsWith("p:") && prof(id, 1), s = k.startsWith("s:") && sec(id);
+  const g = godOf(p ? lookOf(p)[0] : s ? artFor(s.id) : "");
+  return g && g !== "own" && GODS[g] ? `images/n/${g}.jpg` : "images/n/deepam.jpg";
+}
 // A tap on a reminder: open that pooja / stotram page (from sw.js, or the #go= link when the app was closed).
 function openGo(k) {
   const id = String(k).slice(2);
@@ -1999,8 +2006,8 @@ async function remSync(hello) {
   if (!on) { if (sub) { await remPost("/unsub", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } return true; }
   sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
   const utc = t => { const [h, m] = t.split(":").map(Number); return ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 5) * 5) % 1440 + 1440) % 1440; };
-  const dailies = S.rem.daily.map(r => [utc(r.t), ...remWhat(r.k).slice(1), remWhat(r.k)[0] ? r.k : null]);
-  const r = await remPost("/sub", { sub: sub.toJSON(), dailies, alerts: S.rem.fest ? remAlerts().map(a => a.slice(0, 3)) : [],
+  const dailies = S.rem.daily.map(r => [utc(r.t), ...remWhat(r.k).slice(1), remWhat(r.k)[0] ? r.k : null, remImg(r.k)]);
+  const r = await remPost("/sub", { sub: sub.toJSON(), lang: S.lang, dailies, alerts: S.rem.fest ? remAlerts().map(a => [...a.slice(0, 3), "images/n/deepam.jpg"]) : [],
     hello: hello && [L("అర్చన రిమైండర్లు ఆన్ అయ్యాయి", "Archana reminders are on"), L("సమయానికి మీకు గుర్తుచేస్తాం", "We will remind you on time")] });
   if (r.ok) { S.remSync = dkey(); save(); }
   return r.ok;
