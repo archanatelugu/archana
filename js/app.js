@@ -858,6 +858,7 @@ V.done = () => {
   return `<main class="fin" id="pooja-complete" aria-label="${L("పూజ సంపూర్ణం", "Pooja complete")}"><div><div class="sp-l">${LOTUS}${SP_DIYA}</div><p class="eyebrow${S.lang === "en" ? " iast" : ""}">${L("ఓం శాంతిః శాంతిః శాంతిః", "Oṃ Śāntiḥ Śāntiḥ Śāntiḥ")}</p><h1>${L("పూజ సంపూర్ణం", "Pooja Complete")}</h1>
     <p class="lead" style="margin:0 auto">${p ? esc(pName(p)) : ""}${R.m ? ` · ${L(`${R.m} నిమిషాల భక్తి సమర్పణ`, `${R.m} ${R.m === 1 ? "minute" : "minutes"} of devotion`)}` : ""}</p>
     ${week()}
+    ${R.rt ? remAskCard(R.rt) : ""}
     <div class="cta fin-cta"><button class="btn pri block" data-a="home">${L("ప్రధాన పేజీకి", "Back to home")}</button><button class="btn block" data-a="shareapp">${I.share} ${L("మీ వారికి పంపండి", "Share with family")}</button></div></div></main>`;
 };
 
@@ -1213,8 +1214,9 @@ function finish(pid) {
   if (!S.done.includes(t)) S.done.push(t);
   S.done = S.done.slice(-400);
   const m = S.session && S.session.pid === pid ? Math.max(1, Math.round((Date.now() - S.session.start) / 6e4)) : 0;
+  const rt = remOffer(pid, m ? S.session.start : Date.now());
   S.session = null; save(); ring(); track(`pooja/${pubId(pid)}/done`);
-  go({ v: "done", p: pid, m }, true);
+  go({ v: "done", p: pid, m, rt }, true);
 }
 // Namarchana offering: a handful of flowers (marigold, jasmine, hibiscus, lotus) and akshatas drift down onto the name.
 const FLW = ["m", "j", "h", "p", "e"];   // flowers offered (namarchana shower, heap, sanctum shower): marigold, jasmine, hibiscus, pink, and 🌸 (the user's addition)
@@ -1345,6 +1347,8 @@ const A = {
   novidhi: el => { const id = el.dataset.id; if (S.noVidhi[id]) delete S.noVidhi[id]; else S.noVidhi[id] = 1; save(); render({ keep: 1 }); },
   ritaa: el => { RITT = !RITT; $("#step-header")?.classList.toggle("tools", RITT); el.setAttribute("aria-expanded", RITT); },
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); setShow(); remRefresh(1); },
+  remask: () => remAsk(),
+  remaskno: () => { S.remAsk = 2; R = { ...R, rt: "" }; history.replaceState(R, ""); save(); $("#remask")?.remove(); },
   remadd: () => remSet(r => r.daily.push({ t: r.daily.length ? "18:00" : "06:00", k: remDefault() }), 1),
   remdel: el => remSet(r => r.daily.splice(+el.dataset.i, 1)),
   remfest: () => remSet(r => r.fest = !r.fest, !S.rem.fest),
@@ -1998,6 +2002,24 @@ async function remSet(fn, hello) {
   const ok = await remSync(!!hello).catch(() => false);
   if (!ok) { S.rem = was; save(); remDraw(); toast(L("రిమైండర్ ఆన్ చేయలేకపోయాం - ఇంటర్నెట్, నోటిఫికేషన్ అనుమతి చూడండి", "Could not set the reminder - check the internet and notification permission"), 4200); }
   else track(`remind/daily-${S.rem.daily.length}${S.rem.fest ? "-fest" : ""}`);
+  return ok;
+}
+// Pooja complete: offer a daily reminder for this pooja at the time it was begun (rounded to 5 min). Shown at most twice in all,
+// never once the user says "not now", already has a reminder for this pooja, or the phone can't get reminders.
+function remOffer(pid, at) {
+  if (!PUSH_URL || !pushOK() || (isIOS() && !isStandalone()) || Notification.permission === "denied" || (S.remAsk || 0) >= 2
+    || S.rem.daily.length >= REM_MAX || S.rem.daily.some(r => r.k === "p:" + pid) || !prof(pid, 1)) return "";
+  S.remAsk = (S.remAsk || 0) + 1;
+  const d = new Date(at), t = Math.round((d.getHours() * 60 + d.getMinutes()) / 5) * 5 % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+const remAskCard = t => `<div class="remask" id="remask">${I.bell}<span><b>${L(`రోజూ ${remTime(t)}కి గుర్తుచేయాలా?`, `Remind you every day at ${remTime(t)}?`)}</b><small>${L("ఈ పూజకు · రిమైండర్ తాకితే నేరుగా ఇక్కడికే", "For this pooja · the reminder opens it directly")}</small></span>
+  <div class="remask-b"><button class="btn pri" data-a="remask">${L("గుర్తుచేయండి", "Remind me")}</button><button class="btn" data-a="remaskno">${L("ఇప్పుడు వద్దు", "Not now")}</button></div></div>`;
+async function remAsk() {
+  const t = R.rt, k = "p:" + R.p;
+  if (!await remSet(r => r.daily.push({ t, k }), 1)) return;   // remSet already said what went wrong
+  R = { ...R, rt: "" }; history.replaceState(R, "");
+  $("#remask").outerHTML = `<p class="remask-ok">${I.check} ${L(`రోజూ ${remTime(t)}కి గుర్తుచేస్తాం · అమరికలు › రిమైండర్లులో మార్చుకోవచ్చు`, `Reminder set for ${remTime(t)} every day · change it in Settings › Reminders`)}</p>`;
 }
 // Once a day (and after a language or time change): refresh the festival list, time zone and message language.
 function remRefresh(force) {

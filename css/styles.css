@@ -344,6 +344,10 @@ button:disabled{opacity:.35;cursor:default}
 /* ---------- Overview ---------- */
 .cta{display:flex;gap:10px;margin:16px 0 4px}
 /* pooja complete: two equal buttons, one under the other, centred (was a full button beside a pill that stretched with its text on the left) */
+.remask{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;width:min(380px,100%);margin:22px auto 0;padding:14px 16px;border:1.5px solid var(--acc);border-radius:18px;background:var(--card);text-align:left}
+.remask>.ic{width:22px;height:22px;color:var(--acc);margin-top:2px}.remask>span{display:grid;gap:2px;line-height:1.45}.remask b{font-weight:600}.remask small{font-size:12.5px;color:var(--ink3)}
+.remask-b{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.remask-b .btn{flex:1}
+.remask-ok{display:flex;gap:8px;align-items:center;justify-content:center;width:min(380px,100%);margin:22px auto 0;font-size:14px;color:var(--ink2)}.remask-ok .ic{flex:none;width:18px;height:18px;color:var(--acc)}
 .fin-cta{flex-direction:column;align-items:stretch;width:min(340px,100%);margin:28px auto 0}
 .sam{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
 .si{position:relative;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px 6px;display:grid;justify-items:center;align-content:start;gap:4px;font-size:12.5px;line-height:1.35;color:var(--ink2);transition:.2s}
