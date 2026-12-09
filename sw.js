@@ -25,11 +25,17 @@ self.addEventListener("activate", e => e.waitUntil(
 // Reminders from the archana-push worker: the payload is {title, body}, already written by the phone in the user's language.
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "అర్చన", { body: d.body || "", icon: "icons/icon-192.png", tag: d.title || "archana" }));
+  e.waitUntil(self.registration.showNotification(d.title || "అర్చన", { body: d.body || "", icon: "icons/icon-192.png", tag: d.go || d.title || "archana", data: { go: d.go } }));
 });
+// A tap opens what the reminder is for (go = "p:<pooja>" / "s:<section>"): in the open app, or a fresh one via #go=.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => ws.length ? ws[0].focus() : clients.openWindow("./")));
+  const go = e.notification.data && e.notification.data.go;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    if (!ws.length) return clients.openWindow(go ? "./#go=" + encodeURIComponent(go) : "./");
+    if (go) ws[0].postMessage({ go });
+    return ws[0].focus();
+  }));
 });
 
 // Audio seeking sends Range requests; answer them from the cached file with a 206.

@@ -93,7 +93,7 @@ const GODS_EN = { venkateswara: "Sri Venkateswara", ganesha: "Ganapati", vinayak
 const godName = k => L(GODS[k], GODS_EN[k]);
 const FONTS_EN = { mandali: "Mandali", ramabhadra: "Ramabhadra", potti: "Potti Sreeramulu", krishna: "Sree Krishnadevaraya" };
 const deitySrc = () => S.deity === "own" ? S.deityImg : `images/${S.deity}.webp`;
-const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", rem: { daily: "", fest: false }, remSync: "", noVidhi: {}, pancho: {}, alt: {} };
+const DEF = { v: 10, lang: "te", theme: "brahma", font: "mandali", size: 21, asp: 1, gotra: "", nama: "", prof: {}, sec: {}, sam: {}, session: null, done: [], recent: [], rq: [], pinned: [], loc: null, locAsked: 0, deity: "venkateswara", deityImg: "", deityAsked: 0, appear: "auto", rem: { daily: [], fest: false }, remSync: "", noVidhi: {}, pancho: {}, alt: {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 function sanitize(x) {
   const s = { ...clone(DEF), ...x };
@@ -371,12 +371,12 @@ function blocks(s, bare, pancho) {               // bare: this pooja hides its p
       if (text.includes("{యజమాని}")) {               // full sankalpam with placeholders (see sankalpam-ayyappa)
         const who = S.gotra || S.nama
           ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రోద్భవస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
-          : `<button class="addme" data-a="settings">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
+          : `<button class="addme" data-a="settings" data-v="sank">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
         return `<div class="verse ${type}">${text.split(/^\{(పంచాంగం|యజమాని|స్థలం)\}$/m).map((x, k) => k % 2 ? (x === "పంచాంగం" ? pan : x === "స్థలం" ? `<span class="mine">${placeLine()}</span>` : who) : verseHtml(x.replace(/^\n+|\n+$/g, ""))).join("")}</div>`;
       }
       const me = S.gotra || S.nama
         ? `<span class="mine">శ్రీమతః ${esc(S.gotra || "______")} గోత్రస్య, ${esc(S.nama || "______")} నామధేయస్య, సకుటుంబస్య,</span>`
-        : `<button class="addme" data-a="settings">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
+        : `<button class="addme" data-a="settings" data-v="sank">${L("+ మీ గోత్రం, పేరు సంకల్పంలో చేర్చండి", "+ Add your gotram and name to the sankalpam")}</button>`;
       return `<div class="verse ${type}">${pan}${head ? verseHtml(p ? head.replace(/^పూర్వోక్త\s*/, "") : head) : ""}${me}${verseHtml(ln.join("\n"))}</div>`;
     }
     // Tiruppavai / Sattumurai: each pasuram its own verse; today's (by day of Dhanurmasam) is highlighted
@@ -966,9 +966,10 @@ function back() { if (depth > 0) history.back(); else go({ v: "home" }, true); }
 addEventListener("popstate", e => {
   const d = $("#sheet");
   if (sheetPop) { sheetPop = false; const f = afterPop; afterPop = null; f && f(); return; }
+  if (d.open && SET_PUSH) { SET_PUSH--; SET_PG = (history.state && history.state.pg) || ""; setShow(); return; }   // phone back on a settings page → the page before
   if (d.open) { d.close(); return; }
   depth = Math.max(0, depth - 1);
-  const { y = 0, ...r } = e.state || { v: "home" };   // back returns to where this page was left
+  const { y = 0, sheet, pg, ...r } = e.state || { v: "home" };   // back returns to where this page was left
   R = r; render(); scrollTo(0, y);
 });
 function nav(fn) { const d = $("#sheet"); if (d.open) { afterPop = fn; d.close(); } else fn(); }
@@ -982,7 +983,8 @@ function sheet(title, body, cls = "") {
 }
 $("#sheet").addEventListener("close", () => {
   setTimeout(maybeGuide, 400);
-  if (history.state && history.state.sheet) { sheetPop = true; history.back(); }
+  const n = 1 + SET_PUSH; SET_PG = ""; SET_PUSH = 0;   // a settings page added its own history entry: drop both
+  if (history.state && history.state.sheet) { sheetPop = true; history.go(-n); }
   else if (afterPop) { const f = afterPop; afterPop = null; f(); }
 });
 function ask({ t, m = "", input = null, ok = L("సరే", "OK"), danger = false }) {
@@ -1010,44 +1012,57 @@ function deityPick() { S.deityAsked = 1; save(); sheet(L("గర్భగుడ�
 function setDeity(k, img = "") {
   S.deity = k; S.deityImg = img; save();
   if (R.v === "home") render({ keep: 1 });
-  $("#sheet").close(); toast(`${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
+  if (SET_PG === "deity") A.setback(); else $("#sheet").close();
+  toast(`${k === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(k)} ${L("గర్భగుడిలో కొలువుదీరారు", "now graces your sanctum")}`);
 }
-function settingsBody() {
-  return `<section class="sg"><h4 class="sg-h">${L("రూపం", "Look")}</h4><div class="sg-b">
+// Settings: a short menu (each row shows its current choice) → one page per topic. Back (in-sheet or the phone's) returns to the menu.
+let SET_PG = "", SET_PUSH = 0;   // open page ("" = menu); how many history entries the open pages added
+const SET_PAGES = {
+  look: [I.sliders, ["రూపం", "Look"], () => `${thName(S.theme)} · ${L(APPEAR[S.appear][0], APPEAR[S.appear][1])} · ${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}`, () => `<div class="sg-b">
   <p class="lab">${L("వర్ణ శైలి", "Colour theme")}</p><div class="look">
     <div class="seg three">${Object.keys(THEMES).map(k => `<button class="opt th${S.theme === k ? " on" : ""}" data-a="theme" data-v="${k}" aria-pressed="${S.theme === k}"><span class="thimg" data-theme="${k}" data-mode="${modeOf()}">${pic(k, "", 1)}</span><b>${thName(k)}</b></button>`).join("")}</div>
     <div class="apseg" role="radiogroup" aria-label="${L("రూపం", "Appearance")}">${Object.keys(APPEAR).map(k => `<button class="${S.appear === k ? "on" : ""}" data-a="appear" data-v="${k}" role="radio" aria-checked="${S.appear === k}">${AP_ICON[k]}<b>${L(APPEAR[k][0], APPEAR[k][1])}</b></button>`).join("")}</div>
     <p class="aphint" aria-live="polite">${L(APPEAR[S.appear][2], APPEAR[S.appear][3])}</p></div>
-  <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="deitypick"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
+  <p class="lab">${L("గర్భగుడి దైవం", "Sanctum deity")}</p><button class="gcur" data-a="setpg" data-v="deity"><span class="gcur-n"><img src="${esc(godUrl(S.deity, 1))}" alt=""${S.deity === "own" ? ' class="own"' : ""}></span>
     <span class="gcur-t"><b>${S.deity === "own" ? L("మీ ఇష్టదైవం", "Your deity") : godName(S.deity)}</b><small>${L("మీ గర్భగుడిలో కొలువుదీరిన దైవం", "The deity in your sanctum")}</small></span><span class="gcur-c">${L("మార్చండి ›", "Change ›")}</span></button>
-  </div></section>
-  <section class="sg"><h4 class="sg-h">${L("పఠనం", "Reading")}</h4><div class="sg-b">
-  <p class="lab">${L("భాష", "Language")}</p><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>
+  </div>`],
+  read: [I.book, ["పఠనం", "Reading"], () => `${L(FONTS[S.font][0], FONTS_EN[S.font])} · ${L("అక్షర పరిమాణం", "text size")} ${S.size}`, () => `<div class="sg-b">
   <p class="lab">${L("పఠన లిపి", "Reading font")}</p><div class="seg">${Object.entries(FONTS).map(([k, [n, f]]) => `<button class="opt${S.font === k ? " on" : ""}" data-a="font" data-v="${k}" aria-pressed="${S.font === k}"><b style="font-family:${f};font-size:19px;font-weight:400">ఓం నమః శివాయ</b><small>${L(n, FONTS_EN[k])}</small></button>`).join("")}</div>
   <p class="lab">${L("అక్షర పరిమాణం", "Text size")}</p><div class="fsz" role="group" aria-label="${L("అక్షర పరిమాణం", "Text size")}"><button data-a="fsz" data-d="-1" aria-label="${L("చిన్నది", "Smaller")}" ${S.size <= 16 ? "disabled" : ""}><span style="font-size:15px">అ</span>−</button><output id="fsv" aria-live="polite">${S.size}</output><button data-a="fsz" data-d="1" aria-label="${L("పెద్దది", "Larger")}" ${S.size >= 34 ? "disabled" : ""}><span style="font-size:21px">అ</span>+</button></div>
   <p class="preview">శుక్లాంబరధరం విష్ణుం శశివర్ణం చతుర్భుజమ్ <b class="dd">।</b></p>
-  </div></section>
-  <section class="sg"><h4 class="sg-h">${L("సంకల్పం", "Sankalpam")}</h4><div class="sg-b">
+  </div>`],
+  sank: [I.edit, ["సంకల్పం", "Sankalpam"], () => [S.gotra, S.nama].filter(Boolean).join(" · ") || L("గోత్రం, పేరు, ప్రాంతం", "Gotram, name, location"), () => `<div class="sg-b">
   <p class="hint">${L("సంకల్పంలో మీ గోత్రం, పేరు స్వయంగా చేరుతాయి. ఈ వివరాలు మీ పరికరంలో మాత్రమే ఉంటాయి.", "Your gotram and name are added to the sankalpam automatically. They stay only on this device.")}</p>
   ${gotraFields("")}
   <p class="lab">${L("ప్రాంతం", "Location")}</p>
   <p class="hint">${L("సూర్యోదయం, పంచాంగం, సంకల్పంలో ప్రదేశం దీని ప్రకారం:", "Sunrise, panchangam and the sankalpam place follow this:")} <b id="locwhere">${locWhere()}</b></p>
   <button class="btn block" data-a="loc">${I.pin} ${L("నా ప్రాంతం వాడండి", "Use my location")}</button>
-  </div></section>
-  ${PUSH_URL ? remSection() : ""}
-  <section class="sg"><h4 class="sg-h">${L("మీ డేటా", "Your data")}</h4><div class="sg-b">
+  </div>`],
+  rem: [I.bell, ["రిమైండర్లు", "Reminders"], () => [S.rem.daily.length ? L(`రోజూ ${S.rem.daily.length}`, `${S.rem.daily.length} daily`) : "", S.rem.fest ? L("పండుగలు", "festivals") : ""].filter(Boolean).join(" · ") || L("ఆఫ్‌లో ఉన్నాయి", "Off"), () => remSection()],
+  deity: ["", ["గర్భగుడిలో మీ ఇష్టదైవం", "Your deity in the sanctum"], null, () => deityBody(), "look"],
+  data: [I.list, ["బ్యాకప్", "Backup & restore"], () => L("ఎగుమతి, దిగుమతి", "Export, import"), () => `<div class="sg-b">
   <p class="lab">${L("బ్యాకప్", "Backup")}</p><div class="seg"><button class="opt" data-a="export"><b>${L("ఎగుమతి", "Export")}</b><small>${L("మీ పూజలను ఫైల్‌గా దాచుకోండి", "Save your poojas as a file")}</small></button><button class="opt" data-a="import"><b>${L("దిగుమతి", "Import")}</b><small>${L("బ్యాకప్ ఫైల్ నుండి తిరిగి పొందండి", "Restore from a backup file")}</small></button></div>
   <div class="cta" style="margin-top:14px"><button class="btn warn block" data-a="wipe">${L("అన్ని మార్పులు తుడిచివేయి", "Erase all changes")}</button></div>
-  </div></section>
-  <section class="sg"><h4 class="sg-h">${L("యాప్", "App")}</h4><div class="sg-b">
+  </div>`],
+  help: [I.info, ["సహాయం", "Help"], () => L("మార్గదర్శి, పరిచయం, సూచనలు", "Guide, tour, suggestions"), () => `<div class="sg-b">
   ${canInstall() ? `<button class="btn block" data-a="install" style="margin-top:10px">${I.install} ${L("అర్చనను యాప్‌గా జోడించండి", "Add Archana as an app")}</button>` : ""}
   <a class="btn block" href="${contactMail()}" style="margin-top:12px">${I.mail} ${L("సూచనలు / కొత్త ఫీచర్ కోరండి", "Suggestions / request a feature")}</a>
-  <button class="btn block" data-a="shareapp" style="margin-top:12px">${I.share} ${L("అర్చనను ఇతరులకు పంపండి", "Share Archana with others")}</button>
   <button class="btn block" data-a="guide" style="margin-top:12px">${I.compass} ${L("యాప్ మార్గదర్శి", "App guide")}</button>
   <button class="btn block" data-a="tour" style="margin-top:12px">${ii(I.book)} ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
-  </div></section>
+  </div>`]
+};
+function settingsBody() {
+  const up = SET_PAGES[SET_PG] && SET_PAGES[SET_PG][4] || "";   // the page Back returns to
+  if (SET_PG) return `<button class="sg-back" data-a="setback">${I.back} ${up ? L(...SET_PAGES[up][1]) : L("అమరికలు", "Settings")}</button>${SET_PAGES[SET_PG][3]()}`;
+  const row = k => { const [ic, t, sum] = SET_PAGES[k]; return `<button class="srow" data-a="setpg" data-v="${k}">${ic}<span><b>${L(...t)}</b><small>${esc(sum())}</small></span>${I.next}</button>`; };
+  return `<div class="sg-b smenu"><button class="tgl" data-a="lang" role="switch" aria-checked="${S.lang === "en"}"><span class="tgl-t"><b>English</b><small>${L("బటన్లు, శీర్షికలు ఇంగ్లీషులో · మంత్రాలు, స్తోత్రాలు తెలుగులోనే", "Buttons and headings in English · slokas stay in Telugu")}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button></div>
+  <div class="sg-b smenu">${["look", "read", "sank", ...(PUSH_URL ? ["rem"] : [])].map(row).join("")}</div>
+  <div class="sg-b smenu">${["data", "help"].map(row).join("")}
+    <button class="srow" data-a="shareapp">${I.share}<span><b>${L("అర్చనను పంపండి", "Share Archana")}</b><small>${L("కుటుంబం, మిత్రులకు", "With family and friends")}</small></span></button></div>
   <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
 }
+const setTitle = () => SET_PG ? L(...SET_PAGES[SET_PG][1]) : L("అమరికలు", "Settings");
+function setShow() { sheet(setTitle(), settingsBody(), SET_PG === "deity" ? "gsheet" : ""); }
 // Gotram & name inputs (settings and the tour's last card)
 const gotraFields = extra => `<label class="fld"><span>${L("గోత్రం", "Gotram")}</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="${L("ఉదా: భారద్వాజ", "e.g. Bharadwaja")}" maxlength="40"${extra && ' enterkeyhint="next"'}></label>
   <label class="fld"><span>${L("పేరు", "Name")}</span><input type="text" data-s="nama" value="${esc(S.nama)}" placeholder="${L("ఉదా: రామకృష్ణ", "e.g. Ramakrishna")}" maxlength="60"${extra && ' enterkeyhint="done"'}></label>`;
@@ -1323,18 +1338,21 @@ const A = {
     for (const k in S.prof) S.prof[k].steps = S.prof[k].steps.filter(x => x !== id);
     save(); ED = null; back();
   },
-  settings: () => sheet(L("అమరికలు", "Settings"), settingsBody()),
+  settings: el => { SET_PG = (el && el.dataset && el.dataset.v) || ""; SET_PUSH = 0; setShow(); },
+  setpg: el => { SET_PG = el.dataset.v; SET_PUSH++; history.pushState({ ...R, sheet: 1, pg: SET_PG }, ""); setShow(); },
+  setback: () => { if (SET_PUSH) history.back(); else { SET_PG = SET_PAGES[SET_PG][4] || ""; setShow(); } },   // opened directly (no history entry): just show the parent
   pancho: el => { const id = el.dataset.id, v = +el.dataset.v; if (v) S.pancho[id] = v; else delete S.pancho[id]; if (S.session?.pid === id) S.session = null; save(); render({ keep: 1 }); },
   novidhi: el => { const id = el.dataset.id; if (S.noVidhi[id]) delete S.noVidhi[id]; else S.noVidhi[id] = 1; save(); render({ keep: 1 }); },
   ritaa: el => { RITT = !RITT; $("#step-header")?.classList.toggle("tools", RITT); el.setAttribute("aria-expanded", RITT); },
-  lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
-  remdaily: () => remSet("daily", S.rem.daily ? "" : "06:00"),
-  remfest: () => remSet("fest", !S.rem.fest),
-  remtime: el => { REM_PICK = false; S.rem.daily = el.dataset.v; save(); remDraw(); remRefresh(1); },
-  remother: () => { REM_PICK = !REM_PICK; remDraw(); },
-  remh: el => { const [h, m] = S.rem.daily.split(":").map(Number); remPut(+el.dataset.v % 12 + (h >= 12 ? 12 : 0), m); },
-  remm: el => { remPut(+S.rem.daily.split(":")[0], +el.dataset.v); },
-  remap: el => { const [h, m] = S.rem.daily.split(":").map(Number); remPut(h % 12 + (+el.dataset.v ? 12 : 0), m); },
+  lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); setShow(); remRefresh(1); },
+  remadd: () => remSet(r => r.daily.push({ t: r.daily.length ? "18:00" : "06:00", k: remDefault() }), 1),
+  remdel: el => remSet(r => r.daily.splice(+el.dataset.i, 1)),
+  remfest: () => remSet(r => r.fest = !r.fest, !S.rem.fest),
+  remtime: el => { REM_PICK = -1; S.rem.daily[+el.dataset.i].t = el.dataset.v; save(); remDraw(); remRefresh(1); },
+  remother: el => { REM_PICK = REM_PICK === +el.dataset.i ? -1 : +el.dataset.i; remDraw(); },
+  remh: el => { const i = +el.dataset.i, [h, m] = S.rem.daily[i].t.split(":").map(Number); remPut(i, +el.dataset.v % 12 + (h >= 12 ? 12 : 0), m); },
+  remm: el => { const i = +el.dataset.i; remPut(i, +S.rem.daily[i].t.split(":")[0], +el.dataset.v); },
+  remap: el => { const i = +el.dataset.i, [h, m] = S.rem.daily[i].t.split(":").map(Number); remPut(i, h % 12 + (+el.dataset.v ? 12 : 0), m); },
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("పూజ, మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Pooja, mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;
@@ -1344,14 +1362,14 @@ const A = {
   jump: el => nav(() => { const i = +el.dataset.i; if (i === R.i) return; const dir = i > R.i ? "f" : "b"; R = { ...R, i }; history.replaceState(R, ""); render({ dir }); }),
   goto: el => nav(() => { const id = prof(R.p).steps[+el.dataset.i]; document.getElementById("s-" + id)?.scrollIntoView({ behavior: RM ? "auto" : "smooth" }); }),
   xsheet: () => $("#sheet").close(),
-  theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  theme: el => { S.theme = el.dataset.v; save(); applyPrefs(); setShow(); },
   fsz: el => {                                        // settings text size: buttons, not a slider, so scrolling the sheet never changes it
     S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames();
     $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
   },
   alt: el => { S.alt[el.dataset.id] = +el.dataset.v; save(); render({ keep: 1 }); },
-  appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
-  font: el => { S.font = el.dataset.v; save(); applyPrefs(); sheet(L("అమరికలు", "Settings"), settingsBody()); },
+  appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); setShow(); },
+  font: el => { S.font = el.dataset.v; save(); applyPrefs(); setShow(); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
   sam: el => {
     const st = samState(el.dataset.p), k = el.dataset.k; st[k] = !st[k]; save(); buzz(8);
@@ -1380,7 +1398,6 @@ const A = {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(L("బ్యాకప్ డౌన్‌లోడ్ అయింది", "Backup downloaded"));
   },
   import: () => $("#imp").click(),
-  deitypick: () => nav(deityPick),
   deity: el => setDeity(el.dataset.v),
   deityup: () => $("#dimg").click(),
   async wipe() {
@@ -1413,9 +1430,11 @@ document.addEventListener("input", e => {
 });
 // Phone time picker: save on confirm ("change"), not on every wheel turn; reminders run every 5 min, so round to the nearest 5.
 document.addEventListener("change", e => {
-  if (e.target.id !== "remt" || !e.target.value) return;
-  const [h, m] = e.target.value.split(":").map(Number), t = Math.round((h * 60 + m) / 5) * 5 % 1440;
-  remPut(Math.floor(t / 60), t % 60);
+  const el = e.target, i = +el.dataset.i;
+  if (el.classList.contains("remk")) { S.rem.daily[i].k = el.value; save(); remDraw(); remRefresh(1); return; }   // what to remind about
+  if (!el.classList.contains("remt") || !el.value) return;
+  const [h, m] = el.value.split(":").map(Number), t = Math.round((h * 60 + m) / 5) * 5 % 1440;
+  remPut(i, Math.floor(t / 60), t % 60);
 });
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
 $("#dimg").addEventListener("change", async e => {
@@ -1666,23 +1685,16 @@ function guideEnd(keep) {
   o.classList.remove("on"); setTimeout(() => o.remove(), 300);
 }
 document.addEventListener("click", e => { const b = e.target.closest("#guide [data-g]"); if (!b) return; e.stopPropagation(); const g = b.dataset.g; g === "next" ? (GUIDE[GD.i].show ? guideSettings() : guideGo(1)) : g === "back" ? guideGo(-1) : guideEnd(); }, true);
-// last step: open Settings, glide through it with a pinned note, then close it (a touch stops the glide and leaves it open)
+// last step: open Settings (a short menu, nothing to scroll) with a note on top, then close it after a while (a touch leaves it open)
 function guideSettings() {
   guideEnd(true); A.settings();
   setTimeout(() => {
     const d = $("#sheet"), b = d && d.querySelector(".sh-b"); if (!b || !d.open) return;
     d.addEventListener("close", () => setTimeout(gdTop, 250), { once: true });   // guide over: back to the top of home
-    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">${I.compass} ${L("రూపం, పఠనం, సంకల్పం, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam and backup: change them all here")}</div>`);
-    const end = b.scrollHeight - b.clientHeight, t0 = performance.now(), dur = Math.min(16000, Math.max(7000, end * 7));
+    b.insertAdjacentHTML("afterbegin", `<div class="gd-note">${I.compass} ${L("రూపం, పఠనం, సంకల్పం, రిమైండర్లు, బ్యాకప్: అన్నీ ఇక్కడే మార్చుకోవచ్చు", "Look, reading, sankalpam, reminders and backup: change them all here")}</div>`);
     let stop = false; const halt = () => { stop = true; b.querySelector(".gd-note")?.remove(); };
-    b.addEventListener("touchstart", halt, { once: true, passive: true }); b.addEventListener("wheel", halt, { once: true, passive: true });
-    const tick = now => {
-      if (stop || !d.open) return;
-      const k = Math.min(1, (now - t0) / dur); b.scrollTop = end * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);   // ease in and out
-      if (k < 1) return requestAnimationFrame(tick);
-      setTimeout(() => { if (!stop && d.open) { d.close(); toast(L("మార్గదర్శి పూర్తి. అమరికలు ఎప్పుడైనా పైన కుడివైపు బటన్ నుండి", "Guide complete. Settings are always at the top right")); } }, 1400);
-    };
-    setTimeout(() => requestAnimationFrame(tick), 900);
+    b.addEventListener("pointerdown", halt, { once: true }); b.addEventListener("wheel", halt, { once: true, passive: true });
+    setTimeout(() => { if (!stop && d.open) { d.close(); toast(L("మార్గదర్శి పూర్తి. అమరికలు ఎప్పుడైనా పైన కుడివైపు బటన్ నుండి", "Guide complete. Settings are always at the top right")); } }, 5200);
   }, 450);
 }
 addEventListener("resize", () => $("#guide") && guideShow());
@@ -1878,32 +1890,62 @@ let remT = 0;
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 // Reminders in Settings: one card per reminder. The daily card holds its own time choice (quick times + any time),
 // the festival card shows the next alert it will send, so it is clear which time belongs to which reminder.
-const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"];
-let REM_PICK = false;   // "Other time" picker open (not saved)
+const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"], REM_MAX = 5;
+let REM_PICK = -1;   // which reminder's "Other time" picker is open (not saved)
 // Phones and tablets: "Other time" opens the phone's own time picker (clock / wheel). Desktop: the in-app picker below,
 // because desktop browsers show a small dropdown there that can't be styled.
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 // In-app time picker: hour 1-12, minutes in 5s, AM/PM. Native time pickers can't be styled and sit oddly on desktop.
-function remPicker(d) {
+function remPicker(d, i) {
   const [h, m] = d.split(":").map(Number), h12 = h % 12 || 12, pm = h >= 12;
-  const b = (a, v, on, t, lab = "") => `<button data-a="${a}" data-v="${v}" aria-pressed="${on}"${lab && ` aria-label="${lab}"`}>${t}</button>`;
+  const b = (a, v, on, t, lab = "") => `<button data-a="${a}" data-i="${i}" data-v="${v}" aria-pressed="${on}"${lab && ` aria-label="${lab}"`}>${t}</button>`;
   return `<div class="rem-pick">
-    <span>${L("గంట", "Hour")}</span><div class="rp-h">${Array.from({ length: 12 }, (_, i) => b("remh", i + 1, h12 === i + 1, i + 1)).join("")}</div>
-    <span>${L("నిమిషాలు", "Minutes")}</span><div class="rp-m">${Array.from({ length: 12 }, (_, i) => i * 5).map(x => b("remm", x, m === x, ":" + String(x).padStart(2, "0"))).join("")}</div>
+    <span>${L("గంట", "Hour")}</span><div class="rp-h">${Array.from({ length: 12 }, (_, j) => b("remh", j + 1, h12 === j + 1, j + 1)).join("")}</div>
+    <span>${L("నిమిషాలు", "Minutes")}</span><div class="rp-m">${Array.from({ length: 12 }, (_, j) => j * 5).map(x => b("remm", x, m === x, ":" + String(x).padStart(2, "0"))).join("")}</div>
     <div class="rp-ap">${b("remap", 0, !pm, "AM", L("ఉదయం", "AM"))}${b("remap", 1, pm, "PM", L("మధ్యాహ్నం తర్వాత", "PM"))}</div>
-    <button class="btn pri block" data-a="remother">${L("సరే", "Done")} · ${remTime(d)}</button></div>`;
+    <button class="btn pri block" data-a="remother" data-i="${i}">${L("సరే", "Done")} · ${remTime(d)}</button></div>`;
 }
 // Redraw only the Reminders section: redrawing the whole sheet would scroll it back to the top on every tap.
 function remDraw() { const e = $("#remsec"); if (e) e.outerHTML = remSection(); }
-// set the daily time from the picker parts; the server is updated once the taps settle
-function remPut(h, m) { S.rem.daily = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; save(); remDraw(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1500); }
+// set one reminder's time from the picker parts; the server is updated once the taps settle
+function remPut(i, h, m) { S.rem.daily[i].t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; save(); remDraw(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1500); }
 const remTime = v => { const [h, m] = v.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
   return L(`${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}`, `${t} ${h < 12 ? "AM" : "PM"}`); };
-const remWhen = () => S.rem.daily ? L(`ప్రతిరోజూ ${remTime(S.rem.daily)}కి`, `Every day at ${remTime(S.rem.daily)}`) : L("ఆఫ్‌లో ఉంది", "Off");
+// What a daily reminder is for: "p:<pooja id>" or "s:<section id>" (an ashtottaram or stotram). A tap on the notification opens it.
+const REM_GROUPS = ["ashtottara", "stotra-parayanam"];
+const remDefault = () => "p:" + (S.pinned.find(id => prof(id, 1)) || profiles(1)[0].id);
+// [name shown in the app, notification title, notification body]. Names the user typed (own poojas / sections) stay on the phone.
+function remWhat(k) {
+  const [t, id] = [k.slice(0, 1), k.slice(2)], p = t === "p" && prof(id, 1), s = t === "s" && sec(id);
+  if (p) { const n = pName(p); return [n, L("పూజ సమయం", "Time for pooja"), p.custom ? L("అర్చన తెరిచి మీ పూజ ప్రారంభించండి", "Open Archana and begin your pooja") : L(`${n} · తాకి ప్రారంభించండి`, `${n} · tap to begin`)]; }
+  if (s) { const n = secTitle(s).title; return [n, L("స్తోత్ర సమయం", "Time for stotram"), s.custom ? L("అర్చన తెరిచి పఠనం ప్రారంభించండి", "Open Archana and begin reading") : L(`${n} · తాకి చదవండి`, `${n} · tap to read`)]; }
+  return ["", L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")];
+}
+// A tap on a reminder: open that pooja / stotram page (from sw.js, or the #go= link when the app was closed).
+function openGo(k) {
+  const id = String(k).slice(2);
+  if (k.startsWith("p:") && prof(id, 1)) go({ v: "prof", p: id });
+  else if (k.startsWith("s:") && sec(id)) go({ v: "sec", id });
+}
 function remNext() {
   const a = remAlerts(1)[0]; if (!a) return "";
   const d = new Intl.DateTimeFormat(L("te-IN", "en-IN"), { weekday: "short", day: "numeric", month: "short" }).format(a[0]);
   return `${I.bell}<span>${L("తదుపరి", "Next")}: <b>${esc(a[3])}</b><br><small>${L(`రిమైండర్ ${d}, సాయంత్రం 6 గంటలకు`, `Reminder on ${d}, 6 PM`)}</small></span>`;
+}
+// One card per daily reminder: what it is for (pooja or stotram), its time, and a remove button.
+function remCard(r, i, off) {
+  const d = r.t, other = !REM_TIMES.includes(d), opt = (k, n) => `<option value="${k}"${k === r.k ? " selected" : ""}>${esc(n)}</option>`;
+  const opts = `<optgroup label="${L("పూజలు", "Poojas")}">${profiles(1).map(p => opt("p:" + p.id, pName(p))).join("")}</optgroup>`
+    + REM_GROUPS.map(g => `<optgroup label="${esc(grpT(g))}">${GROUP[g].subs.map(b => sec(b.id)).filter(Boolean).map(s => opt("s:" + s.id, secTitle(s).title)).join("")}</optgroup>`).join("");
+  return `<div class="remc on">
+    <div class="rem-h"><label class="rem-k"><small>${L("దేనికి గుర్తుచేయాలి?", "Remind me about")}</small><select class="remk" data-i="${i}"${off ? " disabled" : ""}>${remWhat(r.k)[0] ? "" : opt(r.k, L("ఏదైనా పూజ", "Any pooja"))}${opts}</select></label>
+      <button class="icbtn" data-a="remdel" data-i="${i}" aria-label="${L("ఈ రిమైండర్ తొలగించు", "Remove this reminder")}">${I.close}</button></div>
+    ${off ? "" : `<div class="rem-x"><span>${L("ఏ సమయానికి?", "At what time?")}</span>
+      <div class="rem-chips" role="group" aria-label="${L("రిమైండర్ సమయం", "Reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-i="${i}" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
+      ${TOUCH ? `<label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" class="remt" data-i="${i}" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label>`
+        : `<button class="rem-other${other ? " on" : ""}" data-a="remother" data-i="${i}" aria-expanded="${REM_PICK === i}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button>`}</div>
+      ${REM_PICK === i ? remPicker(d, i) : ""}</div>`}
+  </div>`;
 }
 function remSection() {
   const ios = isIOS() && !isStandalone(), off = !pushOK() || ios || Notification.permission === "denied";
@@ -1911,17 +1953,11 @@ function remSection() {
     : !pushOK() ? L("ఈ బ్రౌజర్‌లో రిమైండర్లు పని చేయవు.", "Reminders do not work in this browser.")
     : Notification.permission === "denied" ? L("ఫోన్ అమరికలలో అర్చనకు నోటిఫికేషన్లు ఆపివేయబడ్డాయి. అక్కడ అనుమతించండి.", "Notifications for Archana are blocked in your phone settings. Allow them there.") : "";
   const tg = (a, on, b, sm) => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
-  const d = S.rem.daily, other = d && !REM_TIMES.includes(d);
-  return `<section class="sg" id="remsec"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
+  const ds = S.rem.daily;
+  return `<section class="sg" id="remsec"><div class="sg-b">
   ${note ? `<p class="hint">${note}</p>` : ""}
-  <div class="remc${d ? " on" : ""}">
-    ${tg("remdaily", !!d, L("రోజువారీ పూజ", "Daily pooja"), remWhen())}
-    ${d && !off ? `<div class="rem-x"><span>${L("ఏ సమయానికి గుర్తుచేయాలి?", "Remind me at")}</span>
-      <div class="rem-chips" role="group" aria-label="${L("పూజ రిమైండర్ సమయం", "Pooja reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
-      ${TOUCH ? `<label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" id="remt" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label>`
-        : `<button class="rem-other${other ? " on" : ""}" data-a="remother" aria-expanded="${REM_PICK}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button>`}</div>
-      ${REM_PICK ? remPicker(d) : ""}</div>` : ""}
-  </div>
+  ${ds.map((r, i) => remCard(r, i, off)).join("")}
+  ${ds.length < REM_MAX && !off ? `<button class="rem-add" data-a="remadd">${I.plus}<span><b>${ds.length ? L("మరో రిమైండర్ జోడించు", "Add another reminder") : L("రోజువారీ పూజ రిమైండర్", "Daily pooja reminder")}</b><small>${ds.length ? L("ఉదాహరణకు సాయంత్రం పూజ లేదా స్తోత్రం", "For example an evening pooja or stotram") : L("పూజ లేదా స్తోత్రం, మీరు కోరిన సమయానికి", "A pooja or stotram, at the time you choose")}</small></span></button>` : ""}
   <div class="remc${S.rem.fest ? " on" : ""}">
     ${tg("remfest", S.rem.fest, L("పండుగ రోజులు", "Festival days"), L("పండుగలు, ఏకాదశి, పౌర్ణమి · ముందు రోజు సాయంత్రం 6 గంటలకు", "Festivals, Ekadashi, Pournami · 6 PM the day before"))}
     ${S.rem.fest && !off ? `<div class="rem-x rem-next">${remNext()}</div>` : ""}
@@ -1943,29 +1979,29 @@ function remAlerts(max = 60) {
 const remPost = (path, body) => fetch(PUSH_URL + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 // Save the current reminder choice on the server (or forget this phone when both are off). Returns true when it worked.
 async function remSync(hello) {
-  const on = S.rem.daily || S.rem.fest;
+  const on = S.rem.daily.length || S.rem.fest;
   if (on && Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") return false;   // first: iOS needs the tap
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!on) { if (sub) { await remPost("/unsub", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } return true; }
   sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
-  let daily = null;
-  if (S.rem.daily) { const [h, m] = S.rem.daily.split(":").map(Number); daily = ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 5) * 5) % 1440 + 1440) % 1440; }
-  const r = await remPost("/sub", { sub: sub.toJSON(), daily, alerts: S.rem.fest ? remAlerts().map(a => a.slice(0, 3)) : [],
-    dailyMsg: [L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")],
+  const utc = t => { const [h, m] = t.split(":").map(Number); return ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 5) * 5) % 1440 + 1440) % 1440; };
+  const dailies = S.rem.daily.map(r => [utc(r.t), ...remWhat(r.k).slice(1), remWhat(r.k)[0] ? r.k : null]);
+  const r = await remPost("/sub", { sub: sub.toJSON(), dailies, alerts: S.rem.fest ? remAlerts().map(a => a.slice(0, 3)) : [],
     hello: hello && [L("అర్చన రిమైండర్లు ఆన్ అయ్యాయి", "Archana reminders are on"), L("సమయానికి మీకు గుర్తుచేస్తాం", "We will remind you on time")] });
   if (r.ok) { S.remSync = dkey(); save(); }
   return r.ok;
 }
-async function remSet(k, v) {
-  const was = { ...S.rem }; S.rem[k] = v; REM_PICK = false; save(); remDraw();
-  const ok = await remSync(!!v).catch(() => false);
+// Add / remove a reminder or switch festival alerts: saved on the server first time, put back if that fails.
+async function remSet(fn, hello) {
+  const was = structuredClone(S.rem); fn(S.rem); REM_PICK = -1; save(); remDraw();
+  const ok = await remSync(!!hello).catch(() => false);
   if (!ok) { S.rem = was; save(); remDraw(); toast(L("రిమైండర్ ఆన్ చేయలేకపోయాం - ఇంటర్నెట్, నోటిఫికేషన్ అనుమతి చూడండి", "Could not set the reminder - check the internet and notification permission"), 4200); }
-  else track(`remind/${k}-${v ? "on" : "off"}`);
+  else track(`remind/daily-${S.rem.daily.length}${S.rem.fest ? "-fest" : ""}`);
 }
 // Once a day (and after a language or time change): refresh the festival list, time zone and message language.
 function remRefresh(force) {
-  if (!PUSH_URL || !pushOK() || !(S.rem.daily || S.rem.fest) || Notification.permission !== "granted" || (!force && S.remSync === dkey())) return;
+  if (!PUSH_URL || !pushOK() || !(S.rem.daily.length || S.rem.fest) || Notification.permission !== "granted" || (!force && S.remSync === dkey())) return;
   remSync().catch(() => {});
 }
 addEventListener("load", () => setTimeout(remRefresh, 4000));
@@ -2050,6 +2086,7 @@ function registerSW() {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.asked) location.reload(); });
 }
 function migrate() {                              // keep users' saved data valid across releases
+  if (typeof S.rem.daily === "string") { S.rem.daily = S.rem.daily ? [{ t: S.rem.daily, k: remDefault() }] : []; S.remSync = ""; save(); }   // one reminder → list of reminders, re-sent to the server
   const ay = S.prof.ayyappa;                       // one-time: new అష్టోత్తర పఠనం step goes into a customised Ayyappa pooja too
   if (ay && !(S.seen || []).includes("ashtottara-pathanam")) {
     if (!ay.steps.includes("ashtottara-pathanam")) { const k = ay.steps.indexOf("ayyappa-dhyanam"); ay.steps.splice(k < 0 ? ay.steps.length : k, 0, "ashtottara-pathanam"); }
@@ -2099,9 +2136,12 @@ migrate();
 /* ================= Boot ================= */
 applyPrefs();
 // A browser refresh keeps history.state: reopen the same page (pooja step, section, …) instead of jumping home.
-{ const st = history.state; if (st && V[st.v]) { R = { ...st }; delete R.sheet; if (R.v !== "home") depth = 1; } }
+{ const st = history.state; if (st && V[st.v]) { R = { ...st }; delete R.sheet; delete R.pg; if (R.v !== "home") depth = 1; } }
 history.replaceState(R, "");
 render();
+// opened from a reminder while the app was closed: ./#go=p:<pooja> → straight to that page (Back returns home)
+if (location.hash.startsWith("#go=")) { const k = decodeURIComponent(location.hash.slice(4)); history.replaceState(R, "", location.pathname + location.search); openGo(k); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => e.data && e.data.go && openGo(e.data.go));   // tapped while the app was open
 // header turns into a frosted bar once the page scrolls
 DARKQ.addEventListener("change", () => { if (S.appear === "auto") applyPrefs(); });
 addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scrollY > 8 && !$("#guide")), { passive: true });   // not while the tour scrolls the page
