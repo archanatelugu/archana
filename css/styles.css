@@ -571,10 +571,8 @@ button:disabled{opacity:.35;cursor:default}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-top:14px}
 .fld{display:grid;gap:6px;margin:12px 0}
 .fld>span{font-size:13px;color:var(--ink3)}
-input[type=text],input[type=search],input[type=time],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .2s}
+input[type=text],input[type=search],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .2s}
 input:focus,textarea:focus,select:focus{border-color:var(--gold)}
-input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:50px;font-weight:600;text-align:left}   /* reminder time: same field look (iOS centres it otherwise); light/dark comes from the theme's color-scheme */
-input[type=time]::-webkit-date-and-time-value{text-align:left}
 textarea{font-family:var(--f-read);min-height:150px;resize:vertical;line-height:1.75}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .rows{list-style:none}
@@ -1003,7 +1001,11 @@ html{touch-action:pan-x pan-y}
 .rem-chips{display:flex;flex-wrap:wrap;gap:8px}
 .rem-chips button,.rem-other{position:relative;min-height:40px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
 .rem-chips button[aria-pressed=true],.rem-other.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.rem-other{border-style:dashed;cursor:pointer}.rem-other.on{border-style:solid}
-.rem-other input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer}   /* the whole chip opens the phone's own time picker */
+.rem-other{border-style:dashed}.rem-other.on{border-style:solid}
+.rem-pick{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--panel)}
+.rem-pick>span{font-size:12.5px;color:var(--ink3)}
+.rp-h{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-m,.rp-ap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rp-ap{grid-template-columns:1fr 1fr;margin:4px 0}
+.rem-pick [aria-pressed]{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.rem-pick [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .rem-next{grid-template-columns:auto 1fr;align-items:start;gap:10px;font-size:14px;line-height:1.5}
 .rem-next .ic{width:20px;height:20px;color:var(--acc);margin-top:2px}.rem-next small{color:var(--ink3);font-size:12.5px}

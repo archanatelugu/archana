@@ -1330,8 +1330,11 @@ const A = {
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
   remdaily: () => remSet("daily", S.rem.daily ? "" : "06:00"),
   remfest: () => remSet("fest", !S.rem.fest),
-  rempick: el => { try { el.showPicker(); } catch (e) {} },   // desktop: open the picker from the chip; phones open it anyway
-  remtime: el => { S.rem.daily = el.dataset.v; save(); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
+  remtime: el => { REM_PICK = false; S.rem.daily = el.dataset.v; save(); remDraw(); remRefresh(1); },
+  remother: () => { REM_PICK = !REM_PICK; remDraw(); },
+  remh: el => { const [h, m] = S.rem.daily.split(":").map(Number); remPut(+el.dataset.v % 12 + (h >= 12 ? 12 : 0), m); },
+  remm: el => { remPut(+S.rem.daily.split(":")[0], +el.dataset.v); },
+  remap: el => { const [h, m] = S.rem.daily.split(":").map(Number); remPut(h % 12 + (+el.dataset.v ? 12 : 0), m); },
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("పూజ, మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Pooja, mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;
@@ -1404,7 +1407,6 @@ document.addEventListener("input", e => {
   const el = e.target, ds = el.dataset;
   if (ds.f) { const p = prof(R.p, 1); if (!p) return; p[ds.f] = el.value; setProf(p); }
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
-  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); clearTimeout(remT); remT = setTimeout(() => { sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); }, 900); } }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
@@ -1871,6 +1873,21 @@ const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && 
 // Reminders in Settings: one card per reminder. The daily card holds its own time choice (quick times + any time),
 // the festival card shows the next alert it will send, so it is clear which time belongs to which reminder.
 const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"];
+let REM_PICK = false;   // "Other time" picker open (not saved)
+// In-app time picker: hour 1-12, minutes in 15s, AM/PM. Native time pickers can't be styled and sit oddly on desktop.
+function remPicker(d) {
+  const [h, m] = d.split(":").map(Number), h12 = h % 12 || 12, pm = h >= 12;
+  const b = (a, v, on, t, lab = "") => `<button data-a="${a}" data-v="${v}" aria-pressed="${on}"${lab && ` aria-label="${lab}"`}>${t}</button>`;
+  return `<div class="rem-pick">
+    <span>${L("గంట", "Hour")}</span><div class="rp-h">${Array.from({ length: 12 }, (_, i) => b("remh", i + 1, h12 === i + 1, i + 1)).join("")}</div>
+    <span>${L("నిమిషాలు", "Minutes")}</span><div class="rp-m">${[0, 15, 30, 45].map(x => b("remm", x, m === x, ":" + String(x).padStart(2, "0"))).join("")}</div>
+    <div class="rp-ap">${b("remap", 0, !pm, "AM", L("ఉదయం", "AM"))}${b("remap", 1, pm, "PM", L("మధ్యాహ్నం తర్వాత", "PM"))}</div>
+    <button class="btn pri block" data-a="remother">${L("సరే", "Done")} · ${remTime(d)}</button></div>`;
+}
+// Redraw only the Reminders section: redrawing the whole sheet would scroll it back to the top on every tap.
+function remDraw() { const e = $("#remsec"); if (e) e.outerHTML = remSection(); }
+// set the daily time from the picker parts; the server is updated once the taps settle
+function remPut(h, m) { S.rem.daily = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; save(); remDraw(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1500); }
 const remTime = v => { const [h, m] = v.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
   return L(`${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}`, `${t} ${h < 12 ? "AM" : "PM"}`); };
 const remWhen = () => S.rem.daily ? L(`ప్రతిరోజూ ${remTime(S.rem.daily)}కి`, `Every day at ${remTime(S.rem.daily)}`) : L("ఆఫ్‌లో ఉంది", "Off");
@@ -1886,13 +1903,14 @@ function remSection() {
     : Notification.permission === "denied" ? L("ఫోన్ అమరికలలో అర్చనకు నోటిఫికేషన్లు ఆపివేయబడ్డాయి. అక్కడ అనుమతించండి.", "Notifications for Archana are blocked in your phone settings. Allow them there.") : "";
   const tg = (a, on, b, sm) => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
   const d = S.rem.daily, other = d && !REM_TIMES.includes(d);
-  return `<section class="sg"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
+  return `<section class="sg" id="remsec"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
   ${note ? `<p class="hint">${note}</p>` : ""}
   <div class="remc${d ? " on" : ""}">
     ${tg("remdaily", !!d, L("రోజువారీ పూజ", "Daily pooja"), remWhen())}
     ${d && !off ? `<div class="rem-x"><span>${L("ఏ సమయానికి గుర్తుచేయాలి?", "Remind me at")}</span>
       <div class="rem-chips" role="group" aria-label="${L("పూజ రిమైండర్ సమయం", "Pooja reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
-      <label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" id="remt" data-a="rempick" step="900" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label></div></div>` : ""}
+      <button class="rem-other${other ? " on" : ""}" data-a="remother" aria-expanded="${REM_PICK}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button></div>
+      ${REM_PICK ? remPicker(d) : ""}</div>` : ""}
   </div>
   <div class="remc${S.rem.fest ? " on" : ""}">
     ${tg("remfest", S.rem.fest, L("పండుగ రోజులు", "Festival days"), L("పండుగలు, ఏకాదశి, పౌర్ణమి · ముందు రోజు సాయంత్రం 6 గంటలకు", "Festivals, Ekadashi, Pournami · 6 PM the day before"))}
@@ -1930,9 +1948,9 @@ async function remSync(hello) {
   return r.ok;
 }
 async function remSet(k, v) {
-  const was = { ...S.rem }; S.rem[k] = v; save(); sheet(L("అమరికలు", "Settings"), settingsBody());
+  const was = { ...S.rem }; S.rem[k] = v; REM_PICK = false; save(); remDraw();
   const ok = await remSync(!!v).catch(() => false);
-  if (!ok) { S.rem = was; save(); sheet(L("అమరికలు", "Settings"), settingsBody()); toast(L("రిమైండర్ ఆన్ చేయలేకపోయాం - ఇంటర్నెట్, నోటిఫికేషన్ అనుమతి చూడండి", "Could not set the reminder - check the internet and notification permission"), 4200); }
+  if (!ok) { S.rem = was; save(); remDraw(); toast(L("రిమైండర్ ఆన్ చేయలేకపోయాం - ఇంటర్నెట్, నోటిఫికేషన్ అనుమతి చూడండి", "Could not set the reminder - check the internet and notification permission"), 4200); }
   else track(`remind/${k}-${v ? "on" : "off"}`);
 }
 // Once a day (and after a language or time change): refresh the festival list, time zone and message language.
