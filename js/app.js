@@ -1411,6 +1411,12 @@ document.addEventListener("input", e => {
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
 });
+// Phone time picker: save on confirm ("change"), not on every wheel turn; reminders run every 15 min, so round to the nearest 15.
+document.addEventListener("change", e => {
+  if (e.target.id !== "remt" || !e.target.value) return;
+  const [h, m] = e.target.value.split(":").map(Number), t = Math.round((h * 60 + m) / 15) * 15 % 1440;
+  remPut(Math.floor(t / 60), t % 60);
+});
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
 $("#dimg").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -1874,6 +1880,9 @@ const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && 
 // the festival card shows the next alert it will send, so it is clear which time belongs to which reminder.
 const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"];
 let REM_PICK = false;   // "Other time" picker open (not saved)
+// Phones and tablets: "Other time" opens the phone's own time picker (clock / wheel). Desktop: the in-app picker below,
+// because desktop browsers show a small dropdown there that can't be styled.
+const TOUCH = matchMedia("(pointer: coarse)").matches;
 // In-app time picker: hour 1-12, minutes in 15s, AM/PM. Native time pickers can't be styled and sit oddly on desktop.
 function remPicker(d) {
   const [h, m] = d.split(":").map(Number), h12 = h % 12 || 12, pm = h >= 12;
@@ -1909,7 +1918,8 @@ function remSection() {
     ${tg("remdaily", !!d, L("రోజువారీ పూజ", "Daily pooja"), remWhen())}
     ${d && !off ? `<div class="rem-x"><span>${L("ఏ సమయానికి గుర్తుచేయాలి?", "Remind me at")}</span>
       <div class="rem-chips" role="group" aria-label="${L("పూజ రిమైండర్ సమయం", "Pooja reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
-      <button class="rem-other${other ? " on" : ""}" data-a="remother" aria-expanded="${REM_PICK}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button></div>
+      ${TOUCH ? `<label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" id="remt" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label>`
+        : `<button class="rem-other${other ? " on" : ""}" data-a="remother" aria-expanded="${REM_PICK}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button>`}</div>
       ${REM_PICK ? remPicker(d) : ""}</div>` : ""}
   </div>
   <div class="remc${S.rem.fest ? " on" : ""}">
