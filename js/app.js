@@ -1353,7 +1353,7 @@ const A = {
   remadd: () => remSet(r => r.daily.push({ t: r.daily.length ? "18:00" : "06:00", k: remDefault() }), 1),
   remdel: el => remSet(r => r.daily.splice(+el.dataset.i, 1)),
   remfest: () => remSet(r => r.fest = !r.fest, !S.rem.fest),
-  remtime: el => { REM_PICK = -1; S.rem.daily[+el.dataset.i].t = el.dataset.v; save(); remDraw(); remRefresh(1); },
+  remtime: el => { REM_PICK = -1; S.rem.daily[+el.dataset.i].t = el.dataset.v; save(); remDraw(); remSave(); },
   remother: el => { REM_PICK = REM_PICK === +el.dataset.i ? -1 : +el.dataset.i; remDraw(); },
   remh: el => { const i = +el.dataset.i, [h, m] = S.rem.daily[i].t.split(":").map(Number); remPut(i, +el.dataset.v % 12 + (h >= 12 ? 12 : 0), m); },
   remm: el => { const i = +el.dataset.i; remPut(i, +S.rem.daily[i].t.split(":")[0], +el.dataset.v); },
@@ -1436,10 +1436,11 @@ document.addEventListener("input", e => {
 // Phone time picker: save on confirm ("change"), not on every wheel turn; reminders run every 5 min, so round to the nearest 5.
 document.addEventListener("change", e => {
   const el = e.target, i = +el.dataset.i;
-  if (el.classList.contains("remk")) { S.rem.daily[i].k = el.value; save(); remDraw(); remRefresh(1); return; }   // what to remind about
+  if (el.classList.contains("remk")) { S.rem.daily[i].k = el.value; save(); remDraw(); remSave(); return; }   // what to remind about
   if (!el.classList.contains("remt") || !el.value) return;
   const [h, m] = el.value.split(":").map(Number), t = Math.round((h * 60 + m) / 5) * 5 % 1440;
   remPut(i, Math.floor(t / 60), t % 60);
+  if (t < 240) toast(L(`${remTime(S.rem.daily[i].t)} - ఇది రాత్రి సమయం. మధ్యాహ్నం కావాలంటే PM ఎంచుకోండి`, `${remTime(S.rem.daily[i].t)} - that is at night. For the afternoon, choose PM`), 5000);
 });
 // Uploaded deity picture → centre-cropped 320px square JPEG kept in localStorage (~25 KB).
 $("#dimg").addEventListener("change", async e => {
@@ -1913,9 +1914,17 @@ function remPicker(d, i) {
 // Redraw only the Reminders section: redrawing the whole sheet would scroll it back to the top on every tap.
 function remDraw() { const e = $("#remsec"); if (e) e.outerHTML = remSection(); }
 // set one reminder's time from the picker parts; the server is updated once the taps settle
-function remPut(i, h, m) { S.rem.daily[i].t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; save(); remDraw(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1500); }
+function remPut(i, h, m) { S.rem.daily[i].t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; save(); remDraw(); clearTimeout(remT); remT = setTimeout(remSave, 1500); }
 const remTime = v => { const [h, m] = v.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
-  return L(`${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}`, `${t} ${h < 12 ? "AM" : "PM"}`); };
+  return L(`${h === 0 ? "అర్ధరాత్రి" : h < 4 ? "రాత్రి" : h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}`, `${t} ${h < 12 ? "AM" : "PM"}`); };   // 00:xx is midnight, never "morning"
+// "Next: today 12:10 PM" / "tomorrow": makes a wrong AM / PM obvious right away
+const remNextAt = v => { const [h, m] = v.split(":").map(Number), n = new Date(), today = h * 60 + m > n.getHours() * 60 + n.getMinutes();
+  return `${L("తదుపరి", "Next")}: ${today ? L("ఈరోజు", "today") : L("రేపు", "tomorrow")}, ${remTime(v)}`; };
+// A change to a reminder's time or pooja: send it now and say so if it didn't reach the server (it used to fail silently).
+async function remSave() {
+  if (!PUSH_URL || !pushOK()) return;
+  if (!await remSync().catch(() => false)) toast(L("రిమైండర్ మార్పు సేవ్ కాలేదు - ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి", "The reminder change was not saved - check the internet and try again"), 4200);
+}
 // What a daily reminder is for: "p:<pooja id>" or "s:<section id>" (an ashtottaram or stotram). A tap on the notification opens it.
 const REM_GROUPS = ["ashtottara", "stotra-parayanam"];
 const remDefault = () => "p:" + (S.pinned.find(id => prof(id, 1)) || profiles(1)[0].id);
@@ -1945,7 +1954,7 @@ function remCard(r, i, off) {
   return `<div class="remc on">
     <div class="rem-h"><label class="rem-k"><small>${L("దేనికి గుర్తుచేయాలి?", "Remind me about")}</small><select class="remk" data-i="${i}"${off ? " disabled" : ""}>${remWhat(r.k)[0] ? "" : opt(r.k, L("ఏదైనా పూజ", "Any pooja"))}${opts}</select></label>
       <button class="icbtn" data-a="remdel" data-i="${i}" aria-label="${L("ఈ రిమైండర్ తొలగించు", "Remove this reminder")}">${I.close}</button></div>
-    ${off ? "" : `<div class="rem-x"><span>${L("ఏ సమయానికి?", "At what time?")}</span>
+    ${off ? "" : `<div class="rem-x"><span>${L("ఏ సమయానికి?", "At what time?")} · <b class="rem-at">${remNextAt(d)}</b></span>
       <div class="rem-chips" role="group" aria-label="${L("రిమైండర్ సమయం", "Reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-i="${i}" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
       ${TOUCH ? `<label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" class="remt" data-i="${i}" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label>`
         : `<button class="rem-other${other ? " on" : ""}" data-a="remother" data-i="${i}" aria-expanded="${REM_PICK === i}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button>`}</div>
