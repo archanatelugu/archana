@@ -571,8 +571,10 @@ button:disabled{opacity:.35;cursor:default}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-top:14px}
 .fld{display:grid;gap:6px;margin:12px 0}
 .fld>span{font-size:13px;color:var(--ink3)}
-input[type=text],input[type=search],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .2s}
+input[type=text],input[type=search],input[type=time],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .2s}
 input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:50px;font-weight:600;text-align:left}   /* reminder time: same field look (iOS centres it otherwise); light/dark comes from the theme's color-scheme */
+input[type=time]::-webkit-date-and-time-value{text-align:left}
 textarea{font-family:var(--f-read);min-height:150px;resize:vertical;line-height:1.75}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .rows{list-style:none}
