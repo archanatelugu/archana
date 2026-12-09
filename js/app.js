@@ -1330,6 +1330,8 @@ const A = {
   lang: () => { S.lang = S.lang === "en" ? "te" : "en"; save(); applyPrefs(); render({ keep: 1 }); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
   remdaily: () => remSet("daily", S.rem.daily ? "" : "06:00"),
   remfest: () => remSet("fest", !S.rem.fest),
+  rempick: el => { try { el.showPicker(); } catch (e) {} },   // desktop: open the picker from the chip; phones open it anyway
+  remtime: el => { S.rem.daily = el.dataset.v; save(); sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); },
   search() { sheet(L("వెతకండి", "Search"), `<input type="search" class="q" id="q" data-s="q" placeholder="${L("పూజ, మంత్రం, స్తోత్రం లేదా దేవత పేరు…", "Pooja, mantra, stotram or deity name…")}" aria-label="${L("వెతకండి", "Search")}" autocomplete="off"><div id="res">${results("")}</div>`, "tall"); if (matchMedia("(hover:hover)").matches) setTimeout(() => $("#q")?.focus(), 80); },
   toc() {
     const p = prof(R.p); if (!p) return;
@@ -1402,7 +1404,7 @@ document.addEventListener("input", e => {
   const el = e.target, ds = el.dataset;
   if (ds.f) { const p = prof(R.p, 1); if (!p) return; p[ds.f] = el.value; setProf(p); }
   else if (ds.e && ED) { const i = +ds.i; if (ds.e === "t") ED.t = el.value; else if (ds.e === "tx") ED.b[i][1] = el.value; else if (ds.e === "ty") ED.b[i][0] = el.value; }
-  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); const w = $("[data-a=remdaily] small"); if (w) w.textContent = remWhen(); clearTimeout(remT); remT = setTimeout(() => remRefresh(1), 1200); } }
+  else if (el.id === "remt") { if (/^\d\d:\d\d$/.test(el.value)) { S.rem.daily = el.value; save(); clearTimeout(remT); remT = setTimeout(() => { sheet(L("అమరికలు", "Settings"), settingsBody()); remRefresh(1); }, 900); } }
   else if (el.id === "mps") { if (AU.duration) AU.currentTime = el.value / 1000 * AU.duration; }
   else if (ds.s === "q") $("#res").innerHTML = results(el.value);
   else if (ds.s) { S[ds.s] = el.value.trim(); save(); }
@@ -1866,34 +1868,47 @@ const PUSH_URL = "https://archana-push.archana-push.workers.dev";   // empty = t
 const PUSH_KEY = "BNQW0_w4gg6-ArNQzRoFawzMyz45uUMX8MD3J4xPJoPxx5IpcO4YDTWW4vVpWu0EMzpCs4DiTQbIO4HeQanflu0";
 let remT = 0;
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-// "Every day at 6:00 AM" under the daily toggle (or what it does, while off)
-function remWhen() {
-  if (!S.rem.daily) return L("మీరు ఎంచుకున్న సమయానికి ప్రతిరోజూ గుర్తుచేస్తాం", "We remind you every day at a time you choose");
-  const [h, m] = S.rem.daily.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
-  return L(`ప్రతిరోజూ ${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}కి`, `Every day at ${t} ${h < 12 ? "AM" : "PM"}`);
+// Reminders in Settings: one card per reminder. The daily card holds its own time choice (quick times + any time),
+// the festival card shows the next alert it will send, so it is clear which time belongs to which reminder.
+const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"];
+const remTime = v => { const [h, m] = v.split(":").map(Number), t = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
+  return L(`${h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 19 ? "సాయంత్రం" : "రాత్రి"} ${t}`, `${t} ${h < 12 ? "AM" : "PM"}`); };
+const remWhen = () => S.rem.daily ? L(`ప్రతిరోజూ ${remTime(S.rem.daily)}కి`, `Every day at ${remTime(S.rem.daily)}`) : L("ఆఫ్‌లో ఉంది", "Off");
+function remNext() {
+  const a = remAlerts(1)[0]; if (!a) return "";
+  const d = new Intl.DateTimeFormat(L("te-IN", "en-IN"), { weekday: "short", day: "numeric", month: "short" }).format(a[0]);
+  return `${I.bell}<span>${L("తదుపరి", "Next")}: <b>${esc(a[3])}</b><br><small>${L(`రిమైండర్ ${d}, సాయంత్రం 6 గంటలకు`, `Reminder on ${d}, 6 PM`)}</small></span>`;
 }
 function remSection() {
   const ios = isIOS() && !isStandalone(), off = !pushOK() || ios || Notification.permission === "denied";
   const note = ios ? L("ఐఫోన్‌లో: ముందుగా అర్చనను హోమ్ స్క్రీన్‌కు జోడించండి (షేర్ → Add to Home Screen), అక్కడి నుండి తెరవండి.", "On iPhone: first add Archana to the Home Screen (Share → Add to Home Screen) and open it from there.")
     : !pushOK() ? L("ఈ బ్రౌజర్‌లో రిమైండర్లు పని చేయవు.", "Reminders do not work in this browser.")
     : Notification.permission === "denied" ? L("ఫోన్ అమరికలలో అర్చనకు నోటిఫికేషన్లు ఆపివేయబడ్డాయి. అక్కడ అనుమతించండి.", "Notifications for Archana are blocked in your phone settings. Allow them there.") : "";
-  const tg = (a, on, b, sm, st = "") => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}${st}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
+  const tg = (a, on, b, sm) => `<button class="tgl" data-a="${a}" role="switch" aria-checked="${on}"${off ? " disabled" : ""}><span class="tgl-t"><b>${b}</b><small>${sm}</small></span><span class="tgl-s" aria-hidden="true"><i></i></span></button>`;
+  const d = S.rem.daily, other = d && !REM_TIMES.includes(d);
   return `<section class="sg"><h4 class="sg-h">${L("రిమైండర్లు", "Reminders")}</h4><div class="sg-b">
   ${note ? `<p class="hint">${note}</p>` : ""}
-  ${tg("remdaily", !!S.rem.daily, L("రోజువారీ పూజ రిమైండర్", "Daily pooja reminder"), remWhen())}
-  ${S.rem.daily && !off ? `<label class="fld" style="margin-top:10px"><span>${L("పూజ రిమైండర్ ఏ సమయానికి రావాలి?", "What time should the pooja reminder come?")}</span><input type="time" id="remt" step="900" value="${S.rem.daily}"></label>` : ""}
-  ${tg("remfest", S.rem.fest, L("పండుగ రిమైండర్", "Festival reminder"), L("పండుగలు, ఏకాదశి, పౌర్ణమి · ముందు రోజు సాయంత్రం 6 గంటలకు", "Festivals, Ekadashi, Pournami · at 6 PM the day before"), ' style="margin-top:14px"')}
-  <p class="hint" style="margin-top:10px">${L("మీ పేరు, గోత్రం, ప్రాంతం ఎక్కడికీ పంపబడవు. పండుగ తేదీలు మీ ఫోన్‌లోనే లెక్కిస్తాం.", "Your name, gotram and location are never sent. Festival dates are worked out on your phone.")}</p>
+  <div class="remc${d ? " on" : ""}">
+    ${tg("remdaily", !!d, L("రోజువారీ పూజ", "Daily pooja"), remWhen())}
+    ${d && !off ? `<div class="rem-x"><span>${L("ఏ సమయానికి గుర్తుచేయాలి?", "Remind me at")}</span>
+      <div class="rem-chips" role="group" aria-label="${L("పూజ రిమైండర్ సమయం", "Pooja reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
+      <label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" id="remt" data-a="rempick" step="900" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label></div></div>` : ""}
+  </div>
+  <div class="remc${S.rem.fest ? " on" : ""}">
+    ${tg("remfest", S.rem.fest, L("పండుగ రోజులు", "Festival days"), L("పండుగలు, ఏకాదశి, పౌర్ణమి · ముందు రోజు సాయంత్రం 6 గంటలకు", "Festivals, Ekadashi, Pournami · 6 PM the day before"))}
+    ${S.rem.fest && !off ? `<div class="rem-x rem-next">${remNext()}</div>` : ""}
+  </div>
+  <p class="hint">${L("మీ పేరు, గోత్రం, ప్రాంతం ఎక్కడికీ పంపబడవు. పండుగ తేదీలు మీ ఫోన్‌లోనే లెక్కిస్తాం.", "Your name, gotram and location are never sent. Festival dates are worked out on your phone.")}</p>
   </div></section>`;
 }
 // Festival alerts for the next 45 days: the evening before (18:00 local), skipping the small monthly ones.
-function remAlerts() {
+function remAlerts(max = 60) {
   const out = [], now = Date.now();
-  for (let off = 1; off <= 45 && out.length < 60; off++) {
+  for (let off = 1; off <= 45 && out.length < max; off++) {
     const p = panchDay(off), f = p && p.fest.filter(x => !/ప్రదోషం|సంకష్టహర|మాస శివరాత్రి|కార్తీక సోమవారం|సంక్రమణం$/.test(x));
     if (!f || !f.length) continue;
     const at = new Date(p.date); at.setDate(at.getDate() - 1); at.setHours(18, 0, 0, 0);
-    if (+at > now) out.push([+at, L(`రేపు ${f.join(" · ")}`, `Tomorrow: ${f.map(pv).join(" · ")}`).slice(0, 120), L("అర్చనలో పూజా విధానం సిద్ధంగా ఉంది", "Your pooja guide is ready in Archana")]);
+    if (+at > now) out.push([+at, L(`రేపు ${f.join(" · ")}`, `Tomorrow: ${f.map(pv).join(" · ")}`).slice(0, 120), L("అర్చనలో పూజా విధానం సిద్ధంగా ఉంది", "Your pooja guide is ready in Archana"), L(f.join(" · "), f.map(pv).join(" · "))]);
   }
   return out;
 }
@@ -1908,7 +1923,7 @@ async function remSync(hello) {
   sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: PUSH_KEY });
   let daily = null;
   if (S.rem.daily) { const [h, m] = S.rem.daily.split(":").map(Number); daily = ((Math.round((h * 60 + m + new Date().getTimezoneOffset()) / 15) * 15) % 1440 + 1440) % 1440; }
-  const r = await remPost("/sub", { sub: sub.toJSON(), daily, alerts: S.rem.fest ? remAlerts() : [],
+  const r = await remPost("/sub", { sub: sub.toJSON(), daily, alerts: S.rem.fest ? remAlerts().map(a => a.slice(0, 3)) : [],
     dailyMsg: [L("పూజ సమయం", "Time for pooja"), L("అర్చన తెరిచి ఈరోజు పూజ ప్రారంభించండి", "Open Archana and begin today's pooja")],
     hello: hello && [L("అర్చన రిమైండర్లు ఆన్ అయ్యాయి", "Archana reminders are on"), L("సమయానికి మీకు గుర్తుచేస్తాం", "We will remind you on time")] });
   if (r.ok) { S.remSync = dkey(); save(); }
