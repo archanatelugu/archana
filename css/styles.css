@@ -1013,12 +1013,11 @@ html{touch-action:pan-x pan-y}
 .rem-add{width:100%;display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1.5px dashed var(--acc);border-radius:16px;background:none;color:var(--ink);text-align:left}
 .rem-add .ic{flex:none;width:22px;height:22px;color:var(--acc)}.rem-add span{display:grid;gap:2px;line-height:1.4}.rem-add b{font-weight:600}.rem-add small{font-size:12.5px;color:var(--ink3)}
 .rem-x{display:grid;gap:10px;margin:0 14px;padding:12px 0 14px;border-top:1px dashed var(--line)}
-.rem-x>span{font-size:13px;color:var(--ink3)}.rem-x>span .rem-at{font-weight:600;color:var(--ink)}
-.rem-chips{display:flex;flex-wrap:wrap;gap:8px}
-.rem-chips button,.rem-other{position:relative;min-height:40px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
-.rem-chips button[aria-pressed=true],.rem-other.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.rem-other{border-style:dashed}.rem-other.on{border-style:solid}
-.rem-other input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;font-size:16px}   /* phones: the whole chip opens the phone's own time picker */
+.rem-x>span{font-size:13px;color:var(--ink3)}.rem-time{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rem-tbtn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;border-radius:14px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);cursor:pointer}
+.rem-tbtn b{font-size:20px;font-weight:600}.rem-tbtn .ic{width:18px;height:18px;color:var(--acc)}
+.rem-tbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;font-size:16px}
+.rem-time .rem-at{font-size:13px;color:var(--ink3)}
 .rem-pick{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--panel)}
 .rem-pick>span{font-size:12.5px;color:var(--ink3)}
 .rp-h{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-m,.rp-ap{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rp-ap{grid-template-columns:1fr 1fr;margin:4px 0}

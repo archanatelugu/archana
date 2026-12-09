@@ -1353,7 +1353,6 @@ const A = {
   remadd: () => remSet(r => r.daily.push({ t: r.daily.length ? "18:00" : "06:00", k: remDefault() }), 1),
   remdel: el => remSet(r => r.daily.splice(+el.dataset.i, 1)),
   remfest: () => remSet(r => r.fest = !r.fest, !S.rem.fest),
-  remtime: el => { REM_PICK = -1; S.rem.daily[+el.dataset.i].t = el.dataset.v; save(); remDraw(); remSave(); },
   remother: el => { REM_PICK = REM_PICK === +el.dataset.i ? -1 : +el.dataset.i; remDraw(); },
   remh: el => { const i = +el.dataset.i, [h, m] = S.rem.daily[i].t.split(":").map(Number); remPut(i, +el.dataset.v % 12 + (h >= 12 ? 12 : 0), m); },
   remm: el => { const i = +el.dataset.i; remPut(i, +S.rem.daily[i].t.split(":")[0], +el.dataset.v); },
@@ -1896,7 +1895,7 @@ let remT = 0;
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 // Reminders in Settings: one card per reminder. The daily card holds its own time choice (quick times + any time),
 // the festival card shows the next alert it will send, so it is clear which time belongs to which reminder.
-const REM_TIMES = ["05:00", "06:00", "07:00", "18:00"], REM_MAX = 5;
+const REM_MAX = 5;
 let REM_PICK = -1;   // which reminder's "Other time" picker is open (not saved)
 // Phones and tablets: "Other time" opens the phone's own time picker (clock / wheel). Desktop: the in-app picker below,
 // because desktop browsers show a small dropdown there that can't be styled.
@@ -1948,16 +1947,16 @@ function remNext() {
 }
 // One card per daily reminder: what it is for (pooja or stotram), its time, and a remove button.
 function remCard(r, i, off) {
-  const d = r.t, other = !REM_TIMES.includes(d), opt = (k, n) => `<option value="${k}"${k === r.k ? " selected" : ""}>${esc(n)}</option>`;
+  const d = r.t, opt = (k, n) => `<option value="${k}"${k === r.k ? " selected" : ""}>${esc(n)}</option>`;
   const opts = `<optgroup label="${L("పూజలు", "Poojas")}">${profiles(1).map(p => opt("p:" + p.id, pName(p))).join("")}</optgroup>`
     + REM_GROUPS.map(g => `<optgroup label="${esc(grpT(g))}">${GROUP[g].subs.map(b => sec(b.id)).filter(Boolean).map(s => opt("s:" + s.id, secTitle(s).title)).join("")}</optgroup>`).join("");
   return `<div class="remc on">
     <div class="rem-h"><label class="rem-k"><small>${L("దేనికి గుర్తుచేయాలి?", "Remind me about")}</small><select class="remk" data-i="${i}"${off ? " disabled" : ""}>${remWhat(r.k)[0] ? "" : opt(r.k, L("ఏదైనా పూజ", "Any pooja"))}${opts}</select></label>
       <button class="icbtn" data-a="remdel" data-i="${i}" aria-label="${L("ఈ రిమైండర్ తొలగించు", "Remove this reminder")}">${I.close}</button></div>
-    ${off ? "" : `<div class="rem-x"><span>${L("ఏ సమయానికి?", "At what time?")} · <b class="rem-at">${remNextAt(d)}</b></span>
-      <div class="rem-chips" role="group" aria-label="${L("రిమైండర్ సమయం", "Reminder time")}">${REM_TIMES.map(t => `<button data-a="remtime" data-i="${i}" data-v="${t}" aria-pressed="${d === t}">${remTime(t)}</button>`).join("")}
-      ${TOUCH ? `<label class="rem-other${other ? " on" : ""}"><span>${other ? remTime(d) : L("వేరే సమయం", "Other time")}</span><input type="time" class="remt" data-i="${i}" value="${d}" aria-label="${L("వేరే సమయం", "Other time")}"></label>`
-        : `<button class="rem-other${other ? " on" : ""}" data-a="remother" data-i="${i}" aria-expanded="${REM_PICK === i}" aria-pressed="${other}">${other ? remTime(d) : L("వేరే సమయం", "Other time")}</button>`}</div>
+    ${off ? "" : `<div class="rem-x"><span>${L("ఏ సమయానికి?", "At what time?")}</span>
+      <div class="rem-time">${TOUCH ? `<label class="rem-tbtn"><b>${remTime(d)}</b>${I.edit}<input type="time" class="remt" data-i="${i}" value="${d}" aria-label="${L("సమయం మార్చండి", "Change the time")}"></label>`
+        : `<button class="rem-tbtn" data-a="remother" data-i="${i}" aria-expanded="${REM_PICK === i}"><b>${remTime(d)}</b>${I.edit}</button>`}
+        <small class="rem-at">${remNextAt(d)}</small></div>
       ${REM_PICK === i ? remPicker(d, i) : ""}</div>`}
   </div>`;
 }
