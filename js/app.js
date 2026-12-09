@@ -1044,7 +1044,7 @@ function settingsBody() {
   <button class="btn block" data-a="guide" style="margin-top:12px">${I.compass} ${L("యాప్ మార్గదర్శి", "App guide")}</button>
   <button class="btn block" data-a="tour" style="margin-top:12px">${ii(I.book)} ${L("యాప్ పరిచయం చూడండి", "View the app tour")}</button>
   </div></section>
-  <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
+  <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}<br><small>${L("అనామక వినియోగ గణాంకాలు మాత్రమే, వ్యక్తిగత సమాచారం సేకరించబడదు", "Anonymous usage counts only, no personal data is collected")}</small></p>`;
 }
 // Gotram & name inputs (settings and the tour's last card)
 const gotraFields = extra => `<label class="fld"><span>${L("గోత్రం", "Gotram")}</span><input type="text" data-s="gotra" value="${esc(S.gotra)}" placeholder="${L("ఉదా: భారద్వాజ", "e.g. Bharadwaja")}" maxlength="40"${extra && ' enterkeyhint="next"'}></label>
@@ -1196,7 +1196,7 @@ function finish(pid) {
   if (!S.done.includes(t)) S.done.push(t);
   S.done = S.done.slice(-400);
   const m = S.session && S.session.pid === pid ? Math.max(1, Math.round((Date.now() - S.session.start) / 6e4)) : 0;
-  S.session = null; save(); ring();
+  S.session = null; save(); ring(); track(`pooja/${pubId(pid)}/done`);
   go({ v: "done", p: pid, m }, true);
 }
 // Namarchana offering: a handful of flowers (marigold, jasmine, hibiscus, lotus) and akshatas drift down onto the name.
@@ -1272,14 +1272,14 @@ const A = {
   loc: () => askLoc(),
   back, home: () => go({ v: "home" }),
   prof: el => nav(() => go({ v: "prof", p: el.dataset.id })),
-  start: el => nav(() => { const pid = el.dataset.id, i = +(el.dataset.i || 0); if (!S.session || S.session.pid !== pid) S.session = { pid, i, start: Date.now() }; go({ v: "rit", p: pid, i }); }),
+  start: el => nav(() => { const pid = el.dataset.id, i = +(el.dataset.i || 0); if (!S.session || S.session.pid !== pid) { S.session = { pid, i, start: Date.now() }; track(`pooja/${pubId(pid)}/start`); } go({ v: "rit", p: pid, i }); }),
   resume: () => go({ v: "rit", p: S.session.pid, i: S.session.i }),
-  read: el => { const id = el.dataset.id; go({ v: "read", p: id }); setTimeout(() => { if (R.v === "read" && R.p === id && !AS) startAS(); }, 3000); },   // Read Along: auto-scroll begins after 3 s
+  read: el => { const id = el.dataset.id; track(`read/${pubId(id)}`); go({ v: "read", p: id }); setTimeout(() => { if (R.v === "read" && R.p === id && !AS) startAS(); }, 3000); },   // Read Along: auto-scroll begins after 3 s
   rq: el => { const q = $("#q"); q.value = el.dataset.q; $("#res").innerHTML = results(q.value); },
   rqclear: () => { S.rq = []; save(); $("#res").innerHTML = results(""); },
   sec: el => { const q = $("#sheet").open && $("#q")?.value.trim();   // a search that led somewhere is kept (read before the sheet closes)
     if (q) S.rq = [q, ...S.rq.filter(x => x !== q)].slice(0, 4);
-    nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); go({ v: "sec", id }); }); },
+    nav(() => { const id = el.dataset.id; S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); track(`sec/${pubId(id)}`); go({ v: "sec", id }); }); },
   edit: el => { ED = null; go({ v: "edit", id: el.dataset.id }); },
   cust: el => go({ v: "cust", p: el.dataset.id }),
   async newprof() {
@@ -1717,6 +1717,7 @@ function nvVoice(on) {
   if (NVF.voice) {
     clearInterval(NVF.timer); NVF.auto = false; NVF.sloka = ""; if (SONG) stopSong();
     const src = `audio/nama/${id}.m4a`, at = ts[NVPOS[NVF.key] || 0];
+    track(`audio/${pubId(id)}`);
     const go = () => { NAU.currentTime = at; NAU.play().catch(() => {}); };
     if (!NAU.src.endsWith(src)) { NAU.src = src; NAU.addEventListener("loadedmetadata", go, { once: true }); NAU.load(); } else go();
   } else NAU.pause();
@@ -1837,6 +1838,21 @@ document.addEventListener("pointerdown", e => {
 /* ================= Install as an app (Android/desktop prompt, iPhone instructions) ================= */
 let INSTALL_EVT = null;
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+// Anonymous usage counts (GoatCounter: no cookies, no IP kept, no user id). Only fixed paths go out, never anything the user typed,
+// their names, gotra or location. Custom pooja / section ids ("c"/"x" + timestamp) are sent as "custom". Offline = not counted.
+const pubId = id => /^[cx][0-9a-z]{8}$/.test(id) ? "custom" : id;
+const track = p => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: p, title: p, event: true }); } catch (e) {} };
+addEventListener("load", () => {     // async scripts finish before "load", so goatcounter is ready here
+  track(`open/${isStandalone() ? "app" : "web"}-${/android/i.test(navigator.userAgent) ? "android" : isIOS() ? "ios" : "desktop"}`);
+  (window.EARLY_ERRS || []).forEach(e => crash(...e));   // crashes while the app was still loading (index.html catches them)
+  track(`version/${RELEASE.v}`);
+  track(`lang/${S.lang}`);
+  track(`theme/${S.theme}`);
+});
+const ERRS = new Set();             // crashes: message + file:line only, once per message per visit
+const crash = (m, f, l) => { m = `${String(m || "error").slice(0, 80)} @ ${(f || "").split("/").pop()}:${l || 0}`; if (!ERRS.has(m) && ERRS.size < 5) { ERRS.add(m); track("error/" + m); } };
+addEventListener("error", e => crash(e.message, e.filename, e.lineno));
+addEventListener("unhandledrejection", e => crash(e.reason && (e.reason.message || e.reason), "promise", 0));
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const canInstall = () => !isStandalone() && /^https?:$/.test(location.protocol) && (INSTALL_EVT || isIOS());
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL_EVT = e; if (R.v === "home") render({ keep: 1 }); });
