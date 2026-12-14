@@ -179,13 +179,13 @@ const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam 
 const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 100}%`; };
 const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
-  [/^dhanur-krishna|^krishnashtakam/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
+  [/^dhanur-krishna|^krishnashtakam|^achyutashtakam|^madhurashtakam/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
   [/ganesha|ganapati/, "ganesha"], [/prarthana-guru/, "saraswati"],
   [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|saranalu|mala|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
-  [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"], [/ramanuja/, "ramanuja"],
+  [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"], [/ramanuja/, "ramanuja"], [/narasimha/, "narasimha"], [/^kanakadhara/, "lakshmi"], [/^mahishasura/, "durga"], [/^govinda-namalu/, "venkateswara"], [/^aditya-hrudayam/, "surya"],
   [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
-  [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"], [/^ashtottara-rama$/, "rama"],
+  [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"], [/^ashtottara-rama$|^rama-raksha/, "rama"],
   [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti/, "ghanta"],
   [/kalasha|snanam|padyam|arghyam/, "kalasham"], [/harati|harathi|neerajanam|pradakshina/, "harati"],
   [/dhupam/, "dhoopam"], [/naivedyam|tambulam/, "naivedyam"],
