@@ -179,11 +179,11 @@ const SPR = "deepam panchapatra ghanta kalasham haldi pushpam dhoopam naivedyam 
 const sprPos = k => { const i = Math.max(0, SPR.indexOf(k)); return `${(i % 6) * 20}% ${Math.floor(i / 6) * 100}%`; };
 const ART_RULES = [
   [/^goda-kalyanam-(kankanam|kanyadanam)/, "kalasham"], [/^dhanur-naivedyam/, "naivedyam"], [/^dhanur-(mangalasasanam|kshamaprarthana)|^goda-kalyanam-mangalam/, "harati"],
-  [/^dhanur-krishna/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
+  [/^dhanur-krishna|^krishnashtakam/, "krishna"], [/^dhanur-ranganatha|^dhanur-(prarambham|upacharalu|dwadasa|sevakalam|tiruppalliyezhuchi)/, "vishnu"], [/^dhanur-|^goda-kalyanam/, "goda"],
   [/ganesha|ganapati/, "ganesha"], [/prarthana-guru/, "saraswati"],
   [/^ayyappa-(dhyanam|avahanam|ashtottara|pancharatnam|kavacham|saranu|saranalu|mala|shodasha|anga)|ashtottara-ayyappa|harivarasanam|sankalpam-ayyappa/, "ayyappa"],
   [/^varahi-(dhyanam|avahanam|prana|stuti|anga|udvasana)|sankalpam-varahi/, "varahi"],
-  [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"],
+  [/lakshmi/, "lakshmi"], [/venkateswara/, "venkateswara"], [/subrahmanya/, "subrahmanya"], [/shirdisai/, "saibaba"], [/ramanuja/, "ramanuja"],
   [/shiva/, "shiva"], [/vishnu/, "vishnu"], [/nitya-dhyanam|nitya-avahanam/, "ishta"], [/brahma/, "brahma"],
   [/chalisa|anjaneya|hanuman/, "hanuman"], [/surya/, "surya"], [/^ashtottara-rama$/, "rama"],
   [/achaman/, "panchapatra"], [/ghanta|stotra|kavacham|stuti/, "ghanta"],
@@ -288,7 +288,7 @@ function verseHtml(text) {
   return text.split("\n").map(l => {
     const t = l.trim();
     if (!t) return '<span class="gap"></span>';
-    if (/:$/.test(t) && t.length < 48) return `<span class="vh">${esc(t)}</span>`;
+    if (/:$/.test(t) && t.length < 48) return `<span class="vh">${esc(t.slice(0, -1))}</span>`;   // the colon only marks a heading
     return `<span class="vl">${esc(t).replace(/\|\|/g, '<b class="dd">॥</b>').replace(/\|/g, '<b class="dd">।</b>')}</span>`;
   }).join("");
 }
