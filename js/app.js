@@ -1064,6 +1064,7 @@ function settingsBody() {
   <div class="sg-b smenu">${["look", "read", "sank", ...(PUSH_URL ? ["rem"] : [])].map(row).join("")}</div>
   <div class="sg-b smenu">${["data", "help"].map(row).join("")}
     <button class="srow" data-a="shareapp">${I.share}<span><b>${L("అర్చనను పంపండి", "Share Archana")}</b><small>${L("కుటుంబం, మిత్రులకు", "With family and friends")}</small></span></button></div>
+  <p class="disc">${I.info}<span>${L("ఈ యాప్‌లోని మంత్రాలు, స్తోత్రాలు, నామావళులు ప్రామాణిక గ్రంథాలు మరియు విశ్వసనీయ మూలాల నుండి జాగ్రత్తగా సేకరించి, సరిచూసి అందిస్తున్నాము. అయినప్పటికీ ఎక్కడైనా అక్షర దోషాలు లేదా పాఠభేదాలు ఉండవచ్చు. సంప్రదాయ పద్ధతుల్లో భేదాలు ఉన్నప్పుడు మీ గురువులు లేదా కుటుంబ ఆచారాన్ని అనుసరించండి. దోషం కనిపిస్తే దయచేసి మాకు తెలియజేయండి, సరిచేస్తాము.", "The mantras, stotras and namavalis in this app are carefully collected from traditional texts and trusted sources and checked before adding. Even so, a spelling mistake or a variant reading may remain. Where traditions differ, please follow your guru or your family's practice. If you find a mistake, please write to us and we will correct it.")}</span></p>
   <p class="appver">${L("అర్చన · వెర్షన్", "Archana · Version")} ${RELEASE.v}</p>`;
 }
 const setTitle = () => SET_PG ? L(...SET_PAGES[SET_PG][1]) : L("అమరికలు", "Settings");
