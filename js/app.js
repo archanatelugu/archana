@@ -19,11 +19,6 @@ const ICONS2 = {
   install: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v6.5M9.5 11 12 13.5l2.5-2.5M10.5 18.5h3"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   minus: '<path d="M5 12h14"/>',
-  bow: '<path d="M6 3q12 3 15 15"/><path d="M6 3l15 15" stroke-width="1.1"/><path d="M3.5 20.5 15 9M15 9h-3.4M15 9v3.4"/>',
-  wheel: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3.5V10M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.7 4.7M13.3 13.3 18 18M18 6l-4.7 4.7M10.7 13.3 6 18"/>',
-  dove: '<path d="M3 12.5c3.2.3 5.6-1.6 6.6-4.8 1.3 3.3 4 4.8 7.6 4.3l3.8-3-.8 3.6c-1 4.1-5 6.7-10 5.7L6 21l1-3.9c-2.4-.6-4-2.4-4-4.6z"/>',
-  lotus: '<path d="M12 4c2 2.6 2.4 6 0 10-2.4-4-2-7.4 0-10z"/><path d="M12 14c-1.5-3.6-4.5-5.5-8-5 .1 4 3.6 6.4 8 5zM12 14c1.5-3.6 4.5-5.5 8-5-.1 4-3.6 6.4-8 5z"/><path d="M5 18h14"/>',
-  yogi: '<circle cx="12" cy="4.8" r="2"/><path d="M12 7.8v6M6.5 10.5 12 12l5.5-1.5M4.5 18c2.2-2 4.7-3 7.5-3s5.3 1 7.5 3M4 18.5h16"/>'
 };
 const FLIC = '<span class="flic" aria-hidden="true">🌸</span>';   // namarchana's flower: the one emoji kept in the app (chosen by the user over a drawn marigold)
 const I = {
@@ -906,7 +901,15 @@ V.edit = () => {
 /* ================= Router ================= */
 let R = { v: "home" }, depth = 0, sheetPop = false, afterPop = null;
 // Today's Gita sloka: day 0 is 2026-12-05 and the 365 slokas run in a loop, so none repeats within a year.
-const GITA_T = [["ధైర్యం", "Courage", "bow", "#D9480F"], ["కర్తవ్యం", "Duty", "wheel", "#B26A00"], ["శాంతి", "Peace", "dove", "#0B8A7D"], ["భక్తి", "Devotion", "lotus", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "yogi", "#6741D9"]];
+const GITA_T = [["ధైర్యం", "Courage", "bow", "#D9480F"], ["కర్తవ్యం", "Duty", "chakra", "#B26A00"], ["శాంతి", "Peace", "diya", "#0B8A7D"], ["భక్తి", "Devotion", "lotus", "#C2255C"], ["ఆత్మనిగ్రహం", "Self-control", "kurma", "#6741D9"]];
+// Theme marks, drawn in the theme colour inside the tag's white disc: Arjuna's bow, the dharma chakra, a still lamp flame, a lotus, and the tortoise drawing in its limbs (Gita 2.58).
+const GITA_I = {
+  bow: '<path d="M9 3c6.2 4 6.2 14 0 18"/><path d="M9 3 5 12l4 9" stroke-width="1.2"/><path d="M5 12h16M18 9l3 3-3 3M5 12 3 10M5 12l-2 2"/>',
+  chakra: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3.5V10M12 14v6.5M3.5 12H10M14 12h6.5M13.4 10.6 18 6M10.6 13.4 6 18M10.6 10.6 6 6M13.4 13.4 18 18"/>',
+  diya: '<path d="M12 3c2.2 2.6 2.8 4.6 2.8 6.2a2.8 2.8 0 0 1-5.6 0C9.2 7.6 9.8 5.6 12 3z"/><path d="M3.5 14h17c-1 4-4.6 6-8.5 6s-7.5-2-8.5-6z"/><path d="M12 14v-2"/>',
+  lotus: '<path d="M12 4.5c2.3 2.5 2.9 5.6 0 10-2.9-4.4-2.3-7.5 0-10z"/><path d="M12 14.5c-.6-3.6-3.3-6-7.3-6 0 3.9 3 6 7.3 6zM12 14.5c.6-3.6 3.3-6 7.3-6 0 3.9-3 6-7.3 6z"/><path d="M5 11.6c-1.4.3-2.4.8-3 1.4 1.7 2.4 5.4 3 10 1.5 4.6 1.5 8.3.9 10-1.5-.6-.6-1.6-1.1-3-1.4"/><path d="M7 19h10"/>',
+  kurma: '<ellipse cx="12" cy="13" rx="5.5" ry="6.5"/><circle cx="12" cy="4.4" r="1.8"/><path d="M12 10l2.5 1.5v3L12 16l-2.5-1.5v-3zM7.8 8.6 5 6.5M16.2 8.6 19 6.5M7.8 17.4 5 19.5M16.2 17.4 19 19.5M12 19.5v2"/>'
+};
 function gitaToday() {
   const t = new Date(), day = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2026, 11, 5)) / 864e5);
   const i = ((day % GITA.length) + GITA.length) % GITA.length, [ref, th, sloka, meaning] = GITA[i], [ch, v] = ref.split(".");
@@ -917,7 +920,7 @@ function gitaCard() {
   const g = gitaToday();
   return `<section id="gita" aria-label="${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}"><div class="sh"><h2>${L("నేటి గీతా శ్లోకం", "Today's Gita sloka")}</h2></div>
     <article class="gita" style="--gc:${g.th[3]}"><img src="images/gita.webp" alt="${L("శ్రీకృష్ణుడు అర్జునునికి గీతోపదేశం చేస్తున్న దృశ్యం", "Krishna teaching the Gita to Arjuna")}" loading="lazy" decoding="async">
-      <div class="gita-top"><span class="gita-tag">${I[g.th[2]]}${L(g.th[0], g.th[1])}</span></div>
+      <div class="gita-top"><span class="gita-tag"><i>${svg(GITA_I[g.th[2]])}</i>${L(g.th[0], g.th[1])}</span></div>
       <div class="gita-v"><small class="gita-ref">${L(`అధ్యాయం ${g.ch} · శ్లోకం ${g.v}`, `Chapter ${g.ch} · Verse ${g.v}`)}</small>${verseHtml(g.sloka.replace(/ (\|+)/g, "\u00a0$1"))}</div>
       <p class="gita-msg">${esc(g.meaning)}</p>
     </article></section>`;
