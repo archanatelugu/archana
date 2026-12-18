@@ -342,7 +342,8 @@ const apicked = () => Array.isArray(S.apick) ? S.apick : [];
 function pickMore(s) {
   if (s.id !== "ashtottara-pathanam") return s.b;
   const skip = [...s.b.filter(([t]) => t === "read").map(([, x]) => x), dayAsht(), ...(R.p && prof(R.p)?.steps || [])];
-  const rest = [...Object.keys(BASE).filter(id => id.startsWith("ashtottara-") && id !== s.id), "dhanur-krishna-ashtottaram", "dhanur-goda-ashtottaram"].filter(id => BASE[id] && !skip.includes(id));   // Krishna & Goda live with Dhanurmasam
+  const rest = [...Object.keys(BASE).filter(id => id.startsWith("ashtottara-") && id !== s.id), "dhanur-krishna-ashtottaram", "dhanur-goda-ashtottaram"].filter(id => BASE[id] && !skip.includes(id))   // Krishna & Goda live with Dhanurmasam
+    .concat(Object.keys(S.sec).filter(id => !BASE[id] && !skip.includes(id) && nvList(id).length));   // and the user's own sections that hold a namavali
   if (!rest.length) return s.b;
   return [...s.b, ["pick", rest], ...apicked().filter(id => rest.includes(id)).map(id => ["read", id])];
 }
