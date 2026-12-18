@@ -161,7 +161,7 @@ function sec(id) {
   if (o) return withTime({ id, t: o.t, en: "", b: o.b, g: "custom", custom: 1 });
   return null;
 }
-const allSecs = () => [...Object.keys(BASE), ...Object.keys(S.sec).filter(id => !BASE[id])].filter(isOpen).map(sec);
+const allSecs = () => [...Object.keys(BASE), ...Object.keys(S.sec).filter(id => !BASE[id])].map(sec);   // every section, any hour (HOURS only trims pooja steps)
 
 /* ================= Illustrations (theme-aware vector art) ================= */
 // Metal parts use var(--gold), accents var(--acc); natural colours (leaves, kumkum, flame) are fixed.
@@ -220,7 +220,7 @@ const lookOf = p => LOOK[p.id] || [GODS[p.god] ? p.god : "", `linear-gradient(14
 const STARTER = ["prarthana-guru", "deeparadhana", "achamanam", "sankalpam-nitya", "nitya-dhyanam", "nitya-pushpam", "nitya-dhupam", "nitya-deepam", "nitya-naivedyam", "mangala-harati", "kshamaprarthana-swasti"];
 
 // Sections offered only during certain hours [from, to) — Harivarasanam is the night song (6 PM – midnight).
-const HOURS = { harivarasanam: [18, 24] };
+const HOURS = { harivarasanam: [18, 24] };   // in a pooja, shown only in these hours; search & recent open it any time
 const isOpen = id => { const w = HOURS[id], h = new Date().getHours(); return !w || h >= w[0] && h < w[1]; };
 // Panchopachara: of the 16 numbered upacharas keep only gandham, pushpam, dhupam, deepam, naivedyam (9-13), mangala harati (15) and mantrapushpam (16);
 // every other step (purvangam, dhyanam, namarchana, stotras, kshamaprarthana) stays. Chosen per pooja on its page.
@@ -335,12 +335,34 @@ const ALT = { "ayyappa-harathi-nitya": [["జయ శబరీశ హరే", "Ja
   // a third entry picks blocks by type: here the 16-name lists, or the full ashtottarams folded (folds add no time)
   "ayyappa-shodasha-namavali": [["షోడశ నామావళి", "Shodasha Namavali", "mantra"], ["అష్టోత్తరాలు", "Ashtottarams", "fold"]] };   // ashtottaram cards: open the counter, or read each namavali right here
 const ALT_IC = { "ashtottara-pathanam": [FLIC, ii(I.book)] };   // icons beside a choice's name
+// అష్టోత్తర పఠనం: below its fixed cards, a chooser for more ashtottarams (any not already here, today's or a step of this pooja).
+// Each chosen one is added as another "read" card (in the order picked), so it follows the Namarchana / Read choice like the rest.
+let APICK_OPEN = false;                          // keep the chooser open while ticking several
+const apicked = () => Array.isArray(S.apick) ? S.apick : [];
+function pickMore(s) {
+  if (s.id !== "ashtottara-pathanam") return s.b;
+  const skip = [...s.b.filter(([t]) => t === "read").map(([, x]) => x), dayAsht(), ...(R.p && prof(R.p)?.steps || [])];
+  const rest = [...Object.keys(BASE).filter(id => id.startsWith("ashtottara-") && id !== s.id), "dhanur-krishna-ashtottaram", "dhanur-goda-ashtottaram"].filter(id => BASE[id] && !skip.includes(id));   // Krishna & Goda live with Dhanurmasam
+  if (!rest.length) return s.b;
+  return [...s.b, ["pick", rest], ...apicked().filter(id => rest.includes(id)).map(id => ["read", id])];
+}
+const pickName = id => secTitle(sec(id)).title.replace(/\s*(అష్టోత్తర\s*|ాష్టోత్తర\s*)?శతనామావళి\s*$|\s*Ashtottara Shatanamavali\s*$/, "");
+function pickBar(rest) {
+  const on = apicked().filter(id => rest.includes(id)), n = on.length;
+  const face = (n ? on : rest).slice(0, 3).map(id => art(id)).join("");
+  const title = n ? on.map(pickName).join(", ") : L("ఎంచుకుని చదవండి", "Choose to read");
+  const sub = n ? L(`${n} ఎంచుకున్నారు · మార్చడానికి తాకండి`, `${n} chosen · tap to change`) : L(`ఒకటి లేదా ఎక్కువ · ${rest.length} అష్టోత్తరాల నుండి`, `One or more · from ${rest.length} ashtottarams`);
+  return `<details class="apick${n ? " has" : ""}"${APICK_OPEN ? " open" : ""} ontoggle="APICK_OPEN=this.open"><summary><span class="apick-stack" aria-hidden="true">${face}</span><span class="readx-t"><small>${L("మరిన్ని అష్టోత్తరాలు", "More ashtottarams")}</small><b>${esc(title)}</b><i>${sub}</i></span><span class="readx-go" aria-hidden="true">${I.down}</span></summary>
+  <div class="apick-grid" role="listbox" aria-multiselectable="true" aria-label="${L("అష్టోత్తరాలు ఎంచుకోండి", "Choose ashtottarams")}">${rest.map(id => { const k = on.indexOf(id); return `<button class="apick-o${k >= 0 ? " on" : ""}" data-a="apick" data-id="${esc(id)}" role="option" aria-selected="${k >= 0}">${art(id)}<span>${esc(pickName(id))}</span>${k >= 0 ? `<em aria-hidden="true">${k + 1}</em>` : ""}</button>`; }).join("")}</div>
+  <div class="apick-bar">${n ? `<button class="apick-clr" data-a="apickclr">${L("అన్నీ తీసివేయి", "Clear all")}</button>` : "<span></span>"}<button class="btn apick-done" data-a="apickdone">${I.check} ${L("పూర్తయింది", "Done")}</button></div></details>`;
+}
 function blocks(s, bare, pancho) {               // bare: this pooja hides its procedure & notes; pancho: panchopachara wording
   const dd = /^dhanur-(tiruppavai|sattumurai)$/.test(s.id) && dhanurDay(), inHere = dd && s.b.some(([ty, tx]) => ty === "stotra" && new RegExp(`॥\\s*${dd}\\s*(\\n|$)`).test(tx));
   const alt = ALT[s.id], pick = alt ? Math.min(alt.length - 1, S.alt[s.id] | 0) : 0, altTy = alt && alt[0][2] ? alt.map(a => a[2]) : null; let si = -1;
   const altBar = alt ? `<div class="apseg altseg" role="radiogroup" aria-label="${L("ఎంచుకోండి", "Choose")}">${alt.map((n, i) => `<button class="${i === pick ? "on" : ""}" data-a="alt" data-id="${esc(s.id)}" data-v="${i}" role="radio" aria-checked="${i === pick}">${(ALT_IC[s.id] || [])[i] || ""}<b>${L(n[0], n[1])}</b></button>`).join("")}</div>` : "";
   const altAt = s.b[0]?.[0] === "vidhi" ? 0 : -1;   // the choice sits just below the opening procedure, else on top
-  return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + s.b.map(([type, text], bi) => {
+  return (altAt < 0 ? altBar : "") + (hasSong(s.id) ? songCard(s.id) : "") + (inHere ? `<button class="pill pasu-jump" data-a="pasu">✦ ${L(`నేడు ${dd}వ పాశురం - చూడండి`, `Today's pasuram ${dd} - view`)}</button>` : "") + pickMore(s).map(([type, text], bi) => {
+    if (type === "pick") return pickBar(text);
     if (altTy ? altTy.includes(type) && type !== altTy[pick] : alt && type === "stotra" && ++si !== pick) return "";
     if (isNamavali(s.id, type, text)) return namavali(text, s.id + ":" + bi);
     if (type === "fold") {                          // another section, closed until tapped (e.g. Hanuman Chalisa in Ayyappa prarthana)
@@ -758,7 +780,7 @@ V.home = () => {
   }
   const shelfOf = (title, ids) => `<p class="shelf-t">${esc(title)}<small>${ids.length}</small></p>${hs(`<div class="shelf">${ids.map(id => { const s = sec(id); return `<button class="book" data-a="sec" data-id="${s.id}">${art(s.id)}<b>${esc(secTitle(s).title)}</b><small>${I.clock} ${s.m} ${L("ని.", "min")}</small></button>`; }).join("")}</div>`)}`;
   const shelf = gid => shelfOf(grpT(gid), GROUP[gid].subs.map(b => b.id));
-  const recent = S.recent.filter(id => isOpen(id) && sec(id));
+  const recent = S.recent.filter(id => sec(id));
   return `<div class="home" id="home"><header id="app-header" aria-label="${L("అర్చన", "Archana")}" class="topbar${scrollY > 8 && !$("#guide") ? " scrolled" : ""}"><div class="brand" id="brand" data-a="brandhome" role="link" tabindex="0" aria-label="${L("అర్చన - ప్రధాన పేజీ", "Archana - home")}"><span class="brand-logo" aria-hidden="true"></span><div><b>${L("అర్చన", "Archana")}</b><small>${L("వైదిక పూజా మార్గదర్శి", "Vaidika Pooja Margadarshi")}</small></div></div><div class="acts" id="header-actions"><button class="icbtn" data-a="search" aria-label="${L("వెతకండి", "Search")}">${I.search}</button><button class="icbtn" data-a="settings" aria-label="${L("అమరికలు", "Settings")}">${I.sliders}</button></div></header>
   <main class="wrap" id="home-main">
     <section class="hero" id="hero" aria-label="${L("స్వాగతం", "Welcome")}"><div class="hero-text" id="greeting"><h1>${g}</h1><p class="lead">${gs}.<br>${L("భక్తితో దీపం వెలిగించి, మీ పూజ ప్రారంభించండి.", "Light the lamp with devotion and begin your pooja.")}</p>
@@ -845,7 +867,7 @@ V.read = () => {
 };
 
 V.sec = () => {
-  const s = isOpen(R.id) && sec(R.id); if (!s) return V.home();
+  const s = sec(R.id); if (!s) return V.home();   // HOURS only trims pooja steps; opened from search / recent it reads any time
   return `${bar(grpT(s.g), fsBtns())}<main class="read" id="section-reading" aria-label="${esc(secTitle(s).title)}">${article(s, null)}<div class="closing">${ORN}</div></main>`;
 };
 
@@ -1261,7 +1283,8 @@ const A = {
   nvstart: el => nvOpen(el.dataset.k, null, el.closest(".nvx")?.dataset.t),
   nvread: el => nvRead(el.dataset.id, el.dataset.ns),
   brandhome: () => R.v === "home" ? scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }) : go({ v: "home" }),
-  nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : NVF.voice ? nvVoice(false) : NVF.auto ? nvAuto(false) : nvStep(1),
+  nvtap: () => NVF.sloka ? (NVF.sloka = "", nvDraw()) : nvSong() || NVF.voice ? nvVoice(!NVF.voice) :   // a song: tap only pauses / resumes, never skips a line
+    NVF.auto ? nvAuto(false) : nvStep(1),
   nvvoice: () => nvVoice(!NVF.voice),
   nvundo: () => nvStep(-1),
   nvauto: () => nvAuto(!NVF.auto),
@@ -1376,6 +1399,9 @@ const A = {
     $("#fsv").textContent = S.size; document.querySelectorAll('[data-a="fsz"]').forEach(b => b.disabled = +b.dataset.d < 0 ? S.size <= 16 : S.size >= 34);
   },
   alt: el => { S.alt[el.dataset.id] = +el.dataset.v; save(); render({ keep: 1 }); },
+  apick: el => { const id = el.dataset.id, a = apicked(); S.apick = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; if (S.apick.includes(id)) NVX_OPEN[id] = true; APICK_OPEN = true; save(); render({ keep: 1 }); },   // tick / untick; the chooser stays open
+  apickclr: () => { S.apick = []; save(); render({ keep: 1 }); },
+  apickdone: () => { APICK_OPEN = false; render({ keep: 1 }); },
   appear: el => { S.appear = el.dataset.v; save(); applyPrefs(); setShow(); },
   font: el => { S.font = el.dataset.v; save(); applyPrefs(); setShow(); },
   fs: el => { S.size = Math.min(34, Math.max(16, S.size + +el.dataset.d)); save(); applyPrefs(); fitNames(); if ($("#fsn")) $("#fsn").textContent = S.size; toast(`${L("అక్షర పరిమాణం", "Text size")} ${S.size}`); },
@@ -1387,7 +1413,7 @@ const A = {
     if (n === SAMAGRI.length) toast(L("సామగ్రి అంతా సిద్ధం - పూజ ప్రారంభించండి", "All items ready - begin the pooja"));
   },
   next: () => step(1), prev: () => step(-1), bell: () => ring(),
-  song: el => playSong(el.dataset.id),
+  song: el => songOpen(el.dataset.id),
   mppp: () => SONG && (AU.paused ? AU.play().catch(() => {}) : AU.pause()),
   mpx: () => stopSong(),
   mpopen: () => $("#mp").classList.toggle("open"),
@@ -1738,7 +1764,12 @@ const NV_AUDIO = {
   "dhanur-goda-ashtottaram": [0.3,3.09,5.26,8.36,10.37,13.04,15.1,17.31,19.97,23.32,25.3,28.07,30.54,33.65,36.42,38.53,41.27,43.36,45.84,48.34,51.23,54.07,56.06,58.16,60.38,63.29,65.58,68.53,71.41,73.57,76.64,81.66,84.79,88.39,93.48,96.69,99.76,102.13,104.79,107.83,110.45,113.03,115.2,118.14,121.02,124.15,127.22,129.41,132.45,136.03,138.59,141.59,144.6,149.17,152.24,155.11,159.29,162.1,166.81,170.33,172.49,174.74,180.02,185.11,188.68,191.84,194.5,197.01,199.52,204.64,207.16,210.88,213.76,216.73,219.81,222.81,227.67,232.56,234.89,237.05,239.25,241.74,246.74,249.65,253.02,257.49,262.38,267.03,269.47,271.39,274.26,277.47,280.67,283.67,287.59,292.01,297.84,302.75,307.86,312.71,317.5,321.73,326.4,331.22,335.5,340.13,342.81,344.97],
   "dhanur-krishna-ashtottaram": [0.3,2.67,5.32,7.74,10.01,13.01,15.12,17.93,20.87,23.5,25.32,30.51,33.28,35.51,38.62,41.41,44.58,47.65,50.64,53.52,56.42,59.11,61.65,63.78,66.68,69.45,72.98,74.93,77.44,80.46,82.75,85.52,88.11,90.14,92.86,95.77,98.66,101.43,104.61,107.24,109.41,112.14,114.43,116.75,119.18,121.48,123.77,126.06,128.83,131.95,134.19,136.56,138.54,140.77,143.05,145.34,147.43,149.97,152.53,154.74,157.57,160.35,163.23,166.78,169.6,171.61,173.97,178.06,180.41,182.63,184.93,187.3,190.34,193.34,196.31,198.93,201.53,204.48,206.6,209.02,211.65,213.45,216.31,218.42,221.87,224.24,227.01,229.97,233.04,235.81,239.19,242.3,244.86,247.17,250.25,254.82,257.2,259.75,262.77,265.14,267.38,270.16,276.27,278.75,280.92,283.2,285.57,288.18]
 };
-const nvAudio = () => NV_AUDIO[(NVF.key || "").split(":")[0]];
+const nvId = () => (NVF.key || "").split(":")[0];
+const nvSong = () => !!SONGS[nvId()];            // a song (Harivarasanam) shown line by line in the same full-screen view
+const nvAudio = () => NV_AUDIO[nvId()] || timesOf(nvId())?.map(([t]) => t);
+// Song lines in sung order (the song's times give one start per non-empty line), without the । ॥ marks.
+const songLines = id => ((sec(id)?.b.find(([t]) => t === "stotra") || [])[1] || "").split("\n").map(x => x.replace(/\s*\|+(\s*\d+\s*\|+)?/g, "").trim()).filter(Boolean);
+function songOpen(id) { const k = id + ":song"; NVPOS[k] = 0; if (NAU.src) NAU.currentTime = 0; nvOpen(k, songLines(id), songTitle(id)); nvVoice(true); }   // a song always opens from the start
 const NAU = new Audio(); NAU.preload = "none";
 NAU.addEventListener("timeupdate", () => {               // the name being sung becomes the current name; passed names are offered
   const ts = nvAudio(); if (!NVF.voice || !ts) return;
@@ -1752,7 +1783,9 @@ function nvVoice(on) {
   NVF.voice = !!(on && ts && (NVPOS[NVF.key] || 0) < NVF.list.length);
   if (NVF.voice) {
     clearInterval(NVF.timer); NVF.auto = false; NVF.sloka = ""; if (SONG) stopSong();
-    const src = `audio/nama/${id}.m4a`, at = ts[NVPOS[NVF.key] || 0];
+    const pos = NVPOS[NVF.key] || 0, src = SONGS[id]?.src || `audio/nama/${id}.m4a`, ct = NAU.src.endsWith(src) ? NAU.currentTime : -1;
+    const at = SONGS[id] && ct > 0 && ct < (ts[pos + 1] ?? Infinity) && (!pos || ct >= ts[pos]) ? ct   // a paused song resumes right where it stopped
+      : SONGS[id] && !pos ? 0 : ts[pos];                                                                   // a song starts with its intro
     track(`audio/${pubId(id)}`);
     const go = () => { NAU.currentTime = at; NAU.play().catch(() => {}); };
     if (!NAU.src.endsWith(src)) { NAU.src = src; NAU.addEventListener("loadedmetadata", go, { once: true }); NAU.load(); } else go();
@@ -1781,31 +1814,36 @@ function nvOpen(key, list, title, sloka) {
 }
 function nvDraw() {
   const o = $("#nvf"); if (!o || o.hidden) return;
-  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = paceNow(), fin = i >= n;
+  const n = NVF.list.length, i = NVPOS[NVF.key] || 0, pace = paceNow(), fin = i >= n, sg = nvSong(), W = (a, b) => sg ? b : a;
   o.innerHTML = `<div class="nvf-top"><button class="icbtn" data-a="nvclose" aria-label="${L("మూసివేయి", "Close")}">${I.close}</button><b>${esc(NVF.title)}</b>
       <span class="nvf-ring" style="--p:${i / n}"><span>${i}<small>/${n}</small></span></span></div>
     <div class="nvf-stage"${fin ? "" : ' data-a="nvtap"'}>${NVF.sloka && !fin
       ? `<div class="nvf-sl"><small>${L("ప్రార్థన", "Prayer")}</small><div class="verse mantra">${verseHtml(NVF.sloka)}</div></div><p class="nvf-hint">${L("ప్రార్థన చదివి, నామార్చన ప్రారంభించడానికి స్క్రీన్‌పై తాకండి", "Recite the prayer, then tap the screen to begin")}</p>`
       : fin
-      ? `<div class="nvf-fin">${LOTUS}<b>${L("నామార్చన సంపూర్ణం", "Namarchana complete")}</b><small>${L(`${n} నామాలు సమర్పించారు`, `${n} names offered`)}</small><button class="btn pri" data-a="nvclose">${L("సరే", "OK")}</button><button class="pill" data-a="nvagain">${L("మళ్ళీ మొదటి నుండి", "Start again")}</button></div>`
-      : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : L("చివరి నామం", "Last name")}</p>
-         <div class="nvf-heap" aria-hidden="true">${heap(i)}</div><p class="nvf-hint">${NVF.voice ? L("వింటూ నామార్చన - ఆపడానికి ఎక్కడైనా తాకండి", "Listening - tap anywhere to pause") : NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name")}</p>`}</div>
+      ? `<div class="nvf-fin">${sg ? nvDiya(1) : LOTUS}<b>${W(L("నామార్చన సంపూర్ణం", "Namarchana complete"), L(`${NVF.title} సంపూర్ణం`, `${NVF.title} complete`))}</b><small>${W(L(`${n} నామాలు సమర్పించారు`, `${n} names offered`), L(`${n} పంక్తులు పాడారు`, `${n} lines sung`))}</small><button class="btn pri" data-a="nvclose">${L("సరే", "OK")}</button><button class="pill" data-a="nvagain">${L("మళ్ళీ మొదటి నుండి", "Start again")}</button></div>`
+      : `<small class="nvf-no">${i + 1}</small><p class="nvf-name" aria-live="polite">${esc(NVF.list[i])}</p><p class="nvf-next">${i + 1 < n ? esc(NVF.list[i + 1]) : lastWord()}</p>
+         ${sg ? nvDiya(i / n) : `<div class="nvf-heap" aria-hidden="true">${heap(i)}</div>`}<p class="nvf-hint">${NVF.voice ? W(L("వింటూ నామార్చన - ఆపడానికి ఎక్కడైనా తాకండి", "Listening - tap anywhere to pause"), L("వింటూ కలిసి పాడండి - ఆపడానికి ఎక్కడైనా తాకండి", "Sing along - tap anywhere to pause")) : NVF.auto ? L("స్వయంచాలకంగా సాగుతోంది - ఆపడానికి ఎక్కడైనా తాకండి", "Advancing on its own - tap anywhere to stop") : W(L("తదుపరి నామానికి స్క్రీన్‌పై ఎక్కడైనా తాకండి", "Tap anywhere on the screen for the next name"), L("ఆగింది - కొనసాగించడానికి ఎక్కడైనా తాకండి", "Paused - tap anywhere to continue"))}</p>`}</div>
     <div class="nvf-bar"><button class="pill" data-a="nvundo" ${i ? "" : "disabled"} aria-label="${L("వెనుకటి నామం", "Previous name")}">↶ ${L("వెనుకకు", "Back")}</button>
       ${nvAudio() ? `<button class="pill nvf-auto${NVF.voice ? " on" : ""}" data-a="nvvoice" ${fin ? "disabled" : ""}>${NVF.voice ? `${ii(I.pause)} ${L("ఆపు", "Pause")}` : `${I.speaker} ${L("వినండి", "Listen")}`}</button>` : ""}
-      <button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? `${ii(I.pause)} ${L("ఆపు", "Stop")}` : `${ii(I.play)} ${L("స్వయంచాలకం", "Auto")}`}</button>
-      <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">${I.minus}</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">${ii(I.plus)}</button></span></div>`;
+      ${sg ? "" : `<button class="pill nvf-auto${NVF.auto ? " on" : ""}" data-a="nvauto" ${fin ? "disabled" : ""}>${NVF.auto ? `${ii(I.pause)} ${L("ఆపు", "Stop")}` : `${ii(I.play)} ${L("స్వయంచాలకం", "Auto")}`}</button>
+      <span class="nvf-pace" role="group" aria-label="${L("స్వయంచాలక వేగం", "Auto speed")}"><button data-a="nvpace" data-d="-1" ${pace <= PACES[0] ? "disabled" : ""} aria-label="${L("వేగంగా", "Faster")}">${I.minus}</button><span class="nvf-pv" aria-live="polite"><b>${pace} ${L("సె", "sec")}</b><small>${L("ఒక్కో నామానికి", "per name")}</small></span><button data-a="nvpace" data-d="1" ${pace >= PACES.at(-1) ? "disabled" : ""} aria-label="${L("నెమ్మదిగా", "Slower")}">${ii(I.plus)}</button></span>`}</div>`;
   fitNames();
 }
 // Moving between names updates just the number, name, next name, ring and heap (no full redraw), with a soft cross-fade.
+// Song mode: a lit deepam instead of the flower heap; its glow grows as the song goes on.
+const nvDiya = p => `<div class="nvf-dp" style="--p:${p}" aria-hidden="true">${SP_DIYA.replace('class="sp-dp sp-ld"', 'class="nvf-diya"')}</div>`;
+const lastWord = () => nvSong() ? L("చివరి పంక్తి", "Last line") : L("చివరి నామం", "Last name");
 function nvShow(i, d) {
   const n = NVF.list.length, nm = $(".nvf-name"), nx = $(".nvf-next"), hp = $(".nvf-heap");
   if (!nm) return nvDraw();
   $(".nvf-no").textContent = i + 1;
   $(".nvf-ring").style.setProperty("--p", i / n); $(".nvf-ring>span").innerHTML = `${i}<small>/${n}</small>`;
   $('#nvf [data-a="nvundo"]').disabled = !i;
-  nm.textContent = NVF.list[i]; nx.textContent = i + 1 < n ? NVF.list[i + 1] : L("చివరి నామం", "Last name"); fitNames();
+  nm.textContent = NVF.list[i]; nx.textContent = i + 1 < n ? NVF.list[i + 1] : lastWord(); fitNames();
   if (!RM) { nm.animate([{ opacity: 0, transform: `translateY(${d > 0 ? 10 : -10}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
     nx.animate([{ opacity: 0 }, { opacity: .7 }], { duration: 300 }); }
+  const dp = $(".nvf-dp");
+  if (dp) { dp.style.setProperty("--p", i / n); if (d > 0 && !RM) dp.animate([{ filter: "brightness(1.6) saturate(1.2)" }, { filter: "none" }], { duration: 900, easing: "ease-out" }); return; }
   if (d > 0 && i <= 80) hp.insertAdjacentHTML("beforeend", heap(i, i - 1));
   else if (d < 0) while (hp.children.length > Math.min(i, 80)) hp.lastElementChild.remove();
 }
@@ -1813,7 +1851,7 @@ function nvStep(d) {
   const n = NVF.list.length, i = NVPOS[NVF.key] || 0, j = Math.max(0, Math.min(n, i + d));
   if (j === i) return;
   NVPOS[NVF.key] = j;
-  if (d > 0) { buzz(12); const st = $(".nvf-stage"); if (st && !RM) petals(st); }
+  if (d > 0) { buzz(12); const st = $(".nvf-stage"); if (st && !RM && !nvSong()) petals(st); }   // a song gets the deepam glow, not petals
   if (j >= n) { NVF.voice = false; NAU.pause(); nvAuto(false); ring(); }
   else if (NVF.voice && d < 0) NAU.currentTime = nvAudio()[j];
   if (j >= n || i >= n) nvDraw(); else nvShow(j, d);
@@ -2139,6 +2177,11 @@ function migrate() {                              // keep users' saved data vali
     if (!S.rem.daily.length) S.remAsk = 0;
     S.seen = [...(S.seen || []), "remask-again"]; save();
   }   // one reminder → list of reminders, re-sent to the server
+  const dm = S.prof.dhanurmasa;                    // one-time: రామానుజ అష్టోత్తరం after గోదా అష్టోత్తరం in a customised Dhanurmasa pooja too
+  if (dm && !(S.seen || []).includes("dhanur-ramanuja")) {
+    if (!dm.steps.includes("ashtottara-ramanuja")) { const k = dm.steps.indexOf("dhanur-goda-ashtottaram"); dm.steps.splice(k < 0 ? dm.steps.length : k + 1, 0, "ashtottara-ramanuja"); }
+    S.seen = [...(S.seen || []), "dhanur-ramanuja"]; save();
+  }
   const ay = S.prof.ayyappa;                       // one-time: new అష్టోత్తర పఠనం step goes into a customised Ayyappa pooja too
   if (ay && !(S.seen || []).includes("ashtottara-pathanam")) {
     if (!ay.steps.includes("ashtottara-pathanam")) { const k = ay.steps.indexOf("ayyappa-dhyanam"); ay.steps.splice(k < 0 ? ay.steps.length : k, 0, "ashtottara-pathanam"); }
